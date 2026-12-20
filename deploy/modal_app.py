@@ -34,26 +34,32 @@ image = (
             "PYTHONPATH": "/app",
         }
     )
-    .add_local_dir(str(REPO_ROOT / "filinglens"), remote_path="/app/filinglens")
-    .add_local_dir(str(REPO_ROOT / "reports"), remote_path="/app/reports")
-    .add_local_dir(str(REPO_ROOT / "samples"), remote_path="/app/samples")
-    .add_local_dir(str(REPO_ROOT / "artifacts"), remote_path="/app/artifacts")
+    .add_local_dir(str(REPO_ROOT / "filinglens"), remote_path="/app/filinglens", ignore=["**/__pycache__", "**/*.pyc"])
+    .add_local_dir(str(REPO_ROOT / "reports"), remote_path="/app/reports", ignore=["**/__pycache__", "**/*.pyc", "**/*_screenshot.png"])
+    .add_local_dir(str(REPO_ROOT / "samples"), remote_path="/app/samples", ignore=["**/__pycache__", "**/*.pyc", "**/*_screenshot.png"])
+    .add_local_dir(str(REPO_ROOT / "artifacts"), remote_path="/app/artifacts", ignore=["**/__pycache__", "**/*.pyc", "**/*_screenshot.png"])
 )
 
+# Optional VLM credentials: attach the "filinglens-vlm" Modal secret only when it exists,
+# so the deterministic deployment works without any secret configured.
 _optional_secrets = []
-try:
-    _optional_secrets.append(modal.Secret.from_name("filinglens-vlm"))
-except Exception:
-    pass
+if os.environ.get("FILINGLENS_MODAL_VLM_SECRET", "1") != "0":
+    try:
+        _candidate = modal.Secret.from_name("filinglens-vlm")
+        _candidate.hydrate()
+        _optional_secrets.append(_candidate)
+    except Exception:
+        _optional_secrets = []
 
 
 @app.function(
     image=image,
     secrets=_optional_secrets,
-    cpu=2.0,
-    memory=2048,
+    cpu=1.0,
+    memory=1024,
     timeout=300,
-    scaledown_window=300,
+    min_containers=0,
+    scaledown_window=60,
 )
 @modal.asgi_app()
 def web():

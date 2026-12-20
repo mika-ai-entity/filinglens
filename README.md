@@ -4,6 +4,8 @@
 
 **Live demo (GitHub Pages):** https://mika-ai-entity.github.io/filinglens/ · [8-company SEC EDGAR benchmark scorecard](https://mika-ai-entity.github.io/filinglens/scorecard.html)
 
+**Live any-ticker app (Modal):** https://mika-ai-entity--filinglens-web.us-east.modal.run/ · e.g. live SEC EDGAR XBRL snapshot for [NFLX](https://mika-ai-entity--filinglens-web.us-east.modal.run/api/edgar/NFLX) or [AMD](https://mika-ai-entity--filinglens-web.us-east.modal.run/api/edgar/AMD)
+
 **Nebius AI Builder Hackathon entry** · MIT License · Built with `nvidia/Nemotron-3.5-Super-VL`
 
 FilingLens audits investor presentations (earnings decks, roadshow slides, financial supplements) claim by claim against **live SEC EDGAR XBRL**, checks **GAAP-to-Non-GAAP (SEC Regulation G) reconciliation across slides**, and measures **chart honesty with deterministic computer-vision geometry (Tufte's Lie Factor)**. Every audit produces a side-by-side visual evidence report and a content-addressed **SHA-256 JSON evidence digest** with clickable SEC filing links.
@@ -147,7 +149,8 @@ docker compose --profile vllm up       # + self-hosted Nemotron VLM on GPU
 | `GET /scorecard` / `GET /api/scorecard` | Eight-deck verified benchmark scorecard (HTML / JSON) |
 | `GET /api/reports/{ticker}` | SHA-256 JSON audit report (NVDA, JPM, TSLA, META, GOOGL, AAPL, MSFT, AMZN, STRESS, or latest upload for that ticker) |
 | `GET /decks/{ticker}` | Pre-loaded HTML evidence report |
-| `POST /api/audit` | Multipart: `ticker`, `mode` (`deterministic` or `nemotron`), optional `file` PDF |
+| `POST /api/audit` | Multipart: `ticker`, `mode` (`deterministic` or `nemotron`), optional `file` PDF. Without a PDF, pre-loaded tickers return the curated audit; any other valid SEC ticker returns the live `/api/edgar/{ticker}` snapshot |
+| `GET /api/edgar/{ticker}` | Live any-ticker SEC EDGAR XBRL snapshot: latest reported period and core GAAP metrics (revenue, operating income, net income, diluted EPS, operating cash flow, gross margin) with XBRL tag, form, filing date and accession-level SEC filing URL |
 
 ## Cloud Deployment (Modal)
 
@@ -163,6 +166,8 @@ modal secret create filinglens-vlm NEBIUS_API_KEY=<your-nebius-key>
 # Deploy the ASGI web endpoint (installs poppler-utils + requirements.txt automatically)
 modal deploy deploy/modal_app.py
 ```
+
+Deployed instance: https://mika-ai-entity--filinglens-web.us-east.modal.run/ (CPU-only, scales to zero when idle).
 
 ### Multi-Provider VLM Configuration
 

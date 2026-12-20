@@ -142,6 +142,7 @@ def build_index(items: List[Dict[str, Any]]) -> str:
     <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
       <nav class="topnav" aria-label="Primary">
         <a class="cta" href="scorecard.html">8-Company SEC EDGAR Benchmark Scorecard \u2192</a>
+        <a class="cta" href="https://mika-ai-entity--filinglens-web.us-east.modal.run/" target="_blank" rel="noopener">Live Any-Ticker App \u2197</a>
         <a href="{REPO_URL}" target="_blank" rel="noopener">GitHub repository \u2197</a>
       </nav>
       <div class="health">

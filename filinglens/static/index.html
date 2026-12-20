@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>FL</text></svg>" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FilingLens — Multimodal SEC EDGAR Deck Auditor</title>
 <style>
@@ -103,12 +104,12 @@
   <div class="panel">
     <form class="runner" id="runner">
       <div>
-        <label for="pdf">Investor deck PDF (optional for pre-loaded tickers)</label>
+        <label for="pdf">Investor deck PDF (optional — any ticker without a PDF returns a live SEC EDGAR XBRL snapshot)</label>
         <input type="file" id="pdf" name="file" accept="application/pdf" />
       </div>
       <div>
         <label for="ticker">US ticker</label>
-        <input type="text" id="ticker" name="ticker" placeholder="AAPL, MSFT, NVDA, JPM, TSLA, META, GOOGL" value="JPM" />
+        <input type="text" id="ticker" name="ticker" placeholder="Any US ticker, e.g. NFLX, AMD, AAPL" value="JPM" />
       </div>
       <div>
         <label for="mode">Audit mode</label>
@@ -254,6 +255,38 @@ function renderLive(res) {
   $("viewer").src = res.html_url;
 }
 
+function fmtEdgar(m) {
+  if (m.value === null || m.value === undefined) return "\u2014";
+  if (m.unit === "pct") return (m.value).toFixed(2) + "%";
+  if (m.unit === "USD/shares") return "$" + Number(m.value).toFixed(2);
+  const v = Number(m.value), a = Math.abs(v);
+  if (a >= 1e9) return "$" + (v / 1e9).toFixed(3) + "B";
+  if (a >= 1e6) return "$" + (v / 1e6).toFixed(1) + "M";
+  return "$" + v.toLocaleString();
+}
+function renderEdgar(res) {
+  const rows = res.metrics.map(m => '<tr><td>' + esc(m.label) + '</td><td class="mono" style="font-size:12px">' + esc(m.xbrl_tag || (m.formula ? "derived" : "\u2014")) + '</td>' +
+    '<td style="text-align:right"><strong>' + esc(fmtEdgar(m)) + '</strong></td>' +
+    '<td>' + esc(String(m.status || "").replace(/_/g, " ")) + '</td>' +
+    '<td>' + esc(m.form || "") + (m.filed ? ' \u00b7 ' + esc(m.filed) : '') + '</td>' +
+    '<td>' + (m.sec_url ? '<a href="' + esc(m.sec_url) + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(m.accession || "SEC filing") + '</a>' : '<span class="muted">' + esc(m.note || "") + '</span>') + '</td></tr>').join("");
+  $("live").style.display = "block";
+  $("live").innerHTML = '<div class="kpis">' +
+    '<div class="kpi"><div class="l">Core GAAP metrics resolved</div><div class="v">' + esc(res.resolved_metrics) + ' / ' + esc(res.total_metrics) + '</div></div>' +
+    '<div class="kpi"><div class="l">Latest reported period</div><div class="v">FY' + esc(res.fiscal_year) + ' ' + esc(res.fiscal_period) + '</div></div>' +
+    '<div class="kpi"><div class="l">Sector profile</div><div class="v" style="font-size:16px">' + esc(String(res.sector).replace(/_/g, " ")) + '</div></div>' +
+    '</div>' +
+    '<div class="panel">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
+        '<div><strong>' + esc(res.entity_name) + ' (' + esc(res.ticker) + ')</strong> \u00b7 <span class="muted">Live SEC EDGAR XBRL snapshot</span><br/>' +
+        '<span class="muted" style="font-size:12px">CIK ' + esc(res.cik) + ' \u00b7 ' + esc(res.source) + (res.elapsed_sec !== undefined ? ' \u00b7 ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
+        '<div style="text-align:right"><a href="/api/edgar/' + esc(res.ticker) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px">Open JSON \u2197</a></div>' +
+      '</div>' +
+      '<div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>XBRL tag</th><th style="text-align:right">SEC XBRL value</th><th>Status</th><th>Form \u00b7 filed</th><th>SEC filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="hint" style="margin-top:10px">Upload this company\u2019s investor deck PDF above to audit each slide claim against these live SEC EDGAR figures.</div>' +
+    '</div>';
+}
+
 $("runner").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const btn = $("runBtn"); btn.disabled = true; btn.textContent = "Auditing…";
@@ -267,6 +300,7 @@ $("runner").addEventListener("submit", async (ev) => {
     const res = await resp.json();
     if (!resp.ok) { alert(res.detail || "Audit failed"); return; }
     if (res.kind === "preloaded") { selectDeck(res.ticker); }
+    else if (res.kind === "live_edgar") { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderEdgar(res); }
     else { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderLive(res); }
   } catch (e) { alert("Audit failed: " + e); }
   finally { btn.disabled = false; btn.textContent = "Run Audit"; }

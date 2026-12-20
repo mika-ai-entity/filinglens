@@ -107,7 +107,8 @@ def test_audit_rejects_non_pdf_and_unknown_ticker() -> None:
     r = client.post("/api/audit", data={"ticker": "ZZZZQ"})
     assert r.status_code == 404
     r = client.post("/api/audit", data={"ticker": "ORCL"})
-    assert r.status_code == 400
+    assert r.status_code == 200
+    assert r.json()["kind"] == "live_edgar"
 
 
 def test_scorecard_endpoints() -> None:
@@ -146,3 +147,21 @@ def test_audit_upload_new_known_deck_matches_sha() -> None:
     assert r.status_code == 200
     assert r.json()["kind"] == "preloaded"
     assert r.json()["html_url"] == "/decks/META"
+
+
+@pytest.mark.parametrize("ticker", ["NFLX", "AMD"])
+def test_live_any_ticker_edgar_snapshot(ticker: str) -> None:
+    r = client.get(f"/api/edgar/{ticker}")
+    assert r.status_code == 200
+    j = r.json()
+    assert j["kind"] == "live_edgar"
+    assert j["ticker"] == ticker
+    by = {m["metric"]: m for m in j["metrics"]}
+    for key in ("revenue", "net_income", "eps_diluted", "operating_cash_flow"):
+        assert by[key]["value"] is not None, f"{ticker} {key}: {by[key]}"
+        assert by[key]["sec_url"], f"{ticker} {key} missing SEC provenance"
+    assert j["resolved_metrics"] >= 5
+
+
+def test_live_edgar_unknown_ticker_404() -> None:
+    assert client.get("/api/edgar/ZZZZQ").status_code == 404

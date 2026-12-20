@@ -321,6 +321,77 @@ def scorecard_html() -> HTMLResponse:
     return HTMLResponse(render_scorecard_html(build_scorecard()))
 
 
+CORE_GAAP_METRICS: List[tuple] = [
+    ("revenue", "Revenue"),
+    ("operating_income", "Operating income"),
+    ("net_income", "Net income"),
+    ("eps_diluted", "Diluted EPS"),
+    ("operating_cash_flow", "Operating cash flow"),
+    ("gross_margin_pct", "Gross margin"),
+]
+
+
+def live_edgar_snapshot(ticker: str) -> Dict[str, Any]:
+    """Resolve the latest reported period and core GAAP metrics live from SEC EDGAR XBRL."""
+    t = re.sub(r"[^A-Z0-9.\-]", "", ticker.upper().strip())
+    if not t:
+        raise HTTPException(status_code=400, detail="Ticker required")
+    started = time.time()
+    eng = engine()
+    try:
+        info = eng.resolve_ticker(t)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR company_tickers.json")
+    try:
+        fy, fp = eng.get_latest_reported_period(t)
+        facts = eng.get_companyfacts(t)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"SEC EDGAR unavailable: {type(exc).__name__}")
+    metrics: List[Dict[str, Any]] = []
+    for key, label in CORE_GAAP_METRICS:
+        try:
+            res = eng.resolve_metric(t, key, fy, fp).to_dict()
+        except Exception as exc:
+            res = {"status": "ERROR", "metric": key, "value": None, "unit": "", "note": type(exc).__name__}
+        pf = res.get("primary_fact") or {}
+        metrics.append({
+            "metric": key,
+            "label": label,
+            "status": res.get("status"),
+            "value": res.get("value"),
+            "unit": res.get("unit"),
+            "xbrl_tag": pf.get("tag"),
+            "form": pf.get("form"),
+            "filed": pf.get("filed"),
+            "period_end": pf.get("end"),
+            "accession": pf.get("accn"),
+            "sec_url": pf.get("sec_url"),
+            "formula": res.get("formula"),
+            "note": res.get("note", ""),
+        })
+    resolved = sum(1 for m in metrics if m["value"] is not None)
+    return {
+        "kind": "live_edgar",
+        "source": "SEC EDGAR XBRL companyfacts (data.sec.gov)",
+        "ticker": info["ticker"],
+        "cik": info["cik10"],
+        "entity_name": str(facts.get("entityName") or info["title"]),
+        "sector": eng.detect_sector(facts),
+        "fiscal_year": fy,
+        "fiscal_period": fp,
+        "metrics": metrics,
+        "resolved_metrics": resolved,
+        "total_metrics": len(metrics),
+        "elapsed_sec": round(time.time() - started, 2),
+    }
+
+
+@app.get("/api/edgar/{ticker}")
+def edgar_snapshot(ticker: str) -> JSONResponse:
+    """Live any-ticker SEC EDGAR XBRL snapshot (latest reported period, core GAAP metrics with provenance)."""
+    return JSONResponse(live_edgar_snapshot(ticker))
+
+
 @app.get("/api/reports/{ticker}")
 def report_json(ticker: str) -> JSONResponse:
     t = ticker.upper().strip()
@@ -368,7 +439,7 @@ async def audit(
         if t in PRELOADED:
             rep = json.loads(PRELOADED[t]["json"].read_text(encoding="utf-8"))
             return JSONResponse({"kind": "preloaded", "ticker": t, "report": rep, "html_url": f"/decks/{t}"})
-        raise HTTPException(status_code=400, detail="Upload a PDF deck (no pre-loaded audit for this ticker)")
+        return JSONResponse(live_edgar_snapshot(t))
 
     data = await file.read()
     if len(data) > MAX_UPLOAD_BYTES:
@@ -475,3 +546,15 @@ async def audit(
         "notes": notes,
         "elapsed_sec": round(time.time() - started, 2),
     })
+
+_FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#0ea5e9'/>"
+    "<text x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>FL</text></svg>"
+)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+@app.get("/favicon.svg", include_in_schema=False)
+def favicon():
+    from fastapi.responses import Response
+    return Response(_FAVICON_SVG, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
