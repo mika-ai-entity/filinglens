@@ -559,15 +559,8 @@ def write_chart_assets(out: Path) -> None:
     }
     for src, dst in copies.items():
         shutil.copyfile(ROOT / src, charts / dst)
-    from filinglens.chart_geometry import generate_test_bar_chart
-    generate_test_bar_chart(
-        charts / "stress_truncated_axis.png",
-        "VisDeception Guard Stress Test - Truncated Y-Axis (Starts at $88B)",
-        [("Q1", 92.0), ("Q2", 95.0), ("Q3", 99.0), ("Q4", 103.0)],
-        y_min=88.0,
-        y_max=106.0,
-        bar_color=(220, 38, 38),
-    )
+    # Committed render of the synthetic stress chart, so the Pages build needs only the standard library.
+    shutil.copyfile(ROOT / "samples/slides/stress_truncated_axis.png", charts / "stress_truncated_axis.png")
 
 
 def capex_bars() -> List[float] | None:
