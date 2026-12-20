@@ -79,6 +79,12 @@ def dashboard_style() -> str:
     return src[s:e]
 
 
+FAVICON = (
+    "<link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+    "<rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' font-size='14' "
+    "font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>FL</text></svg>\" />"
+)
+
 EXTRA_CSS = """<style>
   .topnav { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .topnav a { text-decoration:none; font-size:13px; font-weight:600; padding:8px 14px; border-radius:10px; border:1px solid var(--border); color:var(--text); background:var(--surface); }
@@ -115,7 +121,7 @@ def build_index(items: List[Dict[str, Any]]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="FilingLens: investor-deck claims audited against SEC EDGAR XBRL, Reg G reconciliation, and computer-vision Tufte Lie Factor chart audits." />
 <title>FilingLens \u2014 Multimodal SEC EDGAR Deck Auditor</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>FL</text></svg>" />
+{FAVICON}
 {style}
 {EXTRA_CSS}
 </head>
@@ -329,7 +335,17 @@ def rewrite_scorecard(doc: str) -> str:
         f' &nbsp;\u00b7&nbsp; <a href="{REPO_URL}" target="_blank" rel="noopener">GitHub repository \u2197</a></div>\n'
     )
     doc = doc.replace('<div class="wrap">\n', '<div class="wrap">\n' + nav, 1)
-    return doc
+    return add_favicon(doc)
+
+
+def add_favicon(doc: str) -> str:
+    if 'rel="icon"' in doc or "rel='icon'" in doc:
+        return doc
+    import re as _re
+    m = _re.search(r"<meta charset=[^>]*>", doc)
+    if m:
+        return doc[: m.end()] + "\n" + FAVICON + doc[m.end():]
+    return doc.replace("<head>", "<head>\n" + FAVICON, 1)
 
 
 def build(out: Path) -> Path:
@@ -349,7 +365,11 @@ def build(out: Path) -> Path:
 
     for d in DECKS:
         for name in (report_html_name(d["key"]), report_json_name(d["key"])):
-            shutil.copyfile(REPORTS / name.split("/", 1)[1], out / name)
+            src = REPORTS / name.split("/", 1)[1]
+            if name.endswith(".html"):
+                (out / name).write_text(add_favicon(src.read_text(encoding="utf-8")), encoding="utf-8")
+            else:
+                shutil.copyfile(src, out / name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return out
 

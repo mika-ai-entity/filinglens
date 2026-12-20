@@ -105,3 +105,8 @@ def test_no_internal_notes_on_public_pages(site: Path) -> None:
         text = page.read_text(encoding="utf-8")
         text = re.sub(r"data:image/[a-z+]+;base64,[A-Za-z0-9+/=]+", "", text)
         assert not leak.search(text), f"internal note in {page.relative_to(site)}: {leak.search(text).group(0)}"
+
+
+def test_every_page_declares_inline_favicon(site: Path) -> None:
+    for page in sorted(site.rglob("*.html")):
+        assert 'rel="icon"' in page.read_text(encoding="utf-8"), f"{page.name} would request /favicon.ico (404)"
