@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FilingLens - Verified Benchmark Scorecard</title>
+<style>
+ body { margin:0; background:#0b1120; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+ .wrap { max-width:1400px; margin:0 auto; padding:28px; }
+ h1 { margin:0 0 6px; font-size:26px; } .muted { color:#94a3b8; font-size:12px; }
+ a { color:#38bdf8; text-decoration:none; }
+ .kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:20px 0; }
+ .kpi { background:#111827; border:1px solid #334155; border-radius:12px; padding:14px 16px; }
+ .kpi .l { font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:.08em; } .kpi .v { font-size:26px; font-weight:800; margin-top:4px; }
+ table { width:100%; border-collapse:collapse; background:#111827; border:1px solid #334155; border-radius:12px; overflow:hidden; }
+ th, td { padding:10px 12px; border-bottom:1px solid #1f2937; text-align:left; vertical-align:top; font-size:13px; }
+ th { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; background:#0f172a; }
+ td.num { text-align:right; font-variant-numeric:tabular-nums; } .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+ .st { font-size:11px; padding:1px 6px; border-radius:999px; border:1px solid #334155; white-space:nowrap; }
+ .HONEST_SCALE { color:#6ee7b7; } .MILD_VISUAL_DISTORTION { color:#fcd34d; } .TRUNCATED_AXIS_DISTORTION { color:#fca5a5; }
+ .note { margin-top:16px; color:#cbd5e1; font-size:13px; }
+</style></head><body><div class="wrap">
+<h1>FilingLens &mdash; Verified Benchmark Scorecard</h1>
+<div class="muted">FilingLens verified benchmark: real public earnings decks audited against SEC EDGAR XBRL. Each row links to its visual evidence report and SHA-256 JSON evidence digest.</div>
+<div class="kpis">
+ <div class="kpi"><div class="l">Real decks</div><div class="v">5</div></div>
+ <div class="kpi"><div class="l">Claims audited</div><div class="v">64</div></div>
+ <div class="kpi"><div class="l">GAAP verified</div><div class="v" style="color:#10b981">52</div></div>
+ <div class="kpi"><div class="l">Non-GAAP reconciled</div><div class="v" style="color:#60a5fa">11</div></div>
+ <div class="kpi"><div class="l">Discrepancies</div><div class="v" style="color:#10b981">0</div></div>
+ <div class="kpi"><div class="l">Real charts audited (CV)</div><div class="v">10</div></div>
+</div>
+<table><thead><tr><th>Ticker</th><th>Deck</th><th>Claims</th><th>GAAP verified</th><th>Non-GAAP Reg G bridges</th><th>Discrepancies</th><th>Chart Lie Factor (CV)</th><th>Evidence SHA-256</th></tr></thead>
+<tbody><tr><td><a href="/decks/NVDA"><strong>NVDA</strong></a><br/><span class="muted">NVIDIA CORP &middot; CIK 0001045810</span></td><td>NVIDIA 2026 Non-Deal Roadshow (Sept 2026)<br/><span class="muted">Semiconductors</span></td><td class="num">7</td><td class="num">6</td><td class="num">1</td><td class="num">0</td><td>Slide 6 — Increasing Stock Repurchases: <strong>1.05x</strong> <span class="st HONEST_SCALE">Honest Scale</span><br/>Synthetic stress test — Truncated Y-Axis Bar Chart: <strong>22.20x</strong> <span class="st TRUNCATED_AXIS_DISTORTION">Truncated Axis Distortion</span></td><td class="mono"><a href="/api/reports/NVDA">8b9133b4d0716ba9&hellip;</a></td></tr><tr><td><a href="/decks/JPM"><strong>JPM</strong></a><br/><span class="muted">JPMORGAN CHASE &amp; CO &middot; CIK 0000019617</span></td><td>JPMorgan Chase 4Q25 Earnings Release Financial Supplement<br/><span class="muted">Bank</span></td><td class="num">6</td><td class="num">4 (+1 sector N/A)</td><td class="num">1</td><td class="num">0</td><td>&mdash;</td><td class="mono"><a href="/api/reports/JPM">1dc8e8c545cc956d&hellip;</a></td></tr><tr><td><a href="/decks/TSLA"><strong>TSLA</strong></a><br/><span class="muted">Tesla, Inc. &middot; CIK 0001318605</span></td><td>Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1)<br/><span class="muted">Automotive / Energy</span></td><td class="num">19</td><td class="num">14</td><td class="num">5</td><td class="num">0</td><td>Slide 23 — Quarterly Vehicle Deliveries (units): <strong>1.00x</strong> <span class="st HONEST_SCALE">Honest Scale</span></td><td class="mono"><a href="/api/reports/TSLA">c3fa9a9b5ea27d81&hellip;</a></td></tr><tr><td><a href="/decks/META"><strong>META</strong></a><br/><span class="muted">Meta Platforms, Inc. &middot; CIK 0001326801</span></td><td>Meta Q3 2026 Earnings Presentation<br/><span class="muted">Internet / Platforms</span></td><td class="num">17</td><td class="num">15</td><td class="num">2</td><td class="num">0</td><td>Slide 7 — Net Income: <strong>0.99x</strong> <span class="st HONEST_SCALE">Honest Scale</span><br/>Slide 8 — Diluted EPS ($): <strong>1.02x</strong> <span class="st HONEST_SCALE">Honest Scale</span><br/>Slide 9 — Capital Expenditures incl. finance leases: <strong>1.00x</strong> <span class="st HONEST_SCALE">Honest Scale</span></td><td class="mono"><a href="/api/reports/META">280a2810a7c988c0&hellip;</a></td></tr><tr><td><a href="/decks/GOOGL"><strong>GOOGL</strong></a><br/><span class="muted">Alphabet Inc. &middot; CIK 0001652044</span></td><td>Alphabet Q3 2026 Earnings Slides<br/><span class="muted">Internet / Cloud</span></td><td class="num">15</td><td class="num">13</td><td class="num">2</td><td class="num">0</td><td>Slide 6 — Alphabet Revenues: <strong>1.33x</strong> <span class="st MILD_VISUAL_DISTORTION">Mild Visual Distortion</span><br/>Slide 6 — Alphabet Operating Income: <strong>1.02x</strong> <span class="st HONEST_SCALE">Honest Scale</span><br/>Slide 9 — Google Cloud Revenues (segment): <strong>9.33x</strong> <span class="st TRUNCATED_AXIS_DISTORTION">Truncated Axis Distortion</span><br/>Slide 9 — Google Cloud Operating Income (segment): <strong>4.57x</strong> <span class="st TRUNCATED_AXIS_DISTORTION">Truncated Axis Distortion</span><br/>Slide 11 — Alphabet Capital Expenditures: <strong>8.46x</strong> <span class="st TRUNCATED_AXIS_DISTORTION">Truncated Axis Distortion</span></td><td class="mono"><a href="/api/reports/GOOGL">f84acb0c31dd7628&hellip;</a></td></tr></tbody></table>
+<div class="note">Real deck charts: 6 honest &middot; 1 mild distortion &middot; 3 truncated-axis alerts. Synthetic truncated-axis stress test: Lie Factor <strong>22.20x</strong> (truncated axis distortion). <a href="/decks/STRESS">Open stress-test evidence</a></div>
+<div class="note muted">Lie Factor = (effect size shown in the graphic) / (effect size in the data), measured from pixel bar heights. Honest range 0.95&ndash;1.05; 1.50 or higher is flagged as truncated-axis distortion. Segment charts are audited for geometry only.</div>
+</div></body></html>

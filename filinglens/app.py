@@ -69,6 +69,30 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
         "json": REPORTS / "tsla_audit_report.json",
         "html": REPORTS / "tsla_audit_report.html",
     },
+    "META": {
+        "key": "META",
+        "label": "Meta Q3 2026 Earnings Presentation",
+        "subtitle": "Internet/Platforms · FCF incl. finance leases · 3 honest bar charts",
+        "pdf": data_path("pdfs/meta_q3_2026_slides.pdf"),
+        "json": REPORTS / "meta_audit_report.json",
+        "html": REPORTS / "meta_audit_report.html",
+    },
+    "GOOGL": {
+        "key": "GOOGL",
+        "label": "Alphabet Q3 2026 Earnings Slides",
+        "subtitle": "Internet/Cloud · FCF Reg G · real truncated-axis charts caught",
+        "pdf": data_path("pdfs/goog_q3_2026_slides.pdf"),
+        "json": REPORTS / "googl_audit_report.json",
+        "html": REPORTS / "googl_audit_report.html",
+    },
+    "STRESS": {
+        "key": "STRESS",
+        "label": "Truncated-Axis Stress Test (22.20x)",
+        "subtitle": "Synthetic VisDeception Guard chart · y-axis starts at $88B",
+        "pdf": ROOT / "artifacts" / "visdeception_truncated_stress.png",
+        "json": REPORTS / "stress_audit_report.json",
+        "html": REPORTS / "stress_audit_report.html",
+    },
 }
 
 
@@ -247,8 +271,27 @@ def decks() -> Dict[str, Any]:
             "entity_name": rep["entity"]["entity_name"],
             "summary": rep["summary"],
             "evidence_sha256": rep["evidence_sha256"],
+            "charts": [
+                {"chart_title": c["chart_title"], "status": c["status"], "lie_factor": c["lie_factor"]}
+                for c in rep.get("chart_audits", [])
+            ],
+            "chart_alerts": sum(
+                1 for c in rep.get("chart_audits", []) if c["status"] in {"TRUNCATED_AXIS_DISTORTION", "MILD_VISUAL_DISTORTION"}
+            ),
         })
     return {"decks": items}
+
+
+@app.get("/api/scorecard")
+def scorecard_json() -> JSONResponse:
+    from filinglens.scorecard import build_scorecard
+    return JSONResponse(build_scorecard())
+
+
+@app.get("/scorecard", response_class=HTMLResponse)
+def scorecard_html() -> HTMLResponse:
+    from filinglens.scorecard import build_scorecard, render_scorecard_html
+    return HTMLResponse(render_scorecard_html(build_scorecard()))
 
 
 @app.get("/api/reports/{ticker}")

@@ -1,0 +1,173 @@
+{
+  "schema_version": "filinglens.scorecard.v1",
+  "title": "FilingLens verified benchmark: real public earnings decks audited against SEC EDGAR XBRL",
+  "totals": {
+    "decks": 5,
+    "claims": 64,
+    "gaap_verified": 52,
+    "non_gaap_reconciled": 11,
+    "discrepancies": 0,
+    "real_charts_audited": 10,
+    "real_charts_honest": 6,
+    "real_charts_mild_distortion": 1,
+    "real_charts_truncated_axis": 3
+  },
+  "stress_test": {
+    "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
+    "status": "TRUNCATED_AXIS_DISTORTION",
+    "lie_factor": 22.1958,
+    "stress_test": true
+  },
+  "decks": [
+    {
+      "ticker": "NVDA",
+      "entity_name": "NVIDIA CORP",
+      "cik": "0001045810",
+      "deck": "NVIDIA 2026 Non-Deal Roadshow (Sept 2026)",
+      "sector": "Semiconductors",
+      "claims": 7,
+      "gaap_verified": 6,
+      "non_gaap_reconciled": 1,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [
+        {
+          "chart_title": "NVIDIA Slide 6 \u2014 Increasing Stock Repurchases ($ Billions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0465,
+          "stress_test": false
+        },
+        {
+          "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 22.1958,
+          "stress_test": true
+        }
+      ],
+      "evidence_sha256": "8b9133b4d0716ba976f7fc0722201337fc75a8411410edf7cfe68f368b91e6fc",
+      "report_html": "/decks/NVDA",
+      "report_json": "/api/reports/NVDA"
+    },
+    {
+      "ticker": "JPM",
+      "entity_name": "JPMORGAN CHASE & CO",
+      "cik": "0000019617",
+      "deck": "JPMorgan Chase 4Q25 Earnings Release Financial Supplement",
+      "sector": "Bank",
+      "claims": 6,
+      "gaap_verified": 4,
+      "non_gaap_reconciled": 1,
+      "not_applicable_for_sector": 1,
+      "discrepancies": 0,
+      "charts": [],
+      "evidence_sha256": "1dc8e8c545cc956d4d0d0dbf12f09a67aa4329f2c14dcb13416b985f002af0d7",
+      "report_html": "/decks/JPM",
+      "report_json": "/api/reports/JPM"
+    },
+    {
+      "ticker": "TSLA",
+      "entity_name": "Tesla, Inc.",
+      "cik": "0001318605",
+      "deck": "Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1)",
+      "sector": "Automotive / Energy",
+      "claims": 19,
+      "gaap_verified": 14,
+      "non_gaap_reconciled": 5,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [
+        {
+          "chart_title": "Tesla Q3 2026 Update Slide 23 \u2014 Quarterly Vehicle Deliveries (units)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9986,
+          "stress_test": false
+        }
+      ],
+      "evidence_sha256": "c3fa9a9b5ea27d8157156d0fcab0c7e31df0038d021a92c011df57cd249b54a5",
+      "report_html": "/decks/TSLA",
+      "report_json": "/api/reports/TSLA"
+    },
+    {
+      "ticker": "META",
+      "entity_name": "Meta Platforms, Inc.",
+      "cik": "0001326801",
+      "deck": "Meta Q3 2026 Earnings Presentation",
+      "sector": "Internet / Platforms",
+      "claims": 17,
+      "gaap_verified": 15,
+      "non_gaap_reconciled": 2,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [
+        {
+          "chart_title": "Meta Q3 2026 Earnings Presentation Slide 7 \u2014 Net Income ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9947,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Meta Q3 2026 Earnings Presentation Slide 8 \u2014 Diluted EPS ($)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0228,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Meta Q3 2026 Earnings Presentation Slide 9 \u2014 Capital Expenditures incl. finance leases ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0026,
+          "stress_test": false
+        }
+      ],
+      "evidence_sha256": "280a2810a7c988c0fdc92e1e34102ded1417ac1b311ce8e7403151e7abcd41d6",
+      "report_html": "/decks/META",
+      "report_json": "/api/reports/META"
+    },
+    {
+      "ticker": "GOOGL",
+      "entity_name": "Alphabet Inc.",
+      "cik": "0001652044",
+      "deck": "Alphabet Q3 2026 Earnings Slides",
+      "sector": "Internet / Cloud",
+      "claims": 15,
+      "gaap_verified": 13,
+      "non_gaap_reconciled": 2,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [
+        {
+          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Revenues ($ millions), y-axis starts at $70,000",
+          "status": "MILD_VISUAL_DISTORTION",
+          "lie_factor": 1.3302,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Operating Income ($ millions), y-axis starts at $0",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0231,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Revenues ($ millions, segment), y-axis starts at $15,000",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 9.3325,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Operating Income ($ millions, segment), y-axis starts at $2,500",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 4.5722,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 11 \u2014 Alphabet Capital Expenditures ($ millions), no y-axis labels",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 8.4559,
+          "stress_test": false
+        }
+      ],
+      "evidence_sha256": "f84acb0c31dd76280b3ec7ad5f2447d5494a64de639c6f30d952aa627de703fe",
+      "report_html": "/decks/GOOGL",
+      "report_json": "/api/reports/GOOGL"
+    }
+  ]
+}

@@ -1,0 +1,757 @@
+{
+  "evidence_sha256": "f84acb0c31dd76280b3ec7ad5f2447d5494a64de639c6f30d952aa627de703fe",
+  "schema_version": "filinglens.v1",
+  "entity": {
+    "ticker": "GOOGL",
+    "entity_name": "Alphabet Inc.",
+    "cik": "0001652044",
+    "sector": "corporate"
+  },
+  "document": {
+    "title": "Q3 2026 Earnings Slides (Internet/Cloud \u2014 GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, CV Truncated-Axis Detection)",
+    "file_name": "goog_q3_2026_slides.pdf",
+    "pdf_sha256": "a6abe3de8a72a78c2347c60005f852ad297a492169ed6f169dc290f539f0cf59",
+    "source": {
+      "source_url": "https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-slides.pdf",
+      "investor_relations": "https://abc.xyz/investor/",
+      "earnings_8k": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/0001652044-26-000080-index.htm",
+      "accession": "0001652044-26-000080",
+      "form": "Q3 2026 Earnings Slides (Alphabet IR, published 2026-10-28 with the Q3 2026 earnings 8-K)",
+      "note": "Alphabet Q3 2026 Earnings Slides (13 slides) downloaded from Alphabet Investor Relations."
+    }
+  },
+  "engine": {
+    "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
+    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+    "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
+  },
+  "summary": {
+    "total_claims": 15,
+    "verified_gaap": 13,
+    "verified_non_gaap_reconciled": 2,
+    "discrepancies": 0,
+    "not_applicable_for_sector": 0,
+    "charts_audited": 5,
+    "chart_honest": 1,
+    "chart_alerts": 3
+  },
+  "claims": [
+    {
+      "claim_id": "GOOGL-Q3-01",
+      "slide_number": 5,
+      "ticker": "GOOGL",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$127,577M",
+      "claimed_value": 127577000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 127577000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "Revenues",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Income Statement \u2014 Revenues Q3'26: $127,577",
+      "explanation": "Exact match to live SEC EDGAR XBRL (Revenues, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-02",
+      "slide_number": 5,
+      "ticker": "GOOGL",
+      "metric": "revenue",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$102,346M",
+      "claimed_value": 102346000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 102346000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "Revenues",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Income Statement \u2014 Revenues Q3'25: $102,346",
+      "explanation": "Exact match to live SEC EDGAR XBRL (Revenues, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-03",
+      "slide_number": 5,
+      "ticker": "GOOGL",
+      "metric": "operating_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$40,576M",
+      "claimed_value": 40576000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 40576000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Income Statement \u2014 Income from operations Q3'26: 40,576",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-04",
+      "slide_number": 5,
+      "ticker": "GOOGL",
+      "metric": "operating_income",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$31,228M",
+      "claimed_value": 31228000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 31228000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Income Statement \u2014 Income from operations Q3'25: 31,228",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-05",
+      "slide_number": 6,
+      "ticker": "GOOGL",
+      "metric": "operating_margin_pct",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "31.8%",
+      "claimed_value": 31.8,
+      "claimed_unit": "pct",
+      "xbrl_value": 31.8051,
+      "xbrl_unit": "pct",
+      "delta_abs": -0.0051,
+      "delta_pct": -0.016,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": "(operating_income / revenue) * 100",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Revenues and Operating Income \u2014 Operating Margin Q3'26: 31.8%",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-06",
+      "slide_number": 6,
+      "ticker": "GOOGL",
+      "metric": "operating_margin_pct",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "30.5%",
+      "claimed_value": 30.5,
+      "claimed_unit": "pct",
+      "xbrl_value": 30.5122,
+      "xbrl_unit": "pct",
+      "delta_abs": -0.0122,
+      "delta_pct": -0.04,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": "(operating_income / revenue) * 100",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Revenues and Operating Income \u2014 Operating Margin Q3'25: 30.5%",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-07",
+      "slide_number": 5,
+      "ticker": "GOOGL",
+      "metric": "eps_diluted",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$2.12",
+      "claimed_value": 2.12,
+      "claimed_unit": "USD/shares",
+      "xbrl_value": 2.12,
+      "xbrl_unit": "USD/shares",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "EarningsPerShareDiluted",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Income Statement \u2014 Diluted EPS per Common Share Q3'26: $2.12",
+      "explanation": "Exact match to live SEC EDGAR XBRL (EarningsPerShareDiluted, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-08",
+      "slide_number": 5,
+      "ticker": "GOOGL",
+      "metric": "eps_diluted",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$2.87",
+      "claimed_value": 2.87,
+      "claimed_unit": "USD/shares",
+      "xbrl_value": 2.87,
+      "xbrl_unit": "USD/shares",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "EarningsPerShareDiluted",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Income Statement \u2014 Diluted EPS per Common Share Q3'25: $2.87",
+      "explanation": "Exact match to live SEC EDGAR XBRL (EarningsPerShareDiluted, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-09",
+      "slide_number": 12,
+      "ticker": "GOOGL",
+      "metric": "operating_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$42,290M",
+      "claimed_value": 42290000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 42290000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": "9M_YTD - 6M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Trailing Twelve Months Free Cash Flow \u2014 Net cash provided by operating activities Q3'26: 42,290",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetCashProvidedByUsedInOperatingActivities, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-10",
+      "slide_number": 11,
+      "ticker": "GOOGL",
+      "metric": "capex",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$51,355M",
+      "claimed_value": 51355000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 51355000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": "9M_YTD - 6M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Capital Expenditures bar chart \u2014 Q3'26: $51,355 (derived 9M YTD - 6M YTD)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (PaymentsToAcquirePropertyPlantAndEquipment, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q2-01",
+      "slide_number": 11,
+      "ticker": "GOOGL",
+      "metric": "capex",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q2",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$44,924M",
+      "claimed_value": 44924000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 44924000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q2_FROM_YTD",
+      "xbrl_tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "xbrl_accn": "0001652044-26-000071",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/0001652044-26-000071-index.htm",
+      "xbrl_formula": "6M_YTD - Q1",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Capital Expenditures bar chart \u2014 Q2'26: $44,924 (derived 6M YTD - Q1)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (PaymentsToAcquirePropertyPlantAndEquipment, accn 0001652044-26-000071)."
+    },
+    {
+      "claim_id": "GOOGL-Q4-01",
+      "slide_number": 11,
+      "ticker": "GOOGL",
+      "metric": "capex",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q4",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$27,851M",
+      "claimed_value": 27851000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 27851000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q4",
+      "xbrl_tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "xbrl_accn": "0001652044-26-000018",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/0001652044-26-000018-index.htm",
+      "xbrl_formula": "FY - 9M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Capital Expenditures bar chart \u2014 Q4'25: $27,851 (derived Q4 = FY - 9M YTD)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (PaymentsToAcquirePropertyPlantAndEquipment, accn 0001652044-26-000018)."
+    },
+    {
+      "claim_id": "GOOGL-PY-01",
+      "slide_number": 11,
+      "ticker": "GOOGL",
+      "metric": "capex",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$23,953M",
+      "claimed_value": 23953000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 23953000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": "9M_YTD - 6M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Alphabet Capital Expenditures bar chart \u2014 Q3'25: $23,953",
+      "explanation": "Exact match to live SEC EDGAR XBRL (PaymentsToAcquirePropertyPlantAndEquipment, accn 0001652044-26-000084)."
+    },
+    {
+      "claim_id": "GOOGL-Q3-11",
+      "slide_number": 12,
+      "ticker": "GOOGL",
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "($9,065M)",
+      "claimed_value": -9065000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": -9065000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001652044-26-000084",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "xbrl_formula": "operating_cash_flow - capex",
+      "reg_g_bridge_slide": 13,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [],
+      "source_quote": "Trailing Twelve Months Free Cash Flow \u2014 Free Cash Flow Q3'26: ($9,065) *Non-GAAP measure",
+      "explanation": "Reconciled to Slide 13 bridge (GAAP -9,065,000,000.00 + adjustments +0.00 = -9,065,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    },
+    {
+      "claim_id": "GOOGL-Q2-02",
+      "slide_number": 12,
+      "ticker": "GOOGL",
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q2",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "($5,855M)",
+      "claimed_value": -5855000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": -5855000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q2_FROM_YTD",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001652044-26-000071",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/0001652044-26-000071-index.htm",
+      "xbrl_formula": "operating_cash_flow - capex",
+      "reg_g_bridge_slide": 13,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [],
+      "source_quote": "Trailing Twelve Months Free Cash Flow \u2014 Free Cash Flow Q2'26: ($5,855) *Non-GAAP measure",
+      "explanation": "Reconciled to Slide 13 bridge (GAAP -5,855,000,000.00 + adjustments +0.00 = -5,855,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    }
+  ],
+  "chart_audits": [
+    {
+      "chart_title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Revenues ($ millions), y-axis starts at $70,000",
+      "status": "MILD_VISUAL_DISTORTION",
+      "lie_factor": 1.3302,
+      "effect_size_graphic": 0.3279,
+      "effect_size_data": 0.2465,
+      "baseline_y": 844,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 102346.0,
+          "bbox": [
+            452,
+            537,
+            155,
+            308
+          ],
+          "pixel_height": 308,
+          "baseline_y": 844
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 127577.0,
+          "bbox": [
+            697,
+            436,
+            155,
+            409
+          ],
+          "pixel_height": 409,
+          "baseline_y": 844
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 1.2465,
+          "pixel_ratio": 1.3279,
+          "lie_factor": 1.3302
+        }
+      ],
+      "annotated_image_path": "artifacts/googl_slide06_revenues_annotated.png",
+      "note": "Lie Factor 1.33x falls outside [0.95, 1.05] (mild distortion or slight baseline offset)."
+    },
+    {
+      "chart_title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Operating Income ($ millions), y-axis starts at $0",
+      "status": "HONEST_SCALE",
+      "lie_factor": 1.0231,
+      "effect_size_graphic": 0.3063,
+      "effect_size_data": 0.2993,
+      "baseline_y": 844,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 31228.0,
+          "bbox": [
+            1391,
+            574,
+            155,
+            271
+          ],
+          "pixel_height": 271,
+          "baseline_y": 844
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 40576.0,
+          "bbox": [
+            1610,
+            491,
+            155,
+            354
+          ],
+          "pixel_height": 354,
+          "baseline_y": 844
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 1.2993,
+          "pixel_ratio": 1.3063,
+          "lie_factor": 1.0231
+        }
+      ],
+      "annotated_image_path": "artifacts/googl_slide06_operating_income_annotated.png",
+      "note": "Lie Factor 1.02x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=31228 vs Q3'26=40576)."
+    },
+    {
+      "chart_title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Revenues ($ millions, segment), y-axis starts at $15,000",
+      "status": "TRUNCATED_AXIS_DISTORTION",
+      "lie_factor": 9.3325,
+      "effect_size_graphic": 9.5758,
+      "effect_size_data": 1.0261,
+      "baseline_y": 862,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 15157.0,
+          "bbox": [
+            401,
+            830,
+            155,
+            33
+          ],
+          "pixel_height": 33,
+          "baseline_y": 862
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 30709.0,
+          "bbox": [
+            633,
+            514,
+            155,
+            349
+          ],
+          "pixel_height": 349,
+          "baseline_y": 862
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 2.0261,
+          "pixel_ratio": 10.5758,
+          "lie_factor": 9.3325
+        }
+      ],
+      "annotated_image_path": "artifacts/googl_slide09_cloud_revenues_annotated.png",
+      "note": "ALERT: Lie Factor 9.33x indicates severe visual distortion (likely truncated or non-linear y-axis). Data grows 102.6% (Q3'25->Q3'26) while bar height grows 957.6%."
+    },
+    {
+      "chart_title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Operating Income ($ millions, segment), y-axis starts at $2,500",
+      "status": "TRUNCATED_AXIS_DISTORTION",
+      "lie_factor": 4.5722,
+      "effect_size_graphic": 9.5758,
+      "effect_size_data": 2.0943,
+      "baseline_y": 862,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 3594.0,
+          "bbox": [
+            1402,
+            830,
+            155,
+            33
+          ],
+          "pixel_height": 33,
+          "baseline_y": 862
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 11121.0,
+          "bbox": [
+            1629,
+            514,
+            155,
+            349
+          ],
+          "pixel_height": 349,
+          "baseline_y": 862
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 3.0943,
+          "pixel_ratio": 10.5758,
+          "lie_factor": 4.5722
+        }
+      ],
+      "annotated_image_path": "artifacts/googl_slide09_cloud_operating_income_annotated.png",
+      "note": "ALERT: Lie Factor 4.57x indicates severe visual distortion (likely truncated or non-linear y-axis). Data grows 209.4% (Q3'25->Q3'26) while bar height grows 957.6%."
+    },
+    {
+      "chart_title": "Alphabet Q3 2026 Earnings Slides Page 11 \u2014 Alphabet Capital Expenditures ($ millions), no y-axis labels",
+      "status": "TRUNCATED_AXIS_DISTORTION",
+      "lie_factor": 8.4559,
+      "effect_size_graphic": 9.6735,
+      "effect_size_data": 1.144,
+      "baseline_y": 921,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 23953.0,
+          "bbox": [
+            529,
+            873,
+            155,
+            49
+          ],
+          "pixel_height": 49,
+          "baseline_y": 921
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 27851.0,
+          "bbox": [
+            742,
+            863,
+            155,
+            59
+          ],
+          "pixel_height": 59,
+          "baseline_y": 921
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 35674.0,
+          "bbox": [
+            955,
+            725,
+            155,
+            197
+          ],
+          "pixel_height": 197,
+          "baseline_y": 921
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 44924.0,
+          "bbox": [
+            1168,
+            555,
+            155,
+            367
+          ],
+          "pixel_height": 367,
+          "baseline_y": 921
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 51355.0,
+          "bbox": [
+            1380,
+            399,
+            155,
+            523
+          ],
+          "pixel_height": 523,
+          "baseline_y": 921
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 1.1627,
+          "pixel_ratio": 1.2041,
+          "lie_factor": 1.2541
+        },
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 1.4893,
+          "pixel_ratio": 4.0204,
+          "lie_factor": 6.1725
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 1.8755,
+          "pixel_ratio": 7.4898,
+          "lie_factor": 7.4126
+        },
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 2.144,
+          "pixel_ratio": 10.6735,
+          "lie_factor": 8.4559
+        },
+        {
+          "pair": "Q4'25 -> Q1'26",
+          "data_ratio": 1.2809,
+          "pixel_ratio": 3.339,
+          "lie_factor": 8.3271
+        },
+        {
+          "pair": "Q4'25 -> Q2'26",
+          "data_ratio": 1.613,
+          "pixel_ratio": 6.2203,
+          "lie_factor": 8.5159
+        },
+        {
+          "pair": "Q4'25 -> Q3'26",
+          "data_ratio": 1.8439,
+          "pixel_ratio": 8.8644,
+          "lie_factor": 9.3189
+        },
+        {
+          "pair": "Q1'26 -> Q2'26",
+          "data_ratio": 1.2593,
+          "pixel_ratio": 1.8629,
+          "lie_factor": 3.3281
+        },
+        {
+          "pair": "Q1'26 -> Q3'26",
+          "data_ratio": 1.4396,
+          "pixel_ratio": 2.6548,
+          "lie_factor": 3.7647
+        },
+        {
+          "pair": "Q2'26 -> Q3'26",
+          "data_ratio": 1.1432,
+          "pixel_ratio": 1.4251,
+          "lie_factor": 2.9693
+        }
+      ],
+      "annotated_image_path": "artifacts/googl_slide11_capex_annotated.png",
+      "note": "ALERT: Lie Factor 8.46x indicates severe visual distortion (likely truncated or non-linear y-axis). Data grows 114.4% (Q3'25->Q3'26) while bar height grows 967.3%."
+    }
+  ]
+}

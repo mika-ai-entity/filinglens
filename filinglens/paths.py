@@ -34,7 +34,10 @@ def default_cache_dir() -> Path:
     cache = Path(env) if env else ROOT / "cache"
     cache.mkdir(parents=True, exist_ok=True)
     bundled = SAMPLES / "sec_cache"
-    if bundled.is_dir() and not (cache / "company_tickers.json").exists():
+    if bundled.is_dir():
+        # Seed any bundled snapshot missing from the local cache (never overwrite a
+        # refreshed local copy), so newly added issuers work offline even when an
+        # older cache/ directory already exists.
         for src in bundled.iterdir():
             if src.is_file() and not (cache / src.name).exists():
                 shutil.copy2(src, cache / src.name)

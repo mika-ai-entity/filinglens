@@ -1,0 +1,1287 @@
+{
+  "evidence_sha256": "280a2810a7c988c0fdc92e1e34102ded1417ac1b311ce8e7403151e7abcd41d6",
+  "schema_version": "filinglens.v1",
+  "entity": {
+    "ticker": "META",
+    "entity_name": "Meta Platforms, Inc.",
+    "cik": "0001326801",
+    "sector": "corporate"
+  },
+  "document": {
+    "title": "Q3 2026 Earnings Presentation (Internet/Platforms \u2014 GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, CV Lie Factor)",
+    "file_name": "meta_q3_2026_slides.pdf",
+    "pdf_sha256": "37cb7db71efeb7e8fc65d30751fb5dff991523f22a88390bc099ea80acb6a65b",
+    "source": {
+      "source_url": "https://s21.q4cdn.com/399680738/files/content_files/Earnings-Presentation-Q3-2026.pdf",
+      "investor_relations": "https://investor.atmeta.com/financials/",
+      "earnings_8k": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/0001628280-26-066700-index.htm",
+      "accession": "0001628280-26-066700",
+      "form": "Earnings presentation (Meta IR, published 2026-10-21 with the Q3 2026 earnings 8-K)",
+      "note": "Meta Q3 2026 Earnings Presentation (18 slides) downloaded from Meta Investor Relations."
+    }
+  },
+  "engine": {
+    "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
+    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+    "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
+  },
+  "summary": {
+    "total_claims": 17,
+    "verified_gaap": 15,
+    "verified_non_gaap_reconciled": 2,
+    "discrepancies": 0,
+    "not_applicable_for_sector": 0,
+    "charts_audited": 3,
+    "chart_honest": 3,
+    "chart_alerts": 0
+  },
+  "claims": [
+    {
+      "claim_id": "META-Q3-01",
+      "slide_number": 4,
+      "ticker": "META",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$64,601M",
+      "claimed_value": 64601000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 64601000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Segment Results \u2014 Total Revenue Q3'26: $64,601",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q3-02",
+      "slide_number": 4,
+      "ticker": "META",
+      "metric": "revenue",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$51,242M",
+      "claimed_value": 51242000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 51242000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Segment Results \u2014 Total Revenue Q3'25: $51,242",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q2-01",
+      "slide_number": 4,
+      "ticker": "META",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q2",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$60,801M",
+      "claimed_value": 60801000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 60801000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001628280-26-050705",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050705/0001628280-26-050705-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Segment Results \u2014 Total Revenue Q2'26: $60,801",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001628280-26-050705)."
+    },
+    {
+      "claim_id": "META-Q4-01",
+      "slide_number": 4,
+      "ticker": "META",
+      "metric": "revenue",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q4",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$59,893M",
+      "claimed_value": 59893000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 59893000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q4",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001628280-26-003942",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/0001628280-26-003942-index.htm",
+      "xbrl_formula": "FY - 9M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Segment Results \u2014 Total Revenue Q4'25: $59,893 (derived Q4 = FY - 9M YTD)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001628280-26-003942)."
+    },
+    {
+      "claim_id": "META-Q3-03",
+      "slide_number": 4,
+      "ticker": "META",
+      "metric": "operating_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$12,988M",
+      "claimed_value": 12988000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 12988000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Segment Results \u2014 Total Income from Operations Q3'26: $12,988",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q3-04",
+      "slide_number": 4,
+      "ticker": "META",
+      "metric": "operating_margin_pct",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP_ROUNDED",
+      "claimed_raw": "20%",
+      "claimed_value": 20.0,
+      "claimed_unit": "pct",
+      "xbrl_value": 20.105,
+      "xbrl_unit": "pct",
+      "delta_abs": -0.105,
+      "delta_pct": -0.5223,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": "(operating_income / revenue) * 100",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Segment Results \u2014 Operating Margin Q3'26: 20%",
+      "explanation": "Matches live SEC EDGAR XBRL within display rounding (-0.522%, OperatingIncomeLoss, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q3-05",
+      "slide_number": 7,
+      "ticker": "META",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$9,860M",
+      "claimed_value": 9860000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 9860000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Net Income bar chart \u2014 Q3'26 (3): $9,860",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q2-02",
+      "slide_number": 7,
+      "ticker": "META",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q2",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$15,848M",
+      "claimed_value": 15848000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 15848000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001628280-26-050705",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050705/0001628280-26-050705-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Net Income bar chart \u2014 Q2'26: $15,848",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-050705)."
+    },
+    {
+      "claim_id": "META-Q1-01",
+      "slide_number": 7,
+      "ticker": "META",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q1",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$26,773M",
+      "claimed_value": 26773000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 26773000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001628280-26-028526",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/0001628280-26-028526-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Net Income bar chart \u2014 Q1'26 (2): $26,773",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-028526)."
+    },
+    {
+      "claim_id": "META-Q4-02",
+      "slide_number": 7,
+      "ticker": "META",
+      "metric": "net_income",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q4",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$22,768M",
+      "claimed_value": 22768000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 22768000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q4",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001628280-26-003942",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/0001628280-26-003942-index.htm",
+      "xbrl_formula": "FY - 9M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Net Income bar chart \u2014 Q4'25: $22,768 (derived Q4 = FY - 9M YTD)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-003942)."
+    },
+    {
+      "claim_id": "META-PY-01",
+      "slide_number": 7,
+      "ticker": "META",
+      "metric": "net_income",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$2,709M",
+      "claimed_value": 2709000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 2709000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Net Income bar chart \u2014 Q3'25 (1): $2,709",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q3-06",
+      "slide_number": 8,
+      "ticker": "META",
+      "metric": "eps_diluted",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$3.83",
+      "claimed_value": 3.83,
+      "claimed_unit": "USD/shares",
+      "xbrl_value": 3.83,
+      "xbrl_unit": "USD/shares",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "EarningsPerShareDiluted",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Diluted Earnings Per Share (EPS) bar chart \u2014 Q3'26 (3): $3.83",
+      "explanation": "Exact match to live SEC EDGAR XBRL (EarningsPerShareDiluted, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q1-02",
+      "slide_number": 8,
+      "ticker": "META",
+      "metric": "eps_diluted",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q1",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$10.44",
+      "claimed_value": 10.44,
+      "claimed_unit": "USD/shares",
+      "xbrl_value": 10.44,
+      "xbrl_unit": "USD/shares",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "EarningsPerShareDiluted",
+      "xbrl_accn": "0001628280-26-028526",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/0001628280-26-028526-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Diluted Earnings Per Share (EPS) bar chart \u2014 Q1'26 (2): $10.44",
+      "explanation": "Exact match to live SEC EDGAR XBRL (EarningsPerShareDiluted, accn 0001628280-26-028526)."
+    },
+    {
+      "claim_id": "META-Q3-07",
+      "slide_number": 15,
+      "ticker": "META",
+      "metric": "operating_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$32,786M",
+      "claimed_value": 32786000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 32785000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 1000000.0,
+      "delta_pct": 0.0031,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": "9M_YTD - 6M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Free Cash Flow Reconciliation \u2014 Net cash provided by operating activities Q3'26: 32,786",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetCashProvidedByUsedInOperatingActivities, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q3-08",
+      "slide_number": 15,
+      "ticker": "META",
+      "metric": "capex",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$33,942M",
+      "claimed_value": 33942000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 33942000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": "9M_YTD - 6M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Free Cash Flow Reconciliation \u2014 Less: Purchases of property and equipment Q3'26: 33,942",
+      "explanation": "Exact match to live SEC EDGAR XBRL (PaymentsToAcquirePropertyPlantAndEquipment, accn 0001628280-26-066773)."
+    },
+    {
+      "claim_id": "META-Q3-09",
+      "slide_number": 15,
+      "ticker": "META",
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "($2,120M)",
+      "claimed_value": -2120000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": -1157000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": -963000000.0,
+      "delta_pct": -83.2325,
+      "xbrl_status": "DERIVED_Q3_FROM_YTD",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001628280-26-066773",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+      "xbrl_formula": "operating_cash_flow - capex",
+      "reg_g_bridge_slide": 15,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [
+        {
+          "label": "Less: Principal payments on finance leases (Slide 15)",
+          "amount": -964000000.0,
+          "unit": "USD"
+        }
+      ],
+      "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q3'26: (2,120) (non-GAAP)",
+      "explanation": "Reconciled to Slide 15 bridge (GAAP -1,157,000,000.00 + adjustments -964,000,000.00 = -2,120,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    },
+    {
+      "claim_id": "META-Q2-03",
+      "slide_number": 15,
+      "ticker": "META",
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q2",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "$784M",
+      "claimed_value": 784000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 1746000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": -962000000.0,
+      "delta_pct": -55.0974,
+      "xbrl_status": "DERIVED_Q2_FROM_YTD",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001628280-26-050705",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050705/0001628280-26-050705-index.htm",
+      "xbrl_formula": "operating_cash_flow - capex",
+      "reg_g_bridge_slide": 15,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [
+        {
+          "label": "Less: Principal payments on finance leases (Slide 15)",
+          "amount": -962000000.0,
+          "unit": "USD"
+        }
+      ],
+      "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q2'26: 784 (non-GAAP)",
+      "explanation": "Reconciled to Slide 15 bridge (GAAP 1,746,000,000.00 + adjustments -962,000,000.00 = 784,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    }
+  ],
+  "chart_audits": [
+    {
+      "chart_title": "Meta Q3 2026 Earnings Presentation Slide 7 \u2014 Net Income ($ millions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 0.9947,
+      "effect_size_graphic": 8.8358,
+      "effect_size_data": 8.883,
+      "baseline_y": 1027,
+      "bars": [
+        {
+          "label": "Q3'24",
+          "data_value": 15688.0,
+          "bbox": [
+            176,
+            642,
+            147,
+            386
+          ],
+          "pixel_height": 386,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q4'24",
+          "data_value": 20838.0,
+          "bbox": [
+            399,
+            517,
+            140,
+            511
+          ],
+          "pixel_height": 511,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q1'25",
+          "data_value": 16644.0,
+          "bbox": [
+            622,
+            620,
+            136,
+            408
+          ],
+          "pixel_height": 408,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q2'25",
+          "data_value": 18337.0,
+          "bbox": [
+            843,
+            576,
+            136,
+            452
+          ],
+          "pixel_height": 452,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q3'25",
+          "data_value": 2709.0,
+          "bbox": [
+            1064,
+            961,
+            136,
+            67
+          ],
+          "pixel_height": 67,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 22768.0,
+          "bbox": [
+            1284,
+            468,
+            136,
+            560
+          ],
+          "pixel_height": 560,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 26773.0,
+          "bbox": [
+            1505,
+            369,
+            136,
+            659
+          ],
+          "pixel_height": 659,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 15848.0,
+          "bbox": [
+            1725,
+            640,
+            137,
+            388
+          ],
+          "pixel_height": 388,
+          "baseline_y": 1027
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 9860.0,
+          "bbox": [
+            1946,
+            786,
+            136,
+            242
+          ],
+          "pixel_height": 242,
+          "baseline_y": 1027
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 3.6397,
+          "pixel_ratio": 3.6119,
+          "lie_factor": 0.9895
+        },
+        {
+          "pair": "Q3'25 -> Q3'24",
+          "data_ratio": 5.7911,
+          "pixel_ratio": 5.7612,
+          "lie_factor": 0.9938
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 5.8501,
+          "pixel_ratio": 5.791,
+          "lie_factor": 0.9878
+        },
+        {
+          "pair": "Q3'25 -> Q1'25",
+          "data_ratio": 6.144,
+          "pixel_ratio": 6.0896,
+          "lie_factor": 0.9894
+        },
+        {
+          "pair": "Q3'25 -> Q2'25",
+          "data_ratio": 6.7689,
+          "pixel_ratio": 6.7463,
+          "lie_factor": 0.9961
+        },
+        {
+          "pair": "Q3'25 -> Q4'24",
+          "data_ratio": 7.6921,
+          "pixel_ratio": 7.6269,
+          "lie_factor": 0.9902
+        },
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 8.4046,
+          "pixel_ratio": 8.3582,
+          "lie_factor": 0.9937
+        },
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 9.883,
+          "pixel_ratio": 9.8358,
+          "lie_factor": 0.9947
+        },
+        {
+          "pair": "Q3'26 -> Q3'24",
+          "data_ratio": 1.5911,
+          "pixel_ratio": 1.595,
+          "lie_factor": 1.0067
+        },
+        {
+          "pair": "Q3'26 -> Q2'26",
+          "data_ratio": 1.6073,
+          "pixel_ratio": 1.6033,
+          "lie_factor": 0.9934
+        },
+        {
+          "pair": "Q3'26 -> Q1'25",
+          "data_ratio": 1.688,
+          "pixel_ratio": 1.686,
+          "lie_factor": 0.997
+        },
+        {
+          "pair": "Q3'26 -> Q2'25",
+          "data_ratio": 1.8597,
+          "pixel_ratio": 1.8678,
+          "lie_factor": 1.0093
+        },
+        {
+          "pair": "Q3'26 -> Q4'24",
+          "data_ratio": 2.1134,
+          "pixel_ratio": 2.1116,
+          "lie_factor": 0.9984
+        },
+        {
+          "pair": "Q3'26 -> Q4'25",
+          "data_ratio": 2.3091,
+          "pixel_ratio": 2.314,
+          "lie_factor": 1.0038
+        },
+        {
+          "pair": "Q3'26 -> Q1'26",
+          "data_ratio": 2.7153,
+          "pixel_ratio": 2.7231,
+          "lie_factor": 1.0046
+        },
+        {
+          "pair": "Q3'24 -> Q2'26",
+          "data_ratio": 1.0102,
+          "pixel_ratio": 1.0052,
+          "lie_factor": 0.508
+        },
+        {
+          "pair": "Q3'24 -> Q1'25",
+          "data_ratio": 1.0609,
+          "pixel_ratio": 1.057,
+          "lie_factor": 0.9353
+        },
+        {
+          "pair": "Q3'24 -> Q2'25",
+          "data_ratio": 1.1689,
+          "pixel_ratio": 1.171,
+          "lie_factor": 1.0126
+        },
+        {
+          "pair": "Q3'24 -> Q4'24",
+          "data_ratio": 1.3283,
+          "pixel_ratio": 1.3238,
+          "lie_factor": 0.9865
+        },
+        {
+          "pair": "Q3'24 -> Q4'25",
+          "data_ratio": 1.4513,
+          "pixel_ratio": 1.4508,
+          "lie_factor": 0.9988
+        },
+        {
+          "pair": "Q3'24 -> Q1'26",
+          "data_ratio": 1.7066,
+          "pixel_ratio": 1.7073,
+          "lie_factor": 1.0009
+        },
+        {
+          "pair": "Q2'26 -> Q1'25",
+          "data_ratio": 1.0502,
+          "pixel_ratio": 1.0515,
+          "lie_factor": 1.0263
+        },
+        {
+          "pair": "Q2'26 -> Q2'25",
+          "data_ratio": 1.1571,
+          "pixel_ratio": 1.1649,
+          "lie_factor": 1.0503
+        },
+        {
+          "pair": "Q2'26 -> Q4'24",
+          "data_ratio": 1.3149,
+          "pixel_ratio": 1.317,
+          "lie_factor": 1.0068
+        },
+        {
+          "pair": "Q2'26 -> Q4'25",
+          "data_ratio": 1.4366,
+          "pixel_ratio": 1.4433,
+          "lie_factor": 1.0152
+        },
+        {
+          "pair": "Q2'26 -> Q1'26",
+          "data_ratio": 1.6894,
+          "pixel_ratio": 1.6985,
+          "lie_factor": 1.0132
+        },
+        {
+          "pair": "Q1'25 -> Q2'25",
+          "data_ratio": 1.1017,
+          "pixel_ratio": 1.1078,
+          "lie_factor": 1.0602
+        },
+        {
+          "pair": "Q1'25 -> Q4'24",
+          "data_ratio": 1.252,
+          "pixel_ratio": 1.2525,
+          "lie_factor": 1.0019
+        },
+        {
+          "pair": "Q1'25 -> Q4'25",
+          "data_ratio": 1.3679,
+          "pixel_ratio": 1.3725,
+          "lie_factor": 1.0125
+        },
+        {
+          "pair": "Q1'25 -> Q1'26",
+          "data_ratio": 1.6086,
+          "pixel_ratio": 1.6152,
+          "lie_factor": 1.0109
+        },
+        {
+          "pair": "Q2'25 -> Q4'24",
+          "data_ratio": 1.1364,
+          "pixel_ratio": 1.1305,
+          "lie_factor": 0.957
+        },
+        {
+          "pair": "Q2'25 -> Q4'25",
+          "data_ratio": 1.2416,
+          "pixel_ratio": 1.2389,
+          "lie_factor": 0.9888
+        },
+        {
+          "pair": "Q2'25 -> Q1'26",
+          "data_ratio": 1.4601,
+          "pixel_ratio": 1.458,
+          "lie_factor": 0.9955
+        },
+        {
+          "pair": "Q4'24 -> Q4'25",
+          "data_ratio": 1.0926,
+          "pixel_ratio": 1.0959,
+          "lie_factor": 1.0353
+        },
+        {
+          "pair": "Q4'24 -> Q1'26",
+          "data_ratio": 1.2848,
+          "pixel_ratio": 1.2896,
+          "lie_factor": 1.0169
+        },
+        {
+          "pair": "Q4'25 -> Q1'26",
+          "data_ratio": 1.1759,
+          "pixel_ratio": 1.1768,
+          "lie_factor": 1.005
+        }
+      ],
+      "annotated_image_path": "artifacts/meta_slide07_net_income_annotated.png",
+      "note": "Lie Factor 0.99x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=2709 vs Q1'26=26773)."
+    },
+    {
+      "chart_title": "Meta Q3 2026 Earnings Presentation Slide 8 \u2014 Diluted EPS ($)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 1.0228,
+      "effect_size_graphic": 9.1467,
+      "effect_size_data": 8.9429,
+      "baseline_y": 1086,
+      "bars": [
+        {
+          "label": "Q3'24",
+          "data_value": 6.03,
+          "bbox": [
+            194,
+            650,
+            142,
+            437
+          ],
+          "pixel_height": 437,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q4'24",
+          "data_value": 8.02,
+          "bbox": [
+            411,
+            505,
+            147,
+            582
+          ],
+          "pixel_height": 582,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q1'25",
+          "data_value": 6.43,
+          "bbox": [
+            630,
+            618,
+            141,
+            469
+          ],
+          "pixel_height": 469,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q2'25",
+          "data_value": 7.14,
+          "bbox": [
+            856,
+            568,
+            136,
+            519
+          ],
+          "pixel_height": 519,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q3'25",
+          "data_value": 1.05,
+          "bbox": [
+            1076,
+            1012,
+            168,
+            75
+          ],
+          "pixel_height": 75,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 8.88,
+          "bbox": [
+            1296,
+            439,
+            137,
+            648
+          ],
+          "pixel_height": 648,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 10.44,
+          "bbox": [
+            1518,
+            326,
+            136,
+            761
+          ],
+          "pixel_height": 761,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 6.18,
+          "bbox": [
+            1738,
+            638,
+            137,
+            449
+          ],
+          "pixel_height": 449,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 3.83,
+          "bbox": [
+            1959,
+            812,
+            136,
+            275
+          ],
+          "pixel_height": 275,
+          "baseline_y": 1086
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 3.6476,
+          "pixel_ratio": 3.6667,
+          "lie_factor": 1.0072
+        },
+        {
+          "pair": "Q3'25 -> Q3'24",
+          "data_ratio": 5.7429,
+          "pixel_ratio": 5.8267,
+          "lie_factor": 1.0177
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 5.8857,
+          "pixel_ratio": 5.9867,
+          "lie_factor": 1.0207
+        },
+        {
+          "pair": "Q3'25 -> Q1'25",
+          "data_ratio": 6.1238,
+          "pixel_ratio": 6.2533,
+          "lie_factor": 1.0253
+        },
+        {
+          "pair": "Q3'25 -> Q2'25",
+          "data_ratio": 6.8,
+          "pixel_ratio": 6.92,
+          "lie_factor": 1.0207
+        },
+        {
+          "pair": "Q3'25 -> Q4'24",
+          "data_ratio": 7.6381,
+          "pixel_ratio": 7.76,
+          "lie_factor": 1.0184
+        },
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 8.4571,
+          "pixel_ratio": 8.64,
+          "lie_factor": 1.0245
+        },
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 9.9429,
+          "pixel_ratio": 10.1467,
+          "lie_factor": 1.0228
+        },
+        {
+          "pair": "Q3'26 -> Q3'24",
+          "data_ratio": 1.5744,
+          "pixel_ratio": 1.5891,
+          "lie_factor": 1.0256
+        },
+        {
+          "pair": "Q3'26 -> Q2'26",
+          "data_ratio": 1.6136,
+          "pixel_ratio": 1.6327,
+          "lie_factor": 1.0312
+        },
+        {
+          "pair": "Q3'26 -> Q1'25",
+          "data_ratio": 1.6789,
+          "pixel_ratio": 1.7055,
+          "lie_factor": 1.0392
+        },
+        {
+          "pair": "Q3'26 -> Q2'25",
+          "data_ratio": 1.8642,
+          "pixel_ratio": 1.8873,
+          "lie_factor": 1.0267
+        },
+        {
+          "pair": "Q3'26 -> Q4'24",
+          "data_ratio": 2.094,
+          "pixel_ratio": 2.1164,
+          "lie_factor": 1.0204
+        },
+        {
+          "pair": "Q3'26 -> Q4'25",
+          "data_ratio": 2.3185,
+          "pixel_ratio": 2.3564,
+          "lie_factor": 1.0287
+        },
+        {
+          "pair": "Q3'26 -> Q1'26",
+          "data_ratio": 2.7258,
+          "pixel_ratio": 2.7673,
+          "lie_factor": 1.024
+        },
+        {
+          "pair": "Q3'24 -> Q2'26",
+          "data_ratio": 1.0249,
+          "pixel_ratio": 1.0275,
+          "lie_factor": 1.1039
+        },
+        {
+          "pair": "Q3'24 -> Q1'25",
+          "data_ratio": 1.0663,
+          "pixel_ratio": 1.0732,
+          "lie_factor": 1.1039
+        },
+        {
+          "pair": "Q3'24 -> Q2'25",
+          "data_ratio": 1.1841,
+          "pixel_ratio": 1.1876,
+          "lie_factor": 1.0194
+        },
+        {
+          "pair": "Q3'24 -> Q4'24",
+          "data_ratio": 1.33,
+          "pixel_ratio": 1.3318,
+          "lie_factor": 1.0054
+        },
+        {
+          "pair": "Q3'24 -> Q4'25",
+          "data_ratio": 1.4726,
+          "pixel_ratio": 1.4828,
+          "lie_factor": 1.0216
+        },
+        {
+          "pair": "Q3'24 -> Q1'26",
+          "data_ratio": 1.7313,
+          "pixel_ratio": 1.7414,
+          "lie_factor": 1.0138
+        },
+        {
+          "pair": "Q2'26 -> Q1'25",
+          "data_ratio": 1.0405,
+          "pixel_ratio": 1.0445,
+          "lie_factor": 1.1011
+        },
+        {
+          "pair": "Q2'26 -> Q2'25",
+          "data_ratio": 1.1553,
+          "pixel_ratio": 1.1559,
+          "lie_factor": 1.0036
+        },
+        {
+          "pair": "Q2'26 -> Q4'24",
+          "data_ratio": 1.2977,
+          "pixel_ratio": 1.2962,
+          "lie_factor": 0.9949
+        },
+        {
+          "pair": "Q2'26 -> Q4'25",
+          "data_ratio": 1.4369,
+          "pixel_ratio": 1.4432,
+          "lie_factor": 1.0145
+        },
+        {
+          "pair": "Q2'26 -> Q1'26",
+          "data_ratio": 1.6893,
+          "pixel_ratio": 1.6949,
+          "lie_factor": 1.0081
+        },
+        {
+          "pair": "Q1'25 -> Q2'25",
+          "data_ratio": 1.1104,
+          "pixel_ratio": 1.1066,
+          "lie_factor": 0.9655
+        },
+        {
+          "pair": "Q1'25 -> Q4'24",
+          "data_ratio": 1.2473,
+          "pixel_ratio": 1.2409,
+          "lie_factor": 0.9744
+        },
+        {
+          "pair": "Q1'25 -> Q4'25",
+          "data_ratio": 1.381,
+          "pixel_ratio": 1.3817,
+          "lie_factor": 1.0017
+        },
+        {
+          "pair": "Q1'25 -> Q1'26",
+          "data_ratio": 1.6236,
+          "pixel_ratio": 1.6226,
+          "lie_factor": 0.9983
+        },
+        {
+          "pair": "Q2'25 -> Q4'24",
+          "data_ratio": 1.1232,
+          "pixel_ratio": 1.1214,
+          "lie_factor": 0.9849
+        },
+        {
+          "pair": "Q2'25 -> Q4'25",
+          "data_ratio": 1.2437,
+          "pixel_ratio": 1.2486,
+          "lie_factor": 1.0199
+        },
+        {
+          "pair": "Q2'25 -> Q1'26",
+          "data_ratio": 1.4622,
+          "pixel_ratio": 1.4663,
+          "lie_factor": 1.0089
+        },
+        {
+          "pair": "Q4'24 -> Q4'25",
+          "data_ratio": 1.1072,
+          "pixel_ratio": 1.1134,
+          "lie_factor": 1.0575
+        },
+        {
+          "pair": "Q4'24 -> Q1'26",
+          "data_ratio": 1.3017,
+          "pixel_ratio": 1.3076,
+          "lie_factor": 1.0193
+        },
+        {
+          "pair": "Q4'25 -> Q1'26",
+          "data_ratio": 1.1757,
+          "pixel_ratio": 1.1744,
+          "lie_factor": 0.9926
+        }
+      ],
+      "annotated_image_path": "artifacts/meta_slide08_eps_annotated.png",
+      "note": "Lie Factor 1.02x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=1.05 vs Q1'26=10.44)."
+    },
+    {
+      "chart_title": "Meta Q3 2026 Earnings Presentation Slide 9 \u2014 Capital Expenditures incl. finance leases ($ millions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 1.0026,
+      "effect_size_graphic": 3.4387,
+      "effect_size_data": 3.4299,
+      "baseline_y": 1086,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 19374.0,
+          "bbox": [
+            237,
+            932,
+            330,
+            155
+          ],
+          "pixel_height": 155,
+          "baseline_y": 1086
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 34906.0,
+          "bbox": [
+            758,
+            809,
+            324,
+            278
+          ],
+          "pixel_height": 278,
+          "baseline_y": 1086
+        },
+        {
+          "label": "2025 YTD",
+          "data_value": 50078.0,
+          "bbox": [
+            1281,
+            686,
+            322,
+            401
+          ],
+          "pixel_height": 401,
+          "baseline_y": 1086
+        },
+        {
+          "label": "2026 YTD",
+          "data_value": 85824.0,
+          "bbox": [
+            1801,
+            399,
+            322,
+            688
+          ],
+          "pixel_height": 688,
+          "baseline_y": 1086
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 1.8017,
+          "pixel_ratio": 1.7935,
+          "lie_factor": 0.9898
+        },
+        {
+          "pair": "Q3'25 -> 2025 YTD",
+          "data_ratio": 2.5848,
+          "pixel_ratio": 2.5871,
+          "lie_factor": 1.0014
+        },
+        {
+          "pair": "Q3'25 -> 2026 YTD",
+          "data_ratio": 4.4299,
+          "pixel_ratio": 4.4387,
+          "lie_factor": 1.0026
+        },
+        {
+          "pair": "Q3'26 -> 2025 YTD",
+          "data_ratio": 1.4347,
+          "pixel_ratio": 1.4424,
+          "lie_factor": 1.0179
+        },
+        {
+          "pair": "Q3'26 -> 2026 YTD",
+          "data_ratio": 2.4587,
+          "pixel_ratio": 2.4748,
+          "lie_factor": 1.011
+        },
+        {
+          "pair": "2025 YTD -> 2026 YTD",
+          "data_ratio": 1.7138,
+          "pixel_ratio": 1.7157,
+          "lie_factor": 1.0027
+        }
+      ],
+      "annotated_image_path": "artifacts/meta_slide09_capex_annotated.png",
+      "note": "Lie Factor 1.00x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=19374 vs 2026 YTD=85824)."
+    }
+  ]
+}

@@ -29,6 +29,10 @@
   .dot.off { background: var(--amber); }
   h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 24px 0 12px; }
   .decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .deck.stress { border-style: dashed; }
+  .deck.stress .k { color: #fca5a5; }
+  .score-link { font-size: 12px; margin-left: 12px; text-transform: none; letter-spacing: 0; }
+  .score-link a { color: var(--accent); text-decoration: none; }
   .deck { text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 16px 18px; color: var(--text); transition: border-color .15s, transform .15s; font: inherit; }
   .deck:hover { border-color: #475569; transform: translateY(-1px); }
@@ -92,7 +96,7 @@
     <div class="health" id="health"><span class="chip"><span class="dot"></span>Checking engines…</span></div>
   </header>
 
-  <h2 class="sec">One-click pre-loaded audited decks</h2>
+  <h2 class="sec">One-click pre-loaded audited decks <span class="score-link"><a href="/scorecard" target="_blank" rel="noopener">Open 5-deck benchmark scorecard &#8599;</a></span></h2>
   <div class="decks" id="decks"></div>
 
   <h2 class="sec">Live ticker &amp; PDF audit runner</h2>
@@ -104,7 +108,7 @@
       </div>
       <div>
         <label for="ticker">US ticker</label>
-        <input type="text" id="ticker" name="ticker" placeholder="AAPL, MSFT, NVDA, JPM, TSLA" value="JPM" />
+        <input type="text" id="ticker" name="ticker" placeholder="AAPL, MSFT, NVDA, JPM, TSLA, META, GOOGL" value="JPM" />
       </div>
       <div>
         <label for="mode">Audit mode</label>
@@ -177,19 +181,25 @@ async function loadHealth() {
   }
 }
 
+function chartLf(x) {
+  const c = (x.charts || []).filter(c => c.lie_factor !== null && c.lie_factor !== undefined);
+  if (!c.length) return "";
+  return " · LF " + c.map(c => c.lie_factor.toFixed(2) + "x").join(" / ");
+}
+
 async function loadDecks() {
   const d = await (await fetch("/api/decks")).json();
   $("decks").innerHTML = d.decks.map(x => {
     const s = x.summary;
-    return '<button class="deck" data-key="' + esc(x.key) + '" onclick="selectDeck(\'' + esc(x.key) + '\')">' +
+    return '<button class="deck' + (x.key === "STRESS" ? " stress" : "") + '" data-key="' + esc(x.key) + '" onclick="selectDeck(\'' + esc(x.key) + '\')">' +
       '<div class="k">' + esc(x.key) + ' · ' + esc(x.entity_name) + '</div>' +
       '<div class="t">' + esc(x.label) + '</div>' +
       '<div class="s">' + esc(x.subtitle) + '</div>' +
       '<div class="m">' +
-        '<span class="mini g">' + s.verified_gaap + ' GAAP verified</span>' +
-        '<span class="mini b">' + s.verified_non_gaap_reconciled + ' Non-GAAP reconciled</span>' +
-        '<span class="mini ' + (s.discrepancies ? "r" : "") + '">' + s.discrepancies + ' discrepancies</span>' +
-        '<span class="mini">' + s.charts_audited + ' chart' + (s.charts_audited === 1 ? "" : "s") + ' · CV</span>' +
+        (x.key === "STRESS" ? "" : '<span class="mini g">' + s.verified_gaap + ' GAAP verified</span>') +
+        (x.key === "STRESS" ? "" : '<span class="mini b">' + s.verified_non_gaap_reconciled + ' Non-GAAP reconciled</span>') +
+        (x.key === "STRESS" ? "" : '<span class="mini ' + (s.discrepancies ? "r" : "") + '">' + s.discrepancies + ' discrepancies</span>') +
+        '<span class="mini ' + ((x.chart_alerts || 0) ? "r" : "") + '">' + s.charts_audited + ' chart' + (s.charts_audited === 1 ? "" : "s") + ' · CV' + chartLf(x) + '</span>' +
       '</div>' +
       '<div class="s mono" style="margin-top:10px">SHA-256 ' + esc(x.evidence_sha256.slice(0, 24)) + '…</div>' +
     '</button>';

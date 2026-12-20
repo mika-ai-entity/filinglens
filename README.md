@@ -10,7 +10,7 @@ FilingLens audits investor presentations (earnings decks, roadshow slides, finan
 
 ## Screenshots
 
-**Interactive dashboard** — pre-loaded audited decks, live ticker and PDF audit runner, embedded evidence report:
+**Interactive dashboard**: five pre-loaded SEC-audited decks plus the 22.20x truncated-axis stress test, live ticker and PDF audit runner, embedded evidence report:
 
 ![FilingLens dashboard](docs/images/webapp_screenshot.png)
 
@@ -58,15 +58,30 @@ flowchart LR
 
 **Division of labour:** Nemotron-3.5-Super-VL reads slide images (including image-only decks) and proposes structured claims and reconciliation bridges; all numeric verification is deterministic (XBRL math, bridge arithmetic, pixel geometry). Without an API key, FilingLens runs fully in **Deterministic Live XBRL + CV Geometry** mode.
 
-## Verified live benchmark (real public decks, live SEC EDGAR, 20 Dec 2026)
+## Verified live benchmark: 5 real public decks, live SEC EDGAR, 20 Dec 2026
 
-| Deck | Sector | Claims | GAAP verified | Non-GAAP reconciled | Discrepancies | CV Lie Factor |
-|---|---|---|---|---|---|---|
-| NVIDIA Non-Deal Roadshow, Sept 2026 (152 images) | Semiconductors | 7 | 6 | 1 | 0 | Slide 6 buybacks **1.05x** (honest); truncated-axis stress test **22.20x** (alert) |
-| JPMorgan Chase 4Q25 Earnings Supplement (57 images) | Bank | 6 | 4 (+1 sector N/A) | 1 (Managed revenue, Slide 8 FTE bridge +$969M) | 0 | — |
-| Tesla Q3 2026 Update, 8-K Ex. 99.1 (33 slides) | Automotive/Energy | 19 | 14 | 5 (Non-GAAP net income, FCF, Adjusted EBITDA) | 0 | Slide 23 vehicle deliveries **1.00x** (honest) |
+| Ticker | Deck | Sector | Claims | GAAP verified | Non-GAAP Reg G bridges | Chart Lie Factor (CV) | Discrepancies |
+|---|---|---|---|---|---|---|---|
+| NVDA | NVIDIA 2026 Non-Deal Roadshow, Sept 2026 | Semiconductors | 7 | 6 | 1 (Non-GAAP gross margin 71.3%) | Slide 6 buybacks **1.05x** (honest) | 0 |
+| JPM | JPMorgan Chase 4Q25 Earnings Release Financial Supplement | Bank | 6 | 4 (+1 sector N/A) | 1 (Managed revenue, Slide 8 FTE bridge +$969M) | n/a | 0 |
+| TSLA | Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1) | Automotive / Energy | 19 | 14 | 5 (Non-GAAP net income, FCF, Adjusted EBITDA) | Slide 23 vehicle deliveries **1.00x** (honest) | 0 |
+| META | Meta Q3 2026 Earnings Presentation | Internet / Platforms | 17 | 15 | 2 (FCF Q3'26 and Q2'26, Slide 15 bridge incl. finance-lease principal) | Slide 7 net income **0.99x**, Slide 8 diluted EPS **1.02x**, Slide 9 capex **1.00x** (all honest) | 0 |
+| GOOGL | Alphabet Q3 2026 Earnings Slides | Internet / Cloud | 15 | 13 | 2 (FCF Q3'26 and Q2'26, Slide 13 reconciliation) | Slide 6 revenue **1.33x** (mild, axis starts at $70B); Slide 6 operating income **1.02x** (honest); Slide 9 Google Cloud revenue **9.33x** and Cloud operating income **4.57x** (truncated axes); Slide 11 capex **8.46x** (no axis labels) | 0 |
+| **Total** | 5 decks | | **64** | **52** | **11** | 10 real charts: 6 honest, 1 mild, 3 truncated-axis alerts | **0** |
 
-XBRL engine coverage tested on **NVDA, AAPL, MSFT, TSLA, JPM** across annual 10-K, quarterly 10-Q, derived Q4, YTD-derived cash-flow quarters, restatements and bank-sector rules.
+Synthetic control: the truncated-axis stress test (y-axis starts at $88B) scores Lie Factor **22.20x** (alert). The full scorecard with evidence digests is served at `/scorecard` ([HTML](reports/benchmark_scorecard.html), [JSON](reports/benchmark_scorecard.json)).
+
+![FilingLens benchmark scorecard](docs/images/benchmark_scorecard_screenshot.png)
+
+**Meta Q3 2026 highlights:** revenue $64,601M, income from operations $12,988M, net income $9,860M and diluted EPS $3.83 matched SEC XBRL; Q4'25 revenue $59,893M and net income $22,768M derived as FY − 9M YTD; operating cash flow $32,786M (XBRL $32,785M, YTD-derived) and PP&E purchases $33,942M. Meta defines free cash flow as operating cash flow − PP&E purchases − finance-lease principal payments; Q3'26 FCF ($2,120M) reconciles as −$1,157M − $964M, with the $964M lease principal confirmed from XBRL `FinanceLeasePrincipalPayments` (9M YTD $2,769M − 6M YTD $1,805M).
+
+**Alphabet Q3 2026 highlights:** revenue $127,577M (Q3'25 $102,346M), operating income $40,576M, operating margin 31.8%, diluted EPS $2.12 matched SEC XBRL; capex $51,355M, $44,924M and $27,851M derived from YTD facts and matched to the Slide 11 chart labels; free cash flow ($9,065M) = operating cash flow $42,290M − capex $51,355M, reconciled on Slide 13. Alphabet's Slide 5 "net income available to common stockholders" ($26,170M) is after $298M of preferred dividends, so it is not compared with consolidated `NetIncomeLoss` ($26,468M).
+
+**Real truncated axes found:** Alphabet Slide 9 draws Google Cloud revenue growth of +103% ($15,157M → $30,709M) from a y-axis starting at $15,000M, giving Lie Factor 9.33x. The Slide 11 capex chart has no y-axis labels; the pixel geometry implies a baseline near $21B, so +114% capex growth appears as roughly +970% bar growth (8.46x).
+
+![Alphabet Q3 2026 audit evidence report](docs/images/googl_audit_report_screenshot.png)
+
+XBRL engine coverage tested on **NVDA, AAPL, MSFT, TSLA, JPM, META, GOOGL** across annual 10-K, quarterly 10-Q, derived Q4, YTD-derived cash-flow quarters, restatements and bank-sector rules.
 
 Tesla highlights: Q3-2026 revenue $28,046M, GAAP net income $787M, diluted EPS $0.22 matched to the dollar/cent; operating cash flow $6,263M and capex $4,732M derived from YTD facts; free cash flow $1,531M = OCF − capex; Non-GAAP net income $1,697M and Adjusted EBITDA $3,900M tied out through the Slide 30 reconciliation.
 
@@ -79,7 +94,7 @@ sudo apt-get install -y poppler-utils   # pdftotext / pdftoppm / pdfinfo / pdfim
 
 cp .env.example .env                    # optionally add NEBIUS_API_KEY
 
-# Regenerate the three curated deck audits
+# Regenerate the five curated deck audits, the stress test and the benchmark scorecard
 PYTHONPATH=. python -m filinglens.cli --offline-demo
 
 # Launch the interactive dashboard
@@ -115,8 +130,9 @@ docker compose --profile vllm up       # + self-hosted Nemotron VLM on GPU
 |---|---|
 | `GET /` | Dark executive dashboard: pre-loaded audited decks, live ticker & PDF audit runner |
 | `GET /api/health` | Status of SEC EDGAR engine, CV geometry engine, and whether Nemotron (NEBIUS_API_KEY / NEMOTRON_BASE_URL) is active |
-| `GET /api/decks` | Pre-loaded deck list with summaries and evidence digests |
-| `GET /api/reports/{ticker}` | SHA-256 JSON audit report (NVDA, JPM, TSLA, or latest upload for that ticker) |
+| `GET /api/decks` | Pre-loaded deck list (NVDA, JPM, TSLA, META, GOOGL, STRESS) with summaries, chart Lie Factors and evidence digests |
+| `GET /scorecard` / `GET /api/scorecard` | Five-deck verified benchmark scorecard (HTML / JSON) |
+| `GET /api/reports/{ticker}` | SHA-256 JSON audit report (NVDA, JPM, TSLA, META, GOOGL, STRESS, or latest upload for that ticker) |
 | `GET /decks/{ticker}` | Pre-loaded HTML evidence report |
 | `POST /api/audit` | Multipart: `ticker`, `mode` (`deterministic` or `nemotron`), optional `file` PDF |
 
@@ -128,12 +144,16 @@ PYTHONPATH=. pytest -v tests/
 
 ## Bundled sample inputs
 
-The three public decks, the slide renders used by the CV audits, and SEC EDGAR XBRL snapshots (NVDA, AAPL, MSFT, TSLA, JPM) are committed under [`samples/`](samples/). The curated audits and tests use `data/` and `cache/` when present and otherwise fall back to `samples/`, so `--offline-demo` and `pytest` work on a fresh clone without downloading the decks (SEC data is refreshed from `data.sec.gov` when a snapshot is missing). Set `SEC_USER_AGENT` to a descriptive value with a contact email, as SEC EDGAR asks.
+The public decks, the slide renders used by the CV audits, and SEC EDGAR XBRL snapshots (NVDA, AAPL, MSFT, TSLA, JPM, META, GOOGL) are committed under [`samples/`](samples/). The curated audits and tests use `data/` and `cache/` when present and otherwise fall back to `samples/`, so `--offline-demo` and `pytest` work on a fresh clone without downloading the decks (SEC data is refreshed from `data.sec.gov` when a snapshot is missing). Set `SEC_USER_AGENT` to a descriptive value with a contact email, as SEC EDGAR asks.
 
 ## Data sources & attribution
 
 - SEC EDGAR XBRL companyfacts API (`data.sec.gov`) — public data, accessed with a descriptive User-Agent and rate limiting.
-- NVIDIA 2026 Non-Deal Roadshow presentation; JPMorgan Chase 4Q25 Earnings Supplement; Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1, accession 0001628280-26-066738). Documents belong to their respective issuers and are used for audit demonstration.
+- NVIDIA 2026 Non-Deal Roadshow presentation; JPMorgan Chase 4Q25 Earnings Supplement; Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1, accession 0001628280-26-066738); Meta Q3 2026 Earnings Presentation ([Meta IR](https://investor.atmeta.com/financials/)); Alphabet Q3 2026 Earnings Slides ([Alphabet IR](https://abc.xyz/investor/)). Documents belong to their respective issuers and are used for audit demonstration.
+
+## Demo video
+
+A ≤3-minute demo script and shot list is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 ## Limitations
 

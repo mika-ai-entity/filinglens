@@ -22,7 +22,7 @@ def test_health() -> None:
     assert h["sec_edgar_engine"]["available"] is True
     assert h["cv_geometry_engine"]["available"] is True
     assert "active" in h["nemotron_vl"]
-    assert set(h["preloaded_decks"]) == {"NVDA", "JPM", "TSLA"}
+    assert h["preloaded_decks"] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "STRESS"]
 
 
 def test_index_dashboard() -> None:
@@ -36,10 +36,10 @@ def test_index_dashboard() -> None:
 def test_decks_list() -> None:
     r = client.get("/api/decks")
     assert r.status_code == 200
-    assert [d["key"] for d in r.json()["decks"]] == ["NVDA", "JPM", "TSLA"]
+    assert [d["key"] for d in r.json()["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "STRESS"]
 
 
-@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "tsla"])
+@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "tsla", "META", "GOOGL", "STRESS"])
 def test_reports_json(ticker: str) -> None:
     r = client.get(f"/api/reports/{ticker}")
     assert r.status_code == 200
@@ -52,7 +52,7 @@ def test_report_unknown_ticker_404() -> None:
     assert client.get("/api/reports/ZZZZQ").status_code == 404
 
 
-@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA"])
+@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "META", "GOOGL", "STRESS"])
 def test_deck_html(ticker: str) -> None:
     r = client.get(f"/decks/{ticker}")
     assert r.status_code == 200
@@ -108,3 +108,41 @@ def test_audit_rejects_non_pdf_and_unknown_ticker() -> None:
     assert r.status_code == 404
     r = client.post("/api/audit", data={"ticker": "AAPL"})
     assert r.status_code == 400
+
+
+def test_scorecard_endpoints() -> None:
+    r = client.get("/api/scorecard")
+    assert r.status_code == 200
+    card = r.json()
+    assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL"]
+    assert card["totals"]["discrepancies"] == 0
+    h = client.get("/scorecard")
+    assert h.status_code == 200
+    assert "Benchmark Scorecard" in h.text and "GOOGL" in h.text and "META" in h.text
+
+
+def test_dashboard_links_scorecard_and_stress() -> None:
+    r = client.get("/")
+    assert "/scorecard" in r.text
+    assert "STRESS" in r.text
+
+
+def test_audit_preloaded_new_decks() -> None:
+    for t in ("META", "GOOGL"):
+        r = client.post("/api/audit", data={"ticker": t, "mode": "deterministic"})
+        assert r.status_code == 200
+        assert r.json()["kind"] == "preloaded"
+        assert r.json()["report"]["entity"]["ticker"] == t
+
+
+def test_audit_upload_new_known_deck_matches_sha() -> None:
+    pdf = data_path("pdfs/meta_q3_2026_slides.pdf")
+    with pdf.open("rb") as fh:
+        r = client.post(
+            "/api/audit",
+            data={"ticker": "META", "mode": "deterministic"},
+            files={"file": ("meta.pdf", fh, "application/pdf")},
+        )
+    assert r.status_code == 200
+    assert r.json()["kind"] == "preloaded"
+    assert r.json()["html_url"] == "/decks/META"

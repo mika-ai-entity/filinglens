@@ -274,6 +274,7 @@ def render_html_report(
   }}
   .pill-green {{ background: #064e3b; color: #6ee7b7; border: 1px solid #10b98155; }}
   .pill-red {{ background: #7f1d1d; color: #fca5a5; border: 1px solid #ef444455; }}
+  .pill-amber {{ background: #78350f; color: #fcd34d; border: 1px solid #f59e0b55; }}
   .badge-neutral {{ background: #334155; color: #e2e8f0; }}
   .table-wrap {{ overflow-x: auto; }} table {{ width: 100%; border-collapse: collapse; font-size: 12px; table-layout: auto; }}
   th {{
