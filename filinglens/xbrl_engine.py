@@ -21,6 +21,7 @@ import json
 import re
 import threading
 import time
+import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -31,19 +32,23 @@ import requests
 from filinglens.paths import default_cache_dir
 
 SEC_USER_AGENT = os.environ.get(
-    "SEC_USER_AGENT", "FilingLens/1.0 (https://github.com/mika-ai-entity/filinglens; set SEC_USER_AGENT with contact email)"
+    "SEC_USER_AGENT", "FilingLens research@filinglens.org"
 )
 SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 SEC_COMPANYFACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
+SEC_SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik10}.json"
 
 # Standard corporate + banking XBRL tag fallback chains
 METRIC_TAG_CHAINS: Dict[str, List[str]] = {
     "revenue": [
         "Revenues",
         "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "RevenueFromContractWithCustomerIncludingAssessedTax",
         "RevenuesNetOfInterestExpense",
         "SalesRevenueNet",
         "SalesRevenueGoodsNet",
+        "SalesRevenueServicesNet",
+        "RegulatedAndUnregulatedOperatingRevenue",
     ],
     "net_interest_income": [
         "InterestIncomeExpenseNet",
@@ -57,15 +62,23 @@ METRIC_TAG_CHAINS: Dict[str, List[str]] = {
     "operating_income": [
         "OperatingIncomeLoss",
     ],
+    "pretax_income": [
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
+    ],
     "net_income": [
         "NetIncomeLoss",
         "ProfitLoss",
+        "NetIncomeLossAvailableToCommonStockholdersBasic",
     ],
     "eps_diluted": [
         "EarningsPerShareDiluted",
+        "IncomeLossFromContinuingOperationsPerDilutedShare",
     ],
     "eps_basic": [
         "EarningsPerShareBasic",
+        "IncomeLossFromContinuingOperationsPerBasicShare",
     ],
     "assets": [
         "Assets",
@@ -307,6 +320,7 @@ class SECEdgarXBRLEngine:
         )
         self._tickers_cache: Optional[Dict[str, Dict[str, str]]] = None
         self._facts_mem_cache: Dict[str, Dict[str, Any]] = {}
+        self._submissions_mem_cache: Dict[str, Dict[str, Any]] = {}
 
     def _fetch_json(self, url: str, max_retries: int = 4) -> Dict[str, Any]:
         backoff = 0.5
@@ -377,6 +391,326 @@ class SECEdgarXBRLEngine:
 
         self._facts_mem_cache[cik10] = data
         return data
+
+    def _fetch_text(self, url: str, max_retries: int = 3) -> str:
+        backoff = 0.5
+        last_err: Optional[Exception] = None
+        for attempt in range(max_retries):
+            self.limiter.acquire()
+            try:
+                resp = self.session.get(url, headers={"Accept": "text/html,application/xml,*/*"}, timeout=self.timeout)
+                if resp.status_code == 200:
+                    return resp.text
+                if resp.status_code in {429, 500, 502, 503, 504}:
+                    time.sleep(backoff)
+                    backoff *= 2.0
+                    continue
+                resp.raise_for_status()
+            except requests.RequestException as exc:
+                last_err = exc
+                if attempt < max_retries - 1:
+                    time.sleep(backoff)
+                    backoff *= 2.0
+                    continue
+                raise
+        raise RuntimeError(f"SEC EDGAR text fetch failed after {max_retries} attempts for {url}: {last_err}")
+
+    def _get_submissions(self, cik10: str, force_refresh: bool = False) -> Dict[str, Any]:
+        if cik10 in self._submissions_mem_cache and not force_refresh:
+            return self._submissions_mem_cache[cik10]
+        cache_file = self.cache_dir / f"CIK{cik10}_submissions.json.gz"
+        if cache_file.exists() and not force_refresh:
+            with gzip.open(cache_file, "rt", encoding="utf-8") as fh:
+                data = json.load(fh)
+        else:
+            url = SEC_SUBMISSIONS_URL.format(cik10=cik10)
+            data = self._fetch_json(url)
+            with gzip.open(cache_file, "wt", encoding="utf-8") as fh:
+                json.dump(data, fh)
+        self._submissions_mem_cache[cik10] = data
+        return data
+
+    @staticmethod
+    def _parse_human_date(text: str) -> Optional[date]:
+        clean = re.sub(r"\s+", " ", text).strip()
+        for fmt in ("%b. %d, %Y", "%b %d, %Y", "%B %d, %Y", "%Y-%m-%d"):
+            try:
+                return datetime.strptime(clean, fmt).date()
+            except ValueError:
+                continue
+        return None
+
+    @staticmethod
+    def _parse_statement_of_operations_eps(
+        html: str,
+        target_end: date,
+        period: str,
+        metric: str,
+    ) -> Optional[float]:
+        """Parse Class A / primary common stock EPS from an SEC EDGAR R*.htm Statement of Operations.
+
+        Used as a deterministic fallback when SEC's companyfacts API omits multi-class dimensional
+        EPS facts (e.g., Visa Class A / B / C stock under StatementClassOfStockAxis).
+        """
+        expected_months = {
+            "FY": 12,
+            "Q1": 3,
+            "Q2": 3,
+            "Q3": 3,
+            "Q4": 3,
+            "6M": 6,
+            "9M": 9,
+        }.get(period)
+        if expected_months is None:
+            return None
+
+        trs = re.findall(r"<tr[^>]*>.*?</tr>", html, flags=re.S | re.I)
+        if len(trs) < 3:
+            return None
+
+        def _strip(cell_html: str) -> str:
+            txt = re.sub(r"<[^>]+>", " ", cell_html)
+            txt = txt.replace("&#160;", " ").replace("&nbsp;", " ")
+            return re.sub(r"\s+", " ", txt).strip()
+
+        # Build column -> (duration_months, end_date) map from the table header rows
+        header_months: List[Optional[int]] = []
+        col_dates: List[Optional[date]] = []
+
+        for tr in trs[:4]:
+            ths = re.findall(r"<th([^>]*)>(.*?)</th>", tr, flags=re.S | re.I)
+            if not ths:
+                continue
+            row_dates: List[Optional[date]] = []
+            row_months: List[Optional[int]] = []
+            for attrs, body in ths:
+                cs_m = re.search(r"""colspan\s*=\s*["']?(\d+)""", attrs, flags=re.I)
+                colspan = int(cs_m.group(1)) if cs_m else 1
+                txt = _strip(body)
+                dm = re.search(r"(\d+)\s+Months?\s+Ended", txt, flags=re.I)
+                d_val = SECEdgarXBRLEngine._parse_human_date(txt)
+                if dm:
+                    row_months.extend([int(dm.group(1))] * colspan)
+                elif d_val is not None:
+                    row_dates.extend([d_val] * colspan)
+            if row_months and not header_months:
+                header_months = row_months
+            if row_dates and not col_dates:
+                col_dates = row_dates
+
+        if not col_dates:
+            return None
+
+        target_col_idx: Optional[int] = None
+        best_gap = 9999
+        for idx, d_val in enumerate(col_dates):
+            if d_val is None:
+                continue
+            if header_months and idx < len(header_months) and header_months[idx] is not None:
+                if header_months[idx] != expected_months:
+                    continue
+            gap = abs((d_val - target_end).days)
+            if gap <= 15 and gap < best_gap:
+                best_gap = gap
+                target_col_idx = idx
+
+        if target_col_idx is None:
+            return None
+
+        target_tag = "us-gaap_EarningsPerShareDiluted" if metric == "eps_diluted" else "us-gaap_EarningsPerShareBasic"
+        target_label = "diluted earnings per share" if metric == "eps_diluted" else "basic earnings per share"
+
+        def _extract_val_from_tr(tr_html: str) -> Optional[float]:
+            tds = re.findall(r"<td[^>]*>(.*?)</td>", tr_html, flags=re.S | re.I)
+            # Filter out label / footnote cells to get numeric data cells aligned with col_dates
+            # In SEC R*.htm tables, row format is [label_td, (optional footnote_td), val_col_0, val_col_1, ...]
+            val_cells = tds[-len(col_dates):] if len(tds) >= len(col_dates) else []
+            if target_col_idx >= len(val_cells):
+                return None
+            raw = _strip(val_cells[target_col_idx])
+            raw = raw.replace("$", "").replace(",", "").strip()
+            if not raw or raw in {"—", "-", "N/A"}:
+                return None
+            neg = raw.startswith("(") and raw.endswith(")")
+            if neg:
+                raw = raw[1:-1].strip()
+            m_num = re.search(r"-?\d+(?:\.\d+)?", raw)
+            if not m_num:
+                return None
+            val = float(m_num.group(0))
+            return -abs(val) if neg else val
+
+        # Prefer Class A common stock section when multi-class rows exist
+        in_class_a = False
+        has_class_sections = any("StatementClassOfStockAxis" in tr or "Class A common stock" in tr for tr in trs)
+        fallback_val: Optional[float] = None
+
+        for tr in trs:
+            if "us-gaap_CommonClassAMember" in tr or re.search(r"Class\s+A\s+common\s+stock", tr, flags=re.I):
+                in_class_a = True
+                continue
+            if in_class_a and ("StatementClassOfStockAxis" in tr or re.search(r"Class\s+[B-Z]\s+common\s+stock", tr, flags=re.I)):
+                in_class_a = False
+
+            # Skip XBRL definition footnote rows at the bottom of R*.htm
+            if "Definition" in tr and "References" in tr:
+                continue
+
+            is_match = (target_tag in tr) or (target_label in _strip(tr).lower())
+            if not is_match:
+                continue
+
+            val = _extract_val_from_tr(tr)
+            if val is None:
+                continue
+            if in_class_a or not has_class_sections:
+                return val
+            if fallback_val is None:
+                fallback_val = val
+
+        return fallback_val
+
+    def _resolve_dimensional_eps_from_filing(
+        self,
+        cik10: str,
+        fiscal_year: int,
+        period: str,
+        metric: str,
+        fy_start: date,
+        fy_end: date,
+    ) -> Optional[XBRLFactProvenance]:
+        """Fallback for multi-class issuers whose EPS is dimensional and omitted from companyfacts."""
+        if metric not in PER_SHARE_METRICS:
+            return None
+        target_end = self._period_end_date(fy_start, fy_end, period)
+        target_forms = {"10-K", "10-K/A"} if period == "FY" else {"10-Q", "10-Q/A"}
+
+        try:
+            sub = self._get_submissions(cik10)
+        except Exception:
+            return None
+
+        recent = sub.get("filings", {}).get("recent", {})
+        forms = recent.get("form", [])
+        accns = recent.get("accessionNumber", [])
+        report_dates = recent.get("reportDate", [])
+        filing_dates = recent.get("filingDate", [])
+
+        candidates: List[Tuple[int, str, str, str, str]] = []
+        for form, accn, rdate, fdate in zip(forms, accns, report_dates, filing_dates):
+            if form not in target_forms or not rdate:
+                continue
+            rd = parse_date(rdate)
+            if rd is None:
+                continue
+            gap = (rd - target_end).days
+            # For 10-K, a later comparative 10-K (up to 2 years later) also reports prior FY columns
+            if period == "FY" and -15 <= gap <= 760:
+                candidates.append((abs(gap), accn, form, fdate, rdate))
+            elif period != "FY" and abs(gap) <= 15:
+                candidates.append((abs(gap), accn, form, fdate, rdate))
+
+        candidates.sort(key=lambda x: x[0])
+        cik_int = str(int(cik10))
+
+        for _, accn, form, fdate, _rdate in candidates[:3]:
+            accn_nd = accn.replace("-", "")
+            summary_cache = self.cache_dir / f"CIK{cik10}_{accn_nd}_FilingSummary.xml"
+            try:
+                if summary_cache.exists():
+                    summary_xml = summary_cache.read_text(encoding="utf-8")
+                else:
+                    summary_xml = self._fetch_text(
+                        f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{accn_nd}/FilingSummary.xml"
+                    )
+                    summary_cache.write_text(summary_xml, encoding="utf-8")
+                root = ET.fromstring(summary_xml)
+            except Exception:
+                continue
+
+            stmt_files: List[str] = []
+            for rep in root.findall(".//Report"):
+                sn = (rep.findtext("ShortName") or "").lower()
+                hf = rep.findtext("HtmlFileName") or ""
+                if not hf or "parenthetical" in sn:
+                    continue
+                if any(k in sn for k in ("statements of operations", "statements of income", "statements of earnings", "results of operations")):
+                    stmt_files.append(hf)
+
+            for hf in stmt_files[:2]:
+                r_cache = self.cache_dir / f"CIK{cik10}_{accn_nd}_{hf}"
+                r_url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{accn_nd}/{hf}"
+                try:
+                    if r_cache.exists():
+                        r_html = r_cache.read_text(encoding="utf-8")
+                    else:
+                        r_html = self._fetch_text(r_url)
+                        r_cache.write_text(r_html, encoding="utf-8")
+                except Exception:
+                    continue
+
+                val = self._parse_statement_of_operations_eps(r_html, target_end, period, metric)
+                if val is not None:
+                    tag_name = "EarningsPerShareDiluted[ClassA]" if metric == "eps_diluted" else "EarningsPerShareBasic[ClassA]"
+                    return XBRLFactProvenance(
+                        tag=tag_name,
+                        unit="USD/shares",
+                        value=val,
+                        accn=accn,
+                        form=form,
+                        filed=fdate,
+                        start=fy_start.isoformat() if period == "FY" else None,
+                        end=target_end.isoformat(),
+                        fy=fiscal_year,
+                        fp=period,
+                        frame=None,
+                        sec_url=r_url,
+                    )
+        return None
+
+    def get_latest_reported_period(self, ticker: str) -> Tuple[int, str]:
+        """Return the most recent (fiscal_year, fiscal_period) available in SEC EDGAR companyfacts.
+
+        Prefers the latest audited 10-K FY when present; falls back to the latest 10-Q quarter
+        for newly listed or recently reorganized issuers that have only filed 10-Qs under their CIK.
+        """
+        facts = self.get_companyfacts(ticker)
+        us_gaap = facts.get("facts", {}).get("us-gaap", {})
+        probe_tags = [
+            "NetIncomeLoss",
+            "Revenues",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "RevenuesNetOfInterestExpense",
+        ]
+        latest_fy: Optional[Tuple[date, int]] = None
+        latest_q: Optional[Tuple[date, int, str]] = None
+
+        for tag in probe_tags:
+            tag_obj = us_gaap.get(tag)
+            if not tag_obj:
+                continue
+            for row in tag_obj.get("units", {}).get("USD", []):
+                form = str(row.get("form", ""))
+                e = parse_date(row.get("end"))
+                d = self._duration_days(row)
+                if not e or d is None:
+                    continue
+                if form.startswith("10-K") and 348 <= d <= 382:
+                    fy_year = e.year - 1 if (e.month == 1 and e.day <= 7) else e.year
+                    if latest_fy is None or e > latest_fy[0]:
+                        latest_fy = (e, fy_year)
+                elif form.startswith("10-Q") and 70 <= d <= 105:
+                    fp = str(row.get("fp", "")).upper()
+                    if fp in {"Q1", "Q2", "Q3"}:
+                        fy_val = int(row["fy"]) if row.get("fy") else e.year
+                        if latest_q is None or e > latest_q[0]:
+                            latest_q = (e, fy_val, fp)
+
+        if latest_fy is not None:
+            return latest_fy[1], "FY"
+        if latest_q is not None:
+            return latest_q[1], latest_q[2]
+        return date.today().year - 1, "FY"
 
     @staticmethod
     def detect_sector(companyfacts: Dict[str, Any]) -> str:
@@ -459,6 +793,26 @@ class SECEdgarXBRLEngine:
                     annual_spans.append((s, e, str(row.get("filed", "")), row.get("fy")))
 
         if not annual_spans:
+            # Newly listed / reorganized issuers with only 10-Q filings: infer FY start from YTD rows
+            q_starts: List[date] = []
+            for tag in probe_tags:
+                tag_obj = us_gaap.get(tag)
+                if not tag_obj:
+                    continue
+                for row in tag_obj.get("units", {}).get("USD", []):
+                    if not str(row.get("form", "")).startswith("10-Q"):
+                        continue
+                    s = parse_date(row.get("start"))
+                    e = parse_date(row.get("end"))
+                    d = self._duration_days(row)
+                    # Filter strictly by end.year == fiscal_year so comparative prior-year rows in a 10-Q are excluded
+                    if s and e and d and 75 <= d <= 285 and e.year == fiscal_year:
+                        fp_u = str(row.get("fp", "")).upper()
+                        if fp_u in {"Q1", "Q2", "Q3"} and (d >= 165 or fp_u == "Q1"):
+                            q_starts.append(s)
+            if q_starts:
+                inferred_start = max(set(q_starts), key=q_starts.count)
+                return inferred_start, inferred_start + timedelta(days=364)
             return date(fiscal_year, 1, 1), date(fiscal_year, 12, 31)
 
         end_months = [e.month for _, e, _, _ in annual_spans]
@@ -813,6 +1167,57 @@ class SECEdgarXBRLEngine:
                         f"Standalone {period} derived from YTD cash-flow facts: {later_p} "
                         f"({later.value:,.0f}, {later.form} accn {later.accn}) minus "
                         f"{'Q1' if period == 'Q2' else '6M YTD'} ({earlier.value:,.0f}, {earlier.form} accn {earlier.accn})."
+                    ),
+                )
+
+        if metric in PER_SHARE_METRICS:
+            dim_fact = self._resolve_dimensional_eps_from_filing(
+                cik10=cik10,
+                fiscal_year=fiscal_year,
+                period=period,
+                metric=metric,
+                fy_start=fy_start,
+                fy_end=fy_end,
+            )
+            if dim_fact is not None:
+                return XBRLResolution(
+                    status="OK",
+                    ticker=info["ticker"],
+                    cik=cik10,
+                    entity_name=entity_name,
+                    sector=sector,
+                    metric=metric,
+                    fiscal_year=fiscal_year,
+                    fiscal_period=period,
+                    value=dim_fact.value,
+                    unit=dim_fact.unit,
+                    primary_fact=dim_fact,
+                    note=(
+                        "Resolved from SEC EDGAR Statement of Operations iXBRL report "
+                        "(multi-class dimensional EPS omitted from companyfacts)."
+                    ),
+                )
+
+        if metric == "operating_income":
+            pretax_rows = self._extract_rows_for_metric(facts, "pretax_income")
+            pretax_fact = self._select_duration_fact(cik10, pretax_rows, fy_start, fy_end, period)
+            if pretax_fact is not None:
+                return XBRLResolution(
+                    status="NOT_APPLICABLE_FOR_SECTOR",
+                    ticker=info["ticker"],
+                    cik=cik10,
+                    entity_name=entity_name,
+                    sector=sector,
+                    metric=metric,
+                    fiscal_year=fiscal_year,
+                    fiscal_period=period,
+                    value=None,
+                    unit="N/A",
+                    primary_fact=pretax_fact,
+                    note=(
+                        f"Issuer {entity_name} presents an unclassified / single-step GAAP income statement "
+                        f"without an OperatingIncomeLoss subtotal for {fiscal_year} {period} "
+                        f"(reports pretax income {pretax_fact.value:,.0f} under {pretax_fact.tag})."
                     ),
                 )
 

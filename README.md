@@ -149,6 +149,31 @@ docker compose --profile vllm up       # + self-hosted Nemotron VLM on GPU
 | `GET /decks/{ticker}` | Pre-loaded HTML evidence report |
 | `POST /api/audit` | Multipart: `ticker`, `mode` (`deterministic` or `nemotron`), optional `file` PDF |
 
+## Cloud Deployment (Modal)
+
+Deploy the full FastAPI backend (live any-ticker SEC EDGAR XBRL engine, PDF upload auditor, CV chart Lie Factor inspector, and optional Nemotron VL extraction) to a public HTTPS endpoint on [Modal](https://modal.com):
+
+```bash
+pip install modal
+modal setup
+
+# Optional: attach Nebius Token Factory or any OpenAI-compatible VLM credentials
+modal secret create filinglens-vlm NEBIUS_API_KEY=<your-nebius-key>
+
+# Deploy the ASGI web endpoint (installs poppler-utils + requirements.txt automatically)
+modal deploy deploy/modal_app.py
+```
+
+### Multi-Provider VLM Configuration
+
+`nvidia/Nemotron-3.5-Super-VL` on Nebius Token Factory (`https://api.tokenfactory.nebius.com/v1`) is the default primary VLM. To test or run against another OpenAI-compatible vision endpoint (e.g., Groq, OpenRouter, Gemini OpenAI-compatible API, or self-hosted vLLM), set:
+
+```bash
+export FILINGLENS_VLM_BASE_URL="https://api.tokenfactory.nebius.com/v1"
+export FILINGLENS_VLM_MODEL="nvidia/Nemotron-3.5-Super-VL"
+export FILINGLENS_VLM_API_KEY="<your-api-key>"
+```
+
 ## Tests
 
 ```bash

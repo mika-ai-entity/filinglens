@@ -133,15 +133,18 @@ def _known_pdf_hashes() -> Dict[str, str]:
 
 
 def nemotron_status() -> Dict[str, Any]:
-    key = bool(os.environ.get("NEBIUS_API_KEY"))
-    base = os.environ.get("NEMOTRON_BASE_URL", "")
+    nebius_key = bool(os.environ.get("NEBIUS_API_KEY"))
+    vlm_key = bool(os.environ.get("FILINGLENS_VLM_API_KEY"))
+    base = os.environ.get("FILINGLENS_VLM_BASE_URL") or os.environ.get("NEMOTRON_BASE_URL", "")
+    model = os.environ.get("FILINGLENS_VLM_MODEL") or os.environ.get("NEMOTRON_MODEL") or DEFAULT_MODEL
     self_hosted = bool(base) and ("localhost" in base or "127.0.0.1" in base or "vllm" in base)
     return {
-        "model": os.environ.get("NEMOTRON_MODEL", DEFAULT_MODEL),
-        "base_url": base or DEFAULT_NEBIUS_BASE_URL,
-        "nebius_api_key_configured": key,
+        "model": model,
+        "base_url": (base or DEFAULT_NEBIUS_BASE_URL).rstrip("/"),
+        "nebius_api_key_configured": nebius_key,
+        "vlm_api_key_configured": vlm_key,
         "self_hosted_endpoint_configured": self_hosted,
-        "active": key or self_hosted,
+        "active": nebius_key or vlm_key or self_hosted,
     }
 
 
