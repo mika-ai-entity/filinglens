@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/mika-ai-entity/filinglens/actions/workflows/ci.yml/badge.svg)](https://github.com/mika-ai-entity/filinglens/actions/workflows/ci.yml)
 
+**Live demo (GitHub Pages):** https://mika-ai-entity.github.io/filinglens/ · [5-company SEC EDGAR benchmark scorecard](https://mika-ai-entity.github.io/filinglens/scorecard.html)
+
 **Nebius AI Builder Hackathon entry** · MIT License · Built with `nvidia/Nemotron-3.5-Super-VL`
 
 FilingLens audits investor presentations (earnings decks, roadshow slides, financial supplements) claim by claim against **live SEC EDGAR XBRL**, checks **GAAP-to-Non-GAAP (SEC Regulation G) reconciliation across slides**, and measures **chart honesty with deterministic computer-vision geometry (Tufte's Lie Factor)**. Every audit produces a side-by-side visual evidence report and a content-addressed **SHA-256 JSON evidence digest** with clickable SEC filing links.

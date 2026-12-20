@@ -22,3 +22,6 @@ reports/webapp_screenshot.png
 
 # OS
 .DS_Store
+
+# Static GitHub Pages build output (built in CI)
+site/
