@@ -1,4 +1,4 @@
-"""Five-deck verified benchmark scorecard (+ truncated-axis stress test).
+"""Eight-filer verified benchmark scorecard (+ truncated-axis stress test).
 
 Aggregates the curated per-deck audit reports in reports/ into
 reports/benchmark_scorecard.json and reports/benchmark_scorecard.html.
@@ -20,6 +20,9 @@ DECKS: List[Dict[str, str]] = [
     {"key": "TSLA", "report": "tsla_audit_report.json", "deck": "Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1)", "sector": "Automotive / Energy"},
     {"key": "META", "report": "meta_audit_report.json", "deck": "Meta Q3 2026 Earnings Presentation", "sector": "Internet / Platforms"},
     {"key": "GOOGL", "report": "googl_audit_report.json", "deck": "Alphabet Q3 2026 Earnings Slides", "sector": "Internet / Cloud"},
+    {"key": "AAPL", "report": "aapl_audit_report.json", "deck": "Apple FY2026 Q4 Earnings Release (SEC 8-K Exhibit 99.1)", "sector": "Consumer Technology"},
+    {"key": "MSFT", "report": "msft_audit_report.json", "deck": "Microsoft FY27 Q1 Earnings Call Slides", "sector": "Software / Cloud"},
+    {"key": "AMZN", "report": "amzn_audit_report.json", "deck": "Amazon Q3 2026 Webcast Slides", "sector": "E-commerce / Cloud"},
 ]
 
 
@@ -85,7 +88,7 @@ def _lf(c: Dict[str, Any]) -> str:
 
 def _short(title: str) -> str:
     t = title.replace("VisDeception Stress Test", "Synthetic stress test")
-    for prefix in ("Meta Q3 2026 Earnings Presentation ", "Alphabet Q3 2026 Earnings Slides ", "Tesla Q3 2026 Update ", "NVIDIA "):
+    for prefix in ("Meta Q3 2026 Earnings Presentation ", "Alphabet Q3 2026 Earnings Slides ", "Tesla Q3 2026 Update ", "NVIDIA ", "Microsoft FY27 Q1 Earnings Call Slides ", "Amazon Q3 2026 Webcast Slides "):
         if t.startswith(prefix):
             t = t[len(prefix):]
     t = t.replace("Page ", "Slide ")

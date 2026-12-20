@@ -156,14 +156,14 @@ def test_stress_report_lie_factor() -> None:
 
 def test_benchmark_scorecard_five_decks(engine: SECEdgarXBRLEngine) -> None:
     card = build_scorecard()
-    assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL"]
+    assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN"]
     t = card["totals"]
-    assert t["decks"] == 5
-    assert t["claims"] == 64
-    assert t["gaap_verified"] == 52
-    assert t["non_gaap_reconciled"] == 11
+    assert t["decks"] == 8
+    assert t["claims"] == 114
+    assert t["gaap_verified"] == 97
+    assert t["non_gaap_reconciled"] == 16
     assert t["discrepancies"] == 0
-    assert t["real_charts_audited"] == 10
+    assert t["real_charts_audited"] == 16
     assert t["real_charts_truncated_axis"] == 3
     assert card["stress_test"]["lie_factor"] == pytest.approx(22.1958, abs=1e-3)
 

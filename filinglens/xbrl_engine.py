@@ -81,6 +81,10 @@ METRIC_TAG_CHAINS: Dict[str, List[str]] = {
     "share_repurchases": [
         "PaymentsForRepurchaseOfCommonStock",
     ],
+    "dividends_paid": [
+        "PaymentsOfDividends",
+        "PaymentsOfDividendsCommonStock",
+    ],
     "operating_cash_flow": [
         "NetCashProvidedByUsedInOperatingActivities",
         "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
@@ -106,7 +110,7 @@ DERIVED_DIFFERENCE_METRICS = {
 }
 # Non-GAAP measures whose Reg G bridge starts from GAAP net income: resolve the GAAP anchor.
 METRIC_ALIASES = {"adjusted_ebitda": "net_income"}
-CASH_FLOW_METRICS = {"operating_cash_flow", "capex", "free_cash_flow"}
+CASH_FLOW_METRICS = {"operating_cash_flow", "capex", "free_cash_flow", "dividends_paid", "share_repurchases"}
 BANK_NON_APPLICABLE_METRICS = {
     "gross_profit",
     "gross_margin_pct",
@@ -575,6 +579,11 @@ class SECEdgarXBRLEngine:
                 match = 75 <= dur <= 105 and 165 <= offset <= 205
             elif period == "Q4":
                 match = 75 <= dur <= 105 and abs((e - fy_end).days) <= 10
+            elif period == "TTM_Q3":
+                # Trailing twelve months ending on the fiscal Q3 end date (e.g., Amazon
+                # reports TTM cash flows in its Q3 10-Q comparative columns).
+                q3_end = fy_start + timedelta(days=273)
+                match = 348 <= dur <= 382 and abs((e - q3_end).days) <= 12
 
             if match:
                 prov = self._to_provenance(cik10, tag, unit, row)
@@ -628,7 +637,7 @@ class SECEdgarXBRLEngine:
         """Resolve a metric for a ticker, fiscal year, and period (FY, Q1, Q2, Q3, Q4, 6M, 9M)."""
         metric = METRIC_ALIASES.get(metric, metric)
         period = fiscal_period.upper().strip()
-        if period not in {"FY", "Q1", "Q2", "Q3", "Q4", "6M", "9M"}:
+        if period not in {"FY", "Q1", "Q2", "Q3", "Q4", "6M", "9M", "TTM_Q3"}:
             raise ValueError(f"Unsupported fiscal_period: {fiscal_period!r}")
 
         info = self.resolve_ticker(ticker)

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mika-ai-entity/filinglens/actions/workflows/ci.yml/badge.svg)](https://github.com/mika-ai-entity/filinglens/actions/workflows/ci.yml)
 
-**Live demo (GitHub Pages):** https://mika-ai-entity.github.io/filinglens/ · [5-company SEC EDGAR benchmark scorecard](https://mika-ai-entity.github.io/filinglens/scorecard.html)
+**Live demo (GitHub Pages):** https://mika-ai-entity.github.io/filinglens/ · [8-company SEC EDGAR benchmark scorecard](https://mika-ai-entity.github.io/filinglens/scorecard.html)
 
 **Nebius AI Builder Hackathon entry** · MIT License · Built with `nvidia/Nemotron-3.5-Super-VL`
 
@@ -12,13 +12,21 @@ FilingLens audits investor presentations (earnings decks, roadshow slides, finan
 
 ## Screenshots
 
-**Interactive dashboard**: five pre-loaded SEC-audited decks plus the 22.20x truncated-axis stress test, live ticker and PDF audit runner, embedded evidence report:
+**Interactive dashboard**: eight pre-loaded SEC-audited decks plus the 22.20x truncated-axis stress test, live ticker and PDF audit runner, embedded evidence report:
 
 ![FilingLens dashboard](docs/images/webapp_screenshot.png)
 
 **NVIDIA audit evidence report** — claim-by-claim SEC EDGAR XBRL verdicts with accession links, annotated CV chart overlays, and the SHA-256 evidence digest:
 
 ![NVIDIA audit evidence report](docs/images/nvda_audit_report_screenshot.png)
+
+## Browser-side chart screenshot inspector
+
+The [live demo](https://mika-ai-entity.github.io/filinglens/#inspector) includes **Upload & measure any chart screenshot**, a 100% client-side HTML5 canvas tool next to the numeric Tufte Lie Factor calculator:
+
+- Drop or pick any PNG/JPG chart screenshot, or load a built-in real preset: Alphabet Google Cloud revenue (9.33x), Alphabet capex (8.46x), NVIDIA buybacks (1.05x), or the truncated-axis stress test (22.20x).
+- Click and drag vertically over Bar A and Bar B. Colour-coded overlay boxes show each measured pixel height live; Reset clears the measurements.
+- Enter the two stated values and the page immediately shows the Lie Factor (graphic effect / data effect), a visual bar comparison and a verdict badge (**HONEST SCALE** or **TRUNCATED-AXIS DISTORTION**). Nothing is uploaded; no backend is called.
 
 ## The problem
 
@@ -60,7 +68,7 @@ flowchart LR
 
 **Division of labour:** Nemotron-3.5-Super-VL reads slide images (including image-only decks) and proposes structured claims and reconciliation bridges; all numeric verification is deterministic (XBRL math, bridge arithmetic, pixel geometry). Without an API key, FilingLens runs fully in **Deterministic Live XBRL + CV Geometry** mode.
 
-## Verified live benchmark: 5 real public decks, live SEC EDGAR, 20 Dec 2026
+## Verified live benchmark: 8 real public decks, live SEC EDGAR, 20 Dec 2026
 
 | Ticker | Deck | Sector | Claims | GAAP verified | Non-GAAP Reg G bridges | Chart Lie Factor (CV) | Discrepancies |
 |---|---|---|---|---|---|---|---|
@@ -69,7 +77,10 @@ flowchart LR
 | TSLA | Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1) | Automotive / Energy | 19 | 14 | 5 (Non-GAAP net income, FCF, Adjusted EBITDA) | Slide 23 vehicle deliveries **1.00x** (honest) | 0 |
 | META | Meta Q3 2026 Earnings Presentation | Internet / Platforms | 17 | 15 | 2 (FCF Q3'26 and Q2'26, Slide 15 bridge incl. finance-lease principal) | Slide 7 net income **0.99x**, Slide 8 diluted EPS **1.02x**, Slide 9 capex **1.00x** (all honest) | 0 |
 | GOOGL | Alphabet Q3 2026 Earnings Slides | Internet / Cloud | 15 | 13 | 2 (FCF Q3'26 and Q2'26, Slide 13 reconciliation) | Slide 6 revenue **1.33x** (mild, axis starts at $70B); Slide 6 operating income **1.02x** (honest); Slide 9 Google Cloud revenue **9.33x** and Cloud operating income **4.57x** (truncated axes); Slide 11 capex **8.46x** (no axis labels) | 0 |
-| **Total** | 5 decks | | **64** | **52** | **11** | 10 real charts: 6 honest, 1 mild, 3 truncated-axis alerts | **0** |
+| AAPL | Apple FY2026 Q4 Earnings Release (SEC 8-K Exhibit 99.1) | Consumer Technology | 17 | 17 | 0 | n/a (Apple publishes no earnings slides) | 0 |
+| MSFT | Microsoft FY27 Q1 Earnings Call Slides | Software / Cloud | 16 | 13 | 3 (free cash flow $18.6B; Non-GAAP net income $36.4B and diluted EPS $4.89 excluding OpenAI impact) | Slide 7 Agents and Infra segment revenue **1.01x**, Slide 10 Devices and Consumer segment revenue **1.00x** (both honest) | 0 |
+| AMZN | Amazon Q3 2026 Webcast Slides | E-commerce / Cloud | 17 | 15 | 2 (TTM free cash flow $(42.4)B, headline and slide table) | Slide 3 net sales **0.99x**, Slide 5 operating income **0.98x**, Slide 7 net income **1.00x**, Slide 8 TTM net income **1.00x** (all honest) | 0 |
+| **Total** | 8 decks | | **114** | **97** | **16** | 16 real charts: 12 honest, 1 mild, 3 truncated-axis alerts | **0** |
 
 Synthetic control: the truncated-axis stress test (y-axis starts at $88B) scores Lie Factor **22.20x** (alert). The full scorecard with evidence digests is served at `/scorecard` ([HTML](reports/benchmark_scorecard.html), [JSON](reports/benchmark_scorecard.json)).
 
@@ -96,7 +107,7 @@ sudo apt-get install -y poppler-utils   # pdftotext / pdftoppm / pdfinfo / pdfim
 
 cp .env.example .env                    # optionally add NEBIUS_API_KEY
 
-# Regenerate the five curated deck audits, the stress test and the benchmark scorecard
+# Regenerate the eight curated deck audits, the stress test and the benchmark scorecard
 PYTHONPATH=. python -m filinglens.cli --offline-demo
 
 # Launch the interactive dashboard
@@ -132,9 +143,9 @@ docker compose --profile vllm up       # + self-hosted Nemotron VLM on GPU
 |---|---|
 | `GET /` | Dark executive dashboard: pre-loaded audited decks, live ticker & PDF audit runner |
 | `GET /api/health` | Status of SEC EDGAR engine, CV geometry engine, and whether Nemotron (NEBIUS_API_KEY / NEMOTRON_BASE_URL) is active |
-| `GET /api/decks` | Pre-loaded deck list (NVDA, JPM, TSLA, META, GOOGL, STRESS) with summaries, chart Lie Factors and evidence digests |
-| `GET /scorecard` / `GET /api/scorecard` | Five-deck verified benchmark scorecard (HTML / JSON) |
-| `GET /api/reports/{ticker}` | SHA-256 JSON audit report (NVDA, JPM, TSLA, META, GOOGL, STRESS, or latest upload for that ticker) |
+| `GET /api/decks` | Pre-loaded deck list (NVDA, JPM, TSLA, META, GOOGL, AAPL, MSFT, AMZN, STRESS) with summaries, chart Lie Factors and evidence digests |
+| `GET /scorecard` / `GET /api/scorecard` | Eight-deck verified benchmark scorecard (HTML / JSON) |
+| `GET /api/reports/{ticker}` | SHA-256 JSON audit report (NVDA, JPM, TSLA, META, GOOGL, AAPL, MSFT, AMZN, STRESS, or latest upload for that ticker) |
 | `GET /decks/{ticker}` | Pre-loaded HTML evidence report |
 | `POST /api/audit` | Multipart: `ticker`, `mode` (`deterministic` or `nemotron`), optional `file` PDF |
 
@@ -146,12 +157,12 @@ PYTHONPATH=. pytest -v tests/
 
 ## Bundled sample inputs
 
-The public decks, the slide renders used by the CV audits, and SEC EDGAR XBRL snapshots (NVDA, AAPL, MSFT, TSLA, JPM, META, GOOGL) are committed under [`samples/`](samples/). The curated audits and tests use `data/` and `cache/` when present and otherwise fall back to `samples/`, so `--offline-demo` and `pytest` work on a fresh clone without downloading the decks (SEC data is refreshed from `data.sec.gov` when a snapshot is missing). Set `SEC_USER_AGENT` to a descriptive value with a contact email, as SEC EDGAR asks.
+The public decks, the slide renders used by the CV audits, and SEC EDGAR XBRL snapshots (NVDA, AAPL, MSFT, AMZN, TSLA, JPM, META, GOOGL) are committed under [`samples/`](samples/). The curated audits and tests use `data/` and `cache/` when present and otherwise fall back to `samples/`, so `--offline-demo` and `pytest` work on a fresh clone without downloading the decks (SEC data is refreshed from `data.sec.gov` when a snapshot is missing). Set `SEC_USER_AGENT` to a descriptive value with a contact email, as SEC EDGAR asks.
 
 ## Data sources & attribution
 
 - SEC EDGAR XBRL companyfacts API (`data.sec.gov`) — public data, accessed with a descriptive User-Agent and rate limiting.
-- NVIDIA 2026 Non-Deal Roadshow presentation; JPMorgan Chase 4Q25 Earnings Supplement; Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1, accession 0001628280-26-066738); Meta Q3 2026 Earnings Presentation ([Meta IR](https://investor.atmeta.com/financials/)); Alphabet Q3 2026 Earnings Slides ([Alphabet IR](https://abc.xyz/investor/)). Documents belong to their respective issuers and are used for audit demonstration.
+- NVIDIA 2026 Non-Deal Roadshow presentation; JPMorgan Chase 4Q25 Earnings Supplement; Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1, accession 0001628280-26-066738); Meta Q3 2026 Earnings Presentation ([Meta IR](https://investor.atmeta.com/financials/)); Alphabet Q3 2026 Earnings Slides ([Alphabet IR](https://abc.xyz/investor/)); Apple FY2026 Q4 Earnings Release (SEC 8-K Exhibit 99.1, accession 0000320193-26-000024); Microsoft FY27 Q1 Earnings Call Slides ([Microsoft IR](https://aka.ms/slidesfy27q1), accession 0001193125-26-436122); Amazon Q3 2026 Webcast Slides ([Amazon IR](https://ir.aboutamazon.com/), accession 0001018724-26-000038). Documents belong to their respective issuers and are used for audit demonstration.
 
 ## Demo video
 

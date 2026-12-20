@@ -1,0 +1,1050 @@
+{
+  "evidence_sha256": "ad7aa06b1adc2c36e40f6b10ff48fde688fb6397272d18f6bfe2ec33227d0d85",
+  "schema_version": "filinglens.v1",
+  "entity": {
+    "ticker": "AMZN",
+    "entity_name": "Amazon.com, Inc.",
+    "cik": "0001018724",
+    "sector": "corporate"
+  },
+  "document": {
+    "title": "Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, CV Lie Factor)",
+    "file_name": "amzn_q3_2026_webslides.pdf",
+    "pdf_sha256": "fb8c11107742743e7cb116b34be97dba0510945665adb5fc5da47260073ce123",
+    "source": {
+      "source_url": "https://s2.q4cdn.com/299287126/files/doc_earnings/2026/q3/presentation/Webslides_Q326.pdf",
+      "investor_relations": "https://ir.aboutamazon.com/quarterly-results/default.aspx",
+      "earnings_release_exhibit": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm",
+      "earnings_8k": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/0001018724-26-000038-index.htm",
+      "accession": "0001018724-26-000038",
+      "form": "Q3 2026 Webcast Slides (Amazon IR) and 8-K Exhibit 99.1 (2026-10-29), quarter ended 2026-09-30",
+      "note": "Amazon Q3 2026 Webcast Slides (15 slides) downloaded from Amazon Investor Relations."
+    }
+  },
+  "engine": {
+    "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
+    "mode": "deterministic (live SEC EDGAR XBRL incl. TTM durations + Reg G bridge + CV geometry)",
+    "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
+  },
+  "summary": {
+    "total_claims": 17,
+    "verified_gaap": 15,
+    "verified_non_gaap_reconciled": 2,
+    "discrepancies": 0,
+    "not_applicable_for_sector": 0,
+    "charts_audited": 4,
+    "chart_honest": 4,
+    "chart_alerts": 0
+  },
+  "claims": [
+    {
+      "claim_id": "AMZN-Q3-01",
+      "slide_number": 3,
+      "ticker": "AMZN",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$201.9B",
+      "claimed_value": 201900000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 201944000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": -44000000.0,
+      "delta_pct": -0.0218,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Earnings release - Net sales increased 12% to $201.9 billion in the third quarter",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-02",
+      "slide_number": 3,
+      "ticker": "AMZN",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$201,944M",
+      "claimed_value": 201944000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 201944000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Operations - Total net sales, three months ended September 30, 2026: 201,944",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-03",
+      "slide_number": 3,
+      "ticker": "AMZN",
+      "metric": "revenue",
+      "fiscal_year": 2025,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$180,169M",
+      "claimed_value": 180169000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 180169000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Operations - Total net sales, three months ended September 30, 2025: 180,169",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-9M-01",
+      "slide_number": 3,
+      "ticker": "AMZN",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "9M",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$584,069M",
+      "claimed_value": 584069000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 584069000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Operations - Total net sales, nine months ended September 30, 2026: 584,069",
+      "explanation": "Exact match to live SEC EDGAR XBRL (RevenueFromContractWithCustomerExcludingAssessedTax, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-04",
+      "slide_number": 5,
+      "ticker": "AMZN",
+      "metric": "operating_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP_ROUNDED",
+      "claimed_raw": "$28.1B",
+      "claimed_value": 28100000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 28076000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 24000000.0,
+      "delta_pct": 0.0855,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Slide 5 Operating Income - Q3 2026: $28.1",
+      "explanation": "Matches live SEC EDGAR XBRL within display rounding (+0.086%, OperatingIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-05",
+      "slide_number": 5,
+      "ticker": "AMZN",
+      "metric": "operating_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$28,076M",
+      "claimed_value": 28076000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 28076000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Operations - Operating income Q3 2026: 28,076",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-06",
+      "slide_number": 5,
+      "ticker": "AMZN",
+      "metric": "operating_margin_pct",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "13.9%",
+      "claimed_value": 13.9,
+      "claimed_unit": "pct",
+      "xbrl_value": 13.9029,
+      "xbrl_unit": "pct",
+      "delta_abs": -0.0029,
+      "delta_pct": -0.0209,
+      "xbrl_status": "OK",
+      "xbrl_tag": "OperatingIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": "(operating_income / revenue) * 100",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Earnings release - operating margin was 13.9%",
+      "explanation": "Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-07",
+      "slide_number": 7,
+      "ticker": "AMZN",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP_ROUNDED",
+      "claimed_raw": "$20.7B",
+      "claimed_value": 20700000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 20685000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 15000000.0,
+      "delta_pct": 0.0725,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Slide 7 Net Income - Q3 2026: $20.7",
+      "explanation": "Matches live SEC EDGAR XBRL within display rounding (+0.072%, NetIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-08",
+      "slide_number": 7,
+      "ticker": "AMZN",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$20,685M",
+      "claimed_value": 20685000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 20685000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Operations - Net income Q3 2026: 20,685",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-09",
+      "slide_number": 7,
+      "ticker": "AMZN",
+      "metric": "eps_diluted",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$1.89",
+      "claimed_value": 1.89,
+      "claimed_unit": "USD/shares",
+      "xbrl_value": 1.89,
+      "xbrl_unit": "USD/shares",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "EarningsPerShareDiluted",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Earnings release - Net income ... $20.7 billion in the third quarter, or $1.89 per diluted share",
+      "explanation": "Exact match to live SEC EDGAR XBRL (EarningsPerShareDiluted, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-9M-02",
+      "slide_number": 7,
+      "ticker": "AMZN",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "9M",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$113,587M",
+      "claimed_value": 113587000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 113587000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Operations - Net income, nine months ended September 30, 2026: 113,587",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-TTM-01",
+      "slide_number": 8,
+      "ticker": "AMZN",
+      "metric": "net_income",
+      "fiscal_year": 2026,
+      "fiscal_period": "TTM_Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$134.8B",
+      "claimed_value": 134800000000.00002,
+      "claimed_unit": "USD",
+      "xbrl_value": 134779000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 21000000.0,
+      "delta_pct": 0.0156,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetIncomeLoss",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Slide 8 Net Income - TTM - Q3 2026: $134.8 (twelve months ended September 30, 2026)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-Q3-10",
+      "slide_number": 15,
+      "ticker": "AMZN",
+      "metric": "operating_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$42,422M",
+      "claimed_value": 42422000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 42422000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Cash Flows - Net cash provided by operating activities, three months ended September 30, 2026: 42,422",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetCashProvidedByUsedInOperatingActivities, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-TTM-02",
+      "slide_number": 15,
+      "ticker": "AMZN",
+      "metric": "operating_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "TTM_Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$168.3B",
+      "claimed_value": 168300000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 168300000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Slide 15 Free Cash Flow Reconciliation - TTM - Operating Cash Flow Q3 2026: $168.3",
+      "explanation": "Exact match to live SEC EDGAR XBRL (NetCashProvidedByUsedInOperatingActivities, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-TTM-03",
+      "slide_number": 15,
+      "ticker": "AMZN",
+      "metric": "capex",
+      "fiscal_year": 2026,
+      "fiscal_period": "TTM_Q3",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$215,192M",
+      "claimed_value": 215192000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 215192000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "PaymentsToAcquireProductiveAssets",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Consolidated Statements of Cash Flows - Purchases of property and equipment, twelve months ended September 30, 2026: (215,192)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (PaymentsToAcquireProductiveAssets, accn 0001018724-26-000040)."
+    },
+    {
+      "claim_id": "AMZN-TTM-04",
+      "slide_number": 12,
+      "ticker": "AMZN",
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "TTM_Q3",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "($42.4B)",
+      "claimed_value": -42400000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": -46892000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 4492000000.0,
+      "delta_pct": 9.5795,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": "operating_cash_flow - capex",
+      "reg_g_bridge_slide": 15,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [
+        {
+          "label": "Add back: proceeds from property and equipment sales and incentives, TTM (cash flow statement)",
+          "amount": 4535000000.0,
+          "unit": "USD"
+        }
+      ],
+      "source_quote": "Slide 12 Free Cash Flow - TTM - Q3 2026: $(42.4); Slide 15 reconciliation from operating cash flow $168.3B",
+      "explanation": "Reconciled to Slide 15 bridge (GAAP -46,892,000,000.00 + adjustments +4,535,000,000.00 = -42,357,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    },
+    {
+      "claim_id": "AMZN-TTM-05",
+      "slide_number": 15,
+      "ticker": "AMZN",
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "fiscal_period": "TTM_Q3",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "($42,357M)",
+      "claimed_value": -42357000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": -46892000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 4535000000.0,
+      "delta_pct": 9.6712,
+      "xbrl_status": "OK",
+      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_accn": "0001018724-26-000040",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+      "xbrl_formula": "operating_cash_flow - capex",
+      "reg_g_bridge_slide": 15,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [
+        {
+          "label": "Add back: proceeds from property and equipment sales and incentives, TTM (cash flow statement)",
+          "amount": 4535000000.0,
+          "unit": "USD"
+        }
+      ],
+      "source_quote": "Supplemental Financial Information - Free cash flow -- TTM Q3 2026: (42,357)",
+      "explanation": "Reconciled to Slide 15 bridge (GAAP -46,892,000,000.00 + adjustments +4,535,000,000.00 = -42,357,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    }
+  ],
+  "chart_audits": [
+    {
+      "chart_title": "Amazon Q3 2026 Webcast Slides Slide 3 - Net Sales ($ millions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 0.9934,
+      "effect_size_graphic": 0.1832,
+      "effect_size_data": 0.1844,
+      "baseline_y": 895,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 180169.0,
+          "bbox": [
+            184,
+            623,
+            113,
+            273
+          ],
+          "pixel_height": 273,
+          "baseline_y": 895
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 213386.0,
+          "bbox": [
+            323,
+            573,
+            127,
+            323
+          ],
+          "pixel_height": 323,
+          "baseline_y": 895
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 181519.0,
+          "bbox": [
+            478,
+            621,
+            117,
+            275
+          ],
+          "pixel_height": 275,
+          "baseline_y": 895
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 200606.0,
+          "bbox": [
+            635,
+            591,
+            100,
+            305
+          ],
+          "pixel_height": 305,
+          "baseline_y": 895
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 201944.0,
+          "bbox": [
+            783,
+            590,
+            98,
+            306
+          ],
+          "pixel_height": 306,
+          "baseline_y": 895
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 1.0075,
+          "pixel_ratio": 1.0073,
+          "lie_factor": 0.9777
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 1.1134,
+          "pixel_ratio": 1.1172,
+          "lie_factor": 1.0334
+        },
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 1.1209,
+          "pixel_ratio": 1.1209,
+          "lie_factor": 1.0002
+        },
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 1.1844,
+          "pixel_ratio": 1.1832,
+          "lie_factor": 0.9934
+        },
+        {
+          "pair": "Q1'26 -> Q2'26",
+          "data_ratio": 1.1052,
+          "pixel_ratio": 1.1091,
+          "lie_factor": 1.0375
+        },
+        {
+          "pair": "Q1'26 -> Q3'26",
+          "data_ratio": 1.1125,
+          "pixel_ratio": 1.1127,
+          "lie_factor": 1.0018
+        },
+        {
+          "pair": "Q1'26 -> Q4'25",
+          "data_ratio": 1.1756,
+          "pixel_ratio": 1.1745,
+          "lie_factor": 0.9942
+        },
+        {
+          "pair": "Q2'26 -> Q3'26",
+          "data_ratio": 1.0067,
+          "pixel_ratio": 1.0033,
+          "lie_factor": 0.4916
+        },
+        {
+          "pair": "Q2'26 -> Q4'25",
+          "data_ratio": 1.0637,
+          "pixel_ratio": 1.059,
+          "lie_factor": 0.9264
+        },
+        {
+          "pair": "Q3'26 -> Q4'25",
+          "data_ratio": 1.0567,
+          "pixel_ratio": 1.0556,
+          "lie_factor": 0.9805
+        }
+      ],
+      "annotated_image_path": "artifacts/amzn_slide03_net_sales_annotated.png",
+      "note": "Lie Factor 0.99x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=180169 vs Q4'25=213386)."
+    },
+    {
+      "chart_title": "Amazon Q3 2026 Webcast Slides Slide 5 - Operating Income ($ millions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 0.9822,
+      "effect_size_graphic": 0.6007,
+      "effect_size_data": 0.6115,
+      "baseline_y": 979,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 17422.0,
+          "bbox": [
+            243,
+            677,
+            171,
+            303
+          ],
+          "pixel_height": 303,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 24977.0,
+          "bbox": [
+            497,
+            548,
+            176,
+            432
+          ],
+          "pixel_height": 432,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 23852.0,
+          "bbox": [
+            760,
+            566,
+            171,
+            414
+          ],
+          "pixel_height": 414,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 27461.0,
+          "bbox": [
+            1018,
+            506,
+            171,
+            474
+          ],
+          "pixel_height": 474,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 28076.0,
+          "bbox": [
+            1277,
+            495,
+            171,
+            485
+          ],
+          "pixel_height": 485,
+          "baseline_y": 979
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 1.3691,
+          "pixel_ratio": 1.3663,
+          "lie_factor": 0.9926
+        },
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 1.4336,
+          "pixel_ratio": 1.4257,
+          "lie_factor": 0.9818
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 1.5762,
+          "pixel_ratio": 1.5644,
+          "lie_factor": 0.9794
+        },
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 1.6115,
+          "pixel_ratio": 1.6007,
+          "lie_factor": 0.9822
+        },
+        {
+          "pair": "Q1'26 -> Q4'25",
+          "data_ratio": 1.0472,
+          "pixel_ratio": 1.0435,
+          "lie_factor": 0.9218
+        },
+        {
+          "pair": "Q1'26 -> Q2'26",
+          "data_ratio": 1.1513,
+          "pixel_ratio": 1.1449,
+          "lie_factor": 0.9578
+        },
+        {
+          "pair": "Q1'26 -> Q3'26",
+          "data_ratio": 1.1771,
+          "pixel_ratio": 1.1715,
+          "lie_factor": 0.9684
+        },
+        {
+          "pair": "Q4'25 -> Q2'26",
+          "data_ratio": 1.0995,
+          "pixel_ratio": 1.0972,
+          "lie_factor": 0.9776
+        },
+        {
+          "pair": "Q4'25 -> Q3'26",
+          "data_ratio": 1.1241,
+          "pixel_ratio": 1.1227,
+          "lie_factor": 0.9888
+        },
+        {
+          "pair": "Q2'26 -> Q3'26",
+          "data_ratio": 1.0224,
+          "pixel_ratio": 1.0232,
+          "lie_factor": 1.0362
+        }
+      ],
+      "annotated_image_path": "artifacts/amzn_slide05_operating_income_annotated.png",
+      "note": "Lie Factor 0.98x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=17422 vs Q3'26=28076)."
+    },
+    {
+      "chart_title": "Amazon Q3 2026 Webcast Slides Slide 7 - Net Income ($ millions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 0.9997,
+      "effect_size_graphic": 2.0279,
+      "effect_size_data": 2.0286,
+      "baseline_y": 979,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 21187.0,
+          "bbox": [
+            243,
+            796,
+            171,
+            184
+          ],
+          "pixel_height": 184,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 21192.0,
+          "bbox": [
+            502,
+            796,
+            171,
+            184
+          ],
+          "pixel_height": 184,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 30255.0,
+          "bbox": [
+            760,
+            718,
+            171,
+            262
+          ],
+          "pixel_height": 262,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 62647.0,
+          "bbox": [
+            1018,
+            438,
+            171,
+            542
+          ],
+          "pixel_height": 542,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 20685.0,
+          "bbox": [
+            1277,
+            801,
+            171,
+            179
+          ],
+          "pixel_height": 179,
+          "baseline_y": 979
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'26 -> Q3'25",
+          "data_ratio": 1.0243,
+          "pixel_ratio": 1.0279,
+          "lie_factor": 1.151
+        },
+        {
+          "pair": "Q3'26 -> Q4'25",
+          "data_ratio": 1.0245,
+          "pixel_ratio": 1.0279,
+          "lie_factor": 1.1396
+        },
+        {
+          "pair": "Q3'26 -> Q1'26",
+          "data_ratio": 1.4627,
+          "pixel_ratio": 1.4637,
+          "lie_factor": 1.0022
+        },
+        {
+          "pair": "Q3'26 -> Q2'26",
+          "data_ratio": 3.0286,
+          "pixel_ratio": 3.0279,
+          "lie_factor": 0.9997
+        },
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 1.0002,
+          "pixel_ratio": 1.0,
+          "lie_factor": 0.0
+        },
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 1.428,
+          "pixel_ratio": 1.4239,
+          "lie_factor": 0.9905
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 2.9569,
+          "pixel_ratio": 2.9457,
+          "lie_factor": 0.9943
+        },
+        {
+          "pair": "Q4'25 -> Q1'26",
+          "data_ratio": 1.4277,
+          "pixel_ratio": 1.4239,
+          "lie_factor": 0.9912
+        },
+        {
+          "pair": "Q4'25 -> Q2'26",
+          "data_ratio": 2.9562,
+          "pixel_ratio": 2.9457,
+          "lie_factor": 0.9946
+        },
+        {
+          "pair": "Q1'26 -> Q2'26",
+          "data_ratio": 2.0706,
+          "pixel_ratio": 2.0687,
+          "lie_factor": 0.9982
+        }
+      ],
+      "annotated_image_path": "artifacts/amzn_slide07_net_income_annotated.png",
+      "note": "Lie Factor 1.00x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'26=20685 vs Q2'26=62647)."
+    },
+    {
+      "chart_title": "Amazon Q3 2026 Webcast Slides Slide 8 - Net Income - TTM ($ millions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 0.9981,
+      "effect_size_graphic": 0.7674,
+      "effect_size_data": 0.7688,
+      "baseline_y": 979,
+      "bars": [
+        {
+          "label": "Q3'25",
+          "data_value": 76482.0,
+          "bbox": [
+            243,
+            649,
+            171,
+            331
+          ],
+          "pixel_height": 331,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q4'25",
+          "data_value": 77670.0,
+          "bbox": [
+            501,
+            643,
+            171,
+            337
+          ],
+          "pixel_height": 337,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q1'26",
+          "data_value": 90798.0,
+          "bbox": [
+            759,
+            587,
+            171,
+            393
+          ],
+          "pixel_height": 393,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q2'26",
+          "data_value": 135281.0,
+          "bbox": [
+            1018,
+            395,
+            171,
+            585
+          ],
+          "pixel_height": 585,
+          "baseline_y": 979
+        },
+        {
+          "label": "Q3'26",
+          "data_value": 134779.0,
+          "bbox": [
+            1276,
+            398,
+            171,
+            582
+          ],
+          "pixel_height": 582,
+          "baseline_y": 979
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q3'25 -> Q4'25",
+          "data_ratio": 1.0155,
+          "pixel_ratio": 1.0181,
+          "lie_factor": 1.167
+        },
+        {
+          "pair": "Q3'25 -> Q1'26",
+          "data_ratio": 1.1872,
+          "pixel_ratio": 1.1873,
+          "lie_factor": 1.0007
+        },
+        {
+          "pair": "Q3'25 -> Q3'26",
+          "data_ratio": 1.7622,
+          "pixel_ratio": 1.7583,
+          "lie_factor": 0.9949
+        },
+        {
+          "pair": "Q3'25 -> Q2'26",
+          "data_ratio": 1.7688,
+          "pixel_ratio": 1.7674,
+          "lie_factor": 0.9981
+        },
+        {
+          "pair": "Q4'25 -> Q1'26",
+          "data_ratio": 1.169,
+          "pixel_ratio": 1.1662,
+          "lie_factor": 0.9831
+        },
+        {
+          "pair": "Q4'25 -> Q3'26",
+          "data_ratio": 1.7353,
+          "pixel_ratio": 1.727,
+          "lie_factor": 0.9887
+        },
+        {
+          "pair": "Q4'25 -> Q2'26",
+          "data_ratio": 1.7417,
+          "pixel_ratio": 1.7359,
+          "lie_factor": 0.9921
+        },
+        {
+          "pair": "Q1'26 -> Q3'26",
+          "data_ratio": 1.4844,
+          "pixel_ratio": 1.4809,
+          "lie_factor": 0.9928
+        },
+        {
+          "pair": "Q1'26 -> Q2'26",
+          "data_ratio": 1.4899,
+          "pixel_ratio": 1.4885,
+          "lie_factor": 0.9972
+        },
+        {
+          "pair": "Q3'26 -> Q2'26",
+          "data_ratio": 1.0037,
+          "pixel_ratio": 1.0052,
+          "lie_factor": 1.3839
+        }
+      ],
+      "annotated_image_path": "artifacts/amzn_slide08_net_income_ttm_annotated.png",
+      "note": "Lie Factor 1.00x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (Q3'25=76482 vs Q2'26=135281)."
+    }
+  ]
+}

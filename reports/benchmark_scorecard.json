@@ -2,13 +2,13 @@
   "schema_version": "filinglens.scorecard.v1",
   "title": "FilingLens verified benchmark: real public earnings decks audited against SEC EDGAR XBRL",
   "totals": {
-    "decks": 5,
-    "claims": 64,
-    "gaap_verified": 52,
-    "non_gaap_reconciled": 11,
+    "decks": 8,
+    "claims": 114,
+    "gaap_verified": 97,
+    "non_gaap_reconciled": 16,
     "discrepancies": 0,
-    "real_charts_audited": 10,
-    "real_charts_honest": 6,
+    "real_charts_audited": 16,
+    "real_charts_honest": 12,
     "real_charts_mild_distortion": 1,
     "real_charts_truncated_axis": 3
   },
@@ -168,6 +168,92 @@
       "evidence_sha256": "f84acb0c31dd76280b3ec7ad5f2447d5494a64de639c6f30d952aa627de703fe",
       "report_html": "/decks/GOOGL",
       "report_json": "/api/reports/GOOGL"
+    },
+    {
+      "ticker": "AAPL",
+      "entity_name": "Apple Inc.",
+      "cik": "0000320193",
+      "deck": "Apple FY2026 Q4 Earnings Release (SEC 8-K Exhibit 99.1)",
+      "sector": "Consumer Technology",
+      "claims": 17,
+      "gaap_verified": 17,
+      "non_gaap_reconciled": 0,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [],
+      "evidence_sha256": "aba4257a3db0d50b9aded6ea50ad4ff30c84762a1ea7ab4a8c1376d845e52389",
+      "report_html": "/decks/AAPL",
+      "report_json": "/api/reports/AAPL"
+    },
+    {
+      "ticker": "MSFT",
+      "entity_name": "Microsoft Corporation",
+      "cik": "0000789019",
+      "deck": "Microsoft FY27 Q1 Earnings Call Slides",
+      "sector": "Software / Cloud",
+      "claims": 16,
+      "gaap_verified": 13,
+      "non_gaap_reconciled": 3,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [
+        {
+          "chart_title": "Microsoft FY27 Q1 Earnings Call Slides Slide 7 - Agents and Infra Segment Revenue ($ billions, segment)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0118,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Microsoft FY27 Q1 Earnings Call Slides Slide 10 - Devices and Consumer Segment Revenue ($ billions, segment)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9955,
+          "stress_test": false
+        }
+      ],
+      "evidence_sha256": "6ff17238963404d33672caa2bbfd8986e62bcdce5ea44afd0d85fd50a303052f",
+      "report_html": "/decks/MSFT",
+      "report_json": "/api/reports/MSFT"
+    },
+    {
+      "ticker": "AMZN",
+      "entity_name": "Amazon.com, Inc.",
+      "cik": "0001018724",
+      "deck": "Amazon Q3 2026 Webcast Slides",
+      "sector": "E-commerce / Cloud",
+      "claims": 17,
+      "gaap_verified": 15,
+      "non_gaap_reconciled": 2,
+      "not_applicable_for_sector": 0,
+      "discrepancies": 0,
+      "charts": [
+        {
+          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 3 - Net Sales ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9934,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 5 - Operating Income ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9822,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 7 - Net Income ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9997,
+          "stress_test": false
+        },
+        {
+          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 8 - Net Income - TTM ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9981,
+          "stress_test": false
+        }
+      ],
+      "evidence_sha256": "ad7aa06b1adc2c36e40f6b10ff48fde688fb6397272d18f6bfe2ec33227d0d85",
+      "report_html": "/decks/AMZN",
+      "report_json": "/api/reports/AMZN"
     }
   ]
 }

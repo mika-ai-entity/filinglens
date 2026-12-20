@@ -861,6 +861,10 @@ def main() -> None:
     print(f"[META] SHA-256={meta['evidence_sha256'][:16]}... | summary={meta['summary']}")
     googl = run_googl_audit(engine)
     print(f"[GOOGL] SHA-256={googl['evidence_sha256'][:16]}... | summary={googl['summary']}")
+    from filinglens.benchmark_mega_caps import run_aapl_audit, run_msft_audit, run_amzn_audit
+    for key, fn in (("AAPL", run_aapl_audit), ("MSFT", run_msft_audit), ("AMZN", run_amzn_audit)):
+        rep = fn(engine)
+        print(f"[{key}] SHA-256={rep['evidence_sha256'][:16]}... | summary={rep['summary']}")
     stress = run_stress_audit()
     print(f"[STRESS] SHA-256={stress['evidence_sha256'][:16]}... | lie_factor={stress['chart_audits'][0]['lie_factor']}")
     from filinglens.scorecard import write_scorecard

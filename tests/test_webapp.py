@@ -22,7 +22,7 @@ def test_health() -> None:
     assert h["sec_edgar_engine"]["available"] is True
     assert h["cv_geometry_engine"]["available"] is True
     assert "active" in h["nemotron_vl"]
-    assert h["preloaded_decks"] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "STRESS"]
+    assert h["preloaded_decks"] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN", "STRESS"]
 
 
 def test_index_dashboard() -> None:
@@ -36,7 +36,7 @@ def test_index_dashboard() -> None:
 def test_decks_list() -> None:
     r = client.get("/api/decks")
     assert r.status_code == 200
-    assert [d["key"] for d in r.json()["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "STRESS"]
+    assert [d["key"] for d in r.json()["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN", "STRESS"]
 
 
 @pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "tsla", "META", "GOOGL", "STRESS"])
@@ -52,7 +52,7 @@ def test_report_unknown_ticker_404() -> None:
     assert client.get("/api/reports/ZZZZQ").status_code == 404
 
 
-@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "META", "GOOGL", "STRESS"])
+@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN", "STRESS"])
 def test_deck_html(ticker: str) -> None:
     r = client.get(f"/decks/{ticker}")
     assert r.status_code == 200
@@ -106,7 +106,7 @@ def test_audit_rejects_non_pdf_and_unknown_ticker() -> None:
     assert r.status_code == 400
     r = client.post("/api/audit", data={"ticker": "ZZZZQ"})
     assert r.status_code == 404
-    r = client.post("/api/audit", data={"ticker": "AAPL"})
+    r = client.post("/api/audit", data={"ticker": "ORCL"})
     assert r.status_code == 400
 
 
@@ -114,7 +114,7 @@ def test_scorecard_endpoints() -> None:
     r = client.get("/api/scorecard")
     assert r.status_code == 200
     card = r.json()
-    assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL"]
+    assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN"]
     assert card["totals"]["discrepancies"] == 0
     h = client.get("/scorecard")
     assert h.status_code == 200
