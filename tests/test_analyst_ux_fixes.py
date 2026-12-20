@@ -163,3 +163,21 @@ def test_reports_have_nav_findings_lightbox_and_csv_export() -> None:
     csv_edgar = client.get("/api/edgar/COST/csv")
     assert csv_edgar.status_code == 200
     assert "Gross Margin" in csv_edgar.text
+
+
+def test_inline_js_syntax_valid_in_modal_and_pages() -> None:
+    import re
+    import shutil
+    import subprocess
+    import tempfile
+
+    node = shutil.which("node")
+    if not node:
+        return
+    for html_text in [client.get("/").text, (ROOT / "reports" / "googl_audit_report.html").read_text(encoding="utf-8")]:
+        for script in re.findall(r"<script>(.*?)</script>", html_text, re.S):
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                f.write(script)
+                fn = f.name
+            r = subprocess.run([node, "--check", fn], capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr

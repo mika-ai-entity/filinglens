@@ -344,7 +344,7 @@ function inspLoadImage(src, label, vals, boxes) {
 }
 
 function inspLoadFile(file) {
-  if (!file || !/^image/(png|jpeg)$/.test(file.type)) { $("inspSource").textContent = "Please choose a PNG or JPG image"; return; }
+  if (!file || !/^image\/(png|jpeg)$/.test(file.type)) { $("inspSource").textContent = "Please choose a PNG or JPG image"; return; }
   const reader = new FileReader();
   reader.onload = () => inspLoadImage(String(reader.result), "Uploaded: " + file.name, null, null);
   reader.readAsDataURL(file);

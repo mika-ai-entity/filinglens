@@ -319,7 +319,7 @@ async function loadDecks() {
   $("decks").innerHTML = d.decks.map(x => {
     const s = x.summary;
     const isAlert = (x.chart_alerts || 0) > 0 || (s.discrepancies || 0) > 0 || x.key === "STRESS";
-    return '<button class="deck' + (x.key === "STRESS" ? " stress" : "") + '" data-key="' + esc(x.key) + '" onclick="selectDeck('' + esc(x.key) + '')">' +
+    return '<button class="deck' + (x.key === "STRESS" ? " stress" : "") + '" data-key="' + esc(x.key) + '" onclick="selectDeck(\'' + esc(x.key) + '\')">' +
       '<div class="k">' + esc(x.key) + ' · ' + esc(x.entity_name) + '</div>' +
       '<div class="t">' + esc(x.label) + '</div>' +
       '<div class="s">' + esc(x.subtitle) + '</div>' +
@@ -433,11 +433,11 @@ function renderEdgar(res) {
         '<div><strong style="font-size:16px">' + esc(res.entity_name) + ' (' + esc(res.ticker) + ')</strong><br/>' +
         '<span class="muted" style="font-size:12px">CIK ' + esc(res.cik) + ' · ' + esc(res.source) + '</span></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
-          '<button type="button" class="btn-sm ' + (periodMode === "latest" ? "active" : "") + '" onclick="fetchEdgarPeriod('' + esc(res.ticker) + '', 'latest')">' + esc(latestLbl) + '</button>' +
-          '<button type="button" class="btn-sm ' + (periodMode === "annual" ? "active" : "") + '" onclick="fetchEdgarPeriod('' + esc(res.ticker) + '', 'annual')">' + esc(annualLbl) + '</button>' +
+          '<button type="button" class="btn-sm ' + (periodMode === "latest" ? "active" : "") + '" onclick="fetchEdgarPeriod(\'' + esc(res.ticker) + '\', \'latest\')">' + esc(latestLbl) + '</button>' +
+          '<button type="button" class="btn-sm ' + (periodMode === "annual" ? "active" : "") + '" onclick="fetchEdgarPeriod(\'' + esc(res.ticker) + '\', \'annual\')">' + esc(annualLbl) + '</button>' +
           '<a class="btn-sm" href="/api/edgar/' + esc(res.ticker) + '/csv?period=' + esc(periodMode) + '">Export CSV &#8595;</a>' +
           '<a class="btn-sm" href="/api/edgar/' + esc(res.ticker) + '?period=' + esc(periodMode) + '" target="_blank" rel="noopener">JSON &#8599;</a>' +
-          '<button type="button" class="btn-sm" onclick="selectDeck('NVDA')">Back to Pre-Audited Decks</button>' +
+          '<button type="button" class="btn-sm" onclick="selectDeck(\'NVDA\')">Back to Pre-Audited Decks</button>' +
         '</div>' +
       '</div>' +
       '<div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>XBRL Tag</th><th style="text-align:right">SEC XBRL Value</th><th>Status</th><th>Form · Filed</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
