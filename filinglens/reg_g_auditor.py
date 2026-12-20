@@ -1,0 +1,371 @@
+"""1M-Context Cross-Slide Reg G Reconciliation Auditor.
+
+Verifies quantitative claims extracted across an entire multi-slide investor presentation against
+live SEC EDGAR XBRL filings AND cross-slide GAAP-to-Non-GAAP reconciliation bridges.
+Never falsely flags compliant Non-GAAP slides as DISCREPANCY due to small footnotes.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
+
+from filinglens.xbrl_engine import SECEdgarXBRLEngine, XBRLResolution, normalize_numeric_value
+
+
+@dataclass
+class SlideClaim:
+    claim_id: str
+    slide_number: int
+    ticker: str
+    metric: str
+    fiscal_year: int
+    fiscal_period: str  # "FY", "Q1", "Q2", "Q3", "Q4"
+    claimed_raw: Any
+    unit_hint: Optional[str] = None
+    basis: str = "GAAP"  # "GAAP", "Non-GAAP", or "Unknown"
+    source_quote: str = ""
+    gaap_prominent_on_slide: bool = True
+    rounding_display_scale: Optional[str] = None  # "billions", "millions", "pct_1dp", None
+
+
+@dataclass
+class ReconciliationBridge:
+    bridge_id: str
+    appendix_slide_number: int
+    ticker: str
+    metric: str
+    fiscal_year: int
+    fiscal_period: str
+    gaap_raw: Any
+    non_gaap_raw: Any
+    unit_hint: Optional[str] = None
+    adjustments: List[Dict[str, Any]] = field(default_factory=list)
+    note: str = ""
+
+
+@dataclass
+class AuditedClaimResult:
+    claim_id: str
+    slide_number: int
+    ticker: str
+    metric: str
+    fiscal_year: int
+    fiscal_period: str
+    basis: str
+    verdict: str
+    claimed_raw: Any
+    claimed_value: float
+    claimed_unit: str
+    xbrl_value: Optional[float]
+    xbrl_unit: str
+    delta_abs: Optional[float]
+    delta_pct: Optional[float]
+    xbrl_status: str
+    xbrl_tag: Optional[str]
+    xbrl_accn: Optional[str]
+    xbrl_sec_url: Optional[str]
+    xbrl_formula: Optional[str]
+    reg_g_bridge_slide: Optional[int] = None
+    reg_g_gaap_prominent: Optional[bool] = None
+    reg_g_adjustments: List[Dict[str, Any]] = field(default_factory=list)
+    source_quote: str = ""
+    explanation: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+class RegGDeckAuditor:
+    """Audits multi-slide claims against live SEC EDGAR XBRL and cross-slide Reg G bridges."""
+
+    def __init__(self, xbrl_engine: SECEdgarXBRLEngine) -> None:
+        self.xbrl = xbrl_engine
+
+    @staticmethod
+    def _within_rounding(
+        claimed: float,
+        xbrl_val: float,
+        unit: str,
+        rounding_scale: Optional[str],
+    ) -> Tuple[bool, bool]:
+        if unit == "pct":
+            diff = abs(claimed - xbrl_val)
+            if diff <= 0.05:
+                return True, True
+            if diff <= 0.15:
+                return False, True
+            return False, False
+
+        if unit == "USD/shares":
+            diff = abs(claimed - xbrl_val)
+            if diff <= 0.015:
+                return True, True
+            if diff <= 0.05:
+                return False, True
+            return False, False
+
+        denom = max(abs(xbrl_val), 1.0)
+        rel = abs(claimed - xbrl_val) / denom
+        if rel <= 0.0005:
+            return True, True
+        if rounding_scale == "billions" and abs(claimed - xbrl_val) <= 0.55e9:
+            return False, True
+        if rounding_scale == "millions" and abs(claimed - xbrl_val) <= 1.5e6:
+            return False, True
+        if rel <= 0.01:
+            return False, True
+        return False, False
+
+    def _find_bridge(
+        self,
+        claim: SlideClaim,
+        bridges: List[ReconciliationBridge],
+    ) -> Optional[ReconciliationBridge]:
+        for b in bridges:
+            if (
+                b.ticker.upper() == claim.ticker.upper()
+                and b.metric == claim.metric
+                and b.fiscal_year == claim.fiscal_year
+                and b.fiscal_period.upper() == claim.fiscal_period.upper()
+            ):
+                return b
+        return None
+
+    def audit_deck(
+        self,
+        claims: List[SlideClaim],
+        bridges: Optional[List[ReconciliationBridge]] = None,
+    ) -> List[AuditedClaimResult]:
+        bridge_list = bridges or []
+        results: List[AuditedClaimResult] = []
+
+        for c in claims:
+            claimed_val, claimed_unit = normalize_numeric_value(c.claimed_raw, c.unit_hint)
+            res: XBRLResolution = self.xbrl.resolve_metric(
+                ticker=c.ticker,
+                metric=c.metric,
+                fiscal_year=c.fiscal_year,
+                fiscal_period=c.fiscal_period,
+            )
+
+            tag = res.primary_fact.tag if res.primary_fact else None
+            accn = res.primary_fact.accn if res.primary_fact else None
+            sec_url = res.primary_fact.sec_url if res.primary_fact else None
+
+            if res.status == "NOT_APPLICABLE_FOR_SECTOR":
+                results.append(
+                    AuditedClaimResult(
+                        claim_id=c.claim_id,
+                        slide_number=c.slide_number,
+                        ticker=c.ticker,
+                        metric=c.metric,
+                        fiscal_year=c.fiscal_year,
+                        fiscal_period=c.fiscal_period,
+                        basis=c.basis,
+                        verdict="NOT_APPLICABLE_FOR_SECTOR",
+                        claimed_raw=c.claimed_raw,
+                        claimed_value=claimed_val,
+                        claimed_unit=claimed_unit,
+                        xbrl_value=None,
+                        xbrl_unit="N/A",
+                        delta_abs=None,
+                        delta_pct=None,
+                        xbrl_status=res.status,
+                        xbrl_tag=None,
+                        xbrl_accn=None,
+                        xbrl_sec_url=None,
+                        xbrl_formula=None,
+                        source_quote=c.source_quote,
+                        explanation=res.note,
+                    )
+                )
+                continue
+
+            if res.value is None:
+                results.append(
+                    AuditedClaimResult(
+                        claim_id=c.claim_id,
+                        slide_number=c.slide_number,
+                        ticker=c.ticker,
+                        metric=c.metric,
+                        fiscal_year=c.fiscal_year,
+                        fiscal_period=c.fiscal_period,
+                        basis=c.basis,
+                        verdict="UNVERIFIABLE",
+                        claimed_raw=c.claimed_raw,
+                        claimed_value=claimed_val,
+                        claimed_unit=claimed_unit,
+                        xbrl_value=None,
+                        xbrl_unit=res.unit,
+                        delta_abs=None,
+                        delta_pct=None,
+                        xbrl_status=res.status,
+                        xbrl_tag=tag,
+                        xbrl_accn=accn,
+                        xbrl_sec_url=sec_url,
+                        xbrl_formula=res.formula,
+                        source_quote=c.source_quote,
+                        explanation=res.note,
+                    )
+                )
+                continue
+
+            xbrl_val = float(res.value)
+            delta_abs = round(claimed_val - xbrl_val, 4)
+            delta_pct = round((delta_abs / abs(xbrl_val)) * 100.0, 4) if xbrl_val != 0 else 0.0
+
+            is_exact, is_rounded = self._within_rounding(
+                claimed_val, xbrl_val, res.unit, c.rounding_display_scale
+            )
+
+            bridge = self._find_bridge(c, bridge_list)
+
+            if c.basis.lower() == "non-gaap" or (
+                c.basis.lower() == "unknown" and not is_rounded and bridge is not None
+            ):
+                if bridge is None:
+                    results.append(
+                        AuditedClaimResult(
+                            claim_id=c.claim_id,
+                            slide_number=c.slide_number,
+                            ticker=c.ticker,
+                            metric=c.metric,
+                            fiscal_year=c.fiscal_year,
+                            fiscal_period=c.fiscal_period,
+                            basis="Non-GAAP",
+                            verdict="NON_GAAP_UNRECONCILED_GAP",
+                            claimed_raw=c.claimed_raw,
+                            claimed_value=claimed_val,
+                            claimed_unit=claimed_unit,
+                            xbrl_value=xbrl_val,
+                            xbrl_unit=res.unit,
+                            delta_abs=delta_abs,
+                            delta_pct=delta_pct,
+                            xbrl_status=res.status,
+                            xbrl_tag=tag,
+                            xbrl_accn=accn,
+                            xbrl_sec_url=sec_url,
+                            xbrl_formula=res.formula,
+                            reg_g_gaap_prominent=c.gaap_prominent_on_slide,
+                            source_quote=c.source_quote,
+                            explanation=(
+                                f"Non-GAAP claim differs from SEC XBRL GAAP ({xbrl_val:g}) by {delta_pct:+.2f}%, "
+                                f"and no GAAP-to-Non-GAAP reconciliation bridge was found in the deck."
+                            ),
+                        )
+                    )
+                    continue
+
+                b_gaap, _ = normalize_numeric_value(bridge.gaap_raw, bridge.unit_hint or c.unit_hint)
+                b_nongaap, _ = normalize_numeric_value(bridge.non_gaap_raw, bridge.unit_hint or c.unit_hint)
+                adj_sum = 0.0
+                norm_adjs: List[Dict[str, Any]] = []
+                for adj in bridge.adjustments:
+                    av, au = normalize_numeric_value(adj["amount_raw"], bridge.unit_hint or c.unit_hint)
+                    adj_sum += av
+                    norm_adjs.append({"label": adj["label"], "amount": av, "unit": au})
+
+                _, gaap_ties_xbrl = self._within_rounding(
+                    b_gaap, xbrl_val, res.unit, c.rounding_display_scale
+                )
+                _, bridge_ties_nongaap = self._within_rounding(
+                    b_gaap + adj_sum, b_nongaap, res.unit, c.rounding_display_scale
+                )
+                _, claim_ties_bridge = self._within_rounding(
+                    claimed_val, b_nongaap, res.unit, c.rounding_display_scale
+                )
+
+                if gaap_ties_xbrl and bridge_ties_nongaap and claim_ties_bridge:
+                    prom_note = (
+                        "GAAP presented with equal/greater prominence (Reg G compliant)."
+                        if c.gaap_prominent_on_slide
+                        else "WARNING: Non-GAAP headline lacks equal-prominence GAAP figure on same slide (Reg G prominence check)."
+                    )
+                    verdict = "VERIFIED_NON_GAAP_RECONCILED"
+                    expl = (
+                        f"Reconciled to Slide {bridge.appendix_slide_number} bridge "
+                        f"(GAAP {b_gaap:,.2f} + adjustments {adj_sum:+,.2f} = {b_nongaap:,.2f}; GAAP verified vs SEC XBRL). {prom_note}"
+                    )
+                else:
+                    verdict = "NON_GAAP_UNRECONCILED_GAP"
+                    expl = (
+                        f"Bridge on Slide {bridge.appendix_slide_number} failed tie-out "
+                        f"(gaap_ties_xbrl={gaap_ties_xbrl}, bridge_ties_nongaap={bridge_ties_nongaap}, claim_ties_bridge={claim_ties_bridge})."
+                    )
+
+                results.append(
+                    AuditedClaimResult(
+                        claim_id=c.claim_id,
+                        slide_number=c.slide_number,
+                        ticker=c.ticker,
+                        metric=c.metric,
+                        fiscal_year=c.fiscal_year,
+                        fiscal_period=c.fiscal_period,
+                        basis="Non-GAAP",
+                        verdict=verdict,
+                        claimed_raw=c.claimed_raw,
+                        claimed_value=claimed_val,
+                        claimed_unit=claimed_unit,
+                        xbrl_value=xbrl_val,
+                        xbrl_unit=res.unit,
+                        delta_abs=delta_abs,
+                        delta_pct=delta_pct,
+                        xbrl_status=res.status,
+                        xbrl_tag=tag,
+                        xbrl_accn=accn,
+                        xbrl_sec_url=sec_url,
+                        xbrl_formula=res.formula,
+                        reg_g_bridge_slide=bridge.appendix_slide_number,
+                        reg_g_gaap_prominent=c.gaap_prominent_on_slide,
+                        reg_g_adjustments=norm_adjs,
+                        source_quote=c.source_quote,
+                        explanation=expl,
+                    )
+                )
+                continue
+
+            if is_exact:
+                verdict = "VERIFIED_GAAP"
+                expl = f"Exact match to live SEC EDGAR XBRL ({tag}, accn {accn})."
+            elif is_rounded:
+                verdict = "VERIFIED_GAAP_ROUNDED"
+                expl = (
+                    f"Matches live SEC EDGAR XBRL within display rounding "
+                    f"({delta_pct:+.3f}%, {tag}, accn {accn})."
+                )
+            else:
+                verdict = "DISCREPANCY"
+                expl = (
+                    f"Material variance of {delta_pct:+.2f}% ({delta_abs:+g}) vs SEC EDGAR XBRL "
+                    f"({tag}, accn {accn})."
+                )
+
+            results.append(
+                AuditedClaimResult(
+                    claim_id=c.claim_id,
+                    slide_number=c.slide_number,
+                    ticker=c.ticker,
+                    metric=c.metric,
+                    fiscal_year=c.fiscal_year,
+                    fiscal_period=c.fiscal_period,
+                    basis=c.basis,
+                    verdict=verdict,
+                    claimed_raw=c.claimed_raw,
+                    claimed_value=claimed_val,
+                    claimed_unit=claimed_unit,
+                    xbrl_value=xbrl_val,
+                    xbrl_unit=res.unit,
+                    delta_abs=delta_abs,
+                    delta_pct=delta_pct,
+                    xbrl_status=res.status,
+                    xbrl_tag=tag,
+                    xbrl_accn=accn,
+                    xbrl_sec_url=sec_url,
+                    xbrl_formula=res.formula,
+                    source_quote=c.source_quote,
+                    explanation=expl,
+                )
+            )
+
+        return results

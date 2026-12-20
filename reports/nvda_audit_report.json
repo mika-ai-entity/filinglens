@@ -1,0 +1,425 @@
+{
+  "evidence_sha256": "8b9133b4d0716ba976f7fc0722201337fc75a8411410edf7cfe68f368b91e6fc",
+  "schema_version": "filinglens.v1",
+  "entity": {
+    "ticker": "NVDA",
+    "entity_name": "NVIDIA CORP",
+    "cik": "0001045810",
+    "sector": "corporate"
+  },
+  "document": {
+    "title": "2026 Non-Deal Roadshow & FY26 Results Audit (Gold Standard)",
+    "file_name": "nvda_2026_ndr.pdf",
+    "pdf_sha256": "08d029d2246f1793b71d9a96a98a1205e62433e8baa78ea553ec88d88381e3e1"
+  },
+  "engine": {
+    "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
+    "mode": "offline-demo (live SEC EDGAR XBRL + deterministic CV)",
+    "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
+  },
+  "summary": {
+    "total_claims": 7,
+    "verified_gaap": 6,
+    "verified_non_gaap_reconciled": 1,
+    "discrepancies": 0,
+    "not_applicable_for_sector": 0,
+    "charts_audited": 2,
+    "chart_honest": 1,
+    "chart_alerts": 1
+  },
+  "claims": [
+    {
+      "claim_id": "NVDA-NDR-01",
+      "slide_number": 6,
+      "ticker": "NVDA",
+      "metric": "share_repurchases",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP_ROUNDED",
+      "claimed_raw": "$10B",
+      "claimed_value": 10000000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 9533000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 467000000.0,
+      "delta_pct": 4.8988,
+      "xbrl_status": "OK",
+      "xbrl_tag": "PaymentsForRepurchaseOfCommonStock",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Increasing Stock Repurchases ($ Billions): FY24 $10",
+      "explanation": "Matches live SEC EDGAR XBRL within display rounding (+4.899%, PaymentsForRepurchaseOfCommonStock, accn 0001045810-26-000021)."
+    },
+    {
+      "claim_id": "NVDA-NDR-02",
+      "slide_number": 6,
+      "ticker": "NVDA",
+      "metric": "share_repurchases",
+      "fiscal_year": 2025,
+      "fiscal_period": "FY",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP_ROUNDED",
+      "claimed_raw": "$34B",
+      "claimed_value": 34000000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 33706000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 294000000.0,
+      "delta_pct": 0.8722,
+      "xbrl_status": "OK",
+      "xbrl_tag": "PaymentsForRepurchaseOfCommonStock",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Increasing Stock Repurchases ($ Billions): FY25 $34",
+      "explanation": "Matches live SEC EDGAR XBRL within display rounding (+0.872%, PaymentsForRepurchaseOfCommonStock, accn 0001045810-26-000021)."
+    },
+    {
+      "claim_id": "NVDA-NDR-03",
+      "slide_number": 6,
+      "ticker": "NVDA",
+      "metric": "share_repurchases",
+      "fiscal_year": 2026,
+      "fiscal_period": "FY",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP_ROUNDED",
+      "claimed_raw": "$40B",
+      "claimed_value": 40000000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 40086000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": -86000000.0,
+      "delta_pct": -0.2145,
+      "xbrl_status": "OK",
+      "xbrl_tag": "PaymentsForRepurchaseOfCommonStock",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Increasing Stock Repurchases ($ Billions): FY26 $40",
+      "explanation": "Matches live SEC EDGAR XBRL within display rounding (-0.214%, PaymentsForRepurchaseOfCommonStock, accn 0001045810-26-000021)."
+    },
+    {
+      "claim_id": "NVDA-FY26-01",
+      "slide_number": 1,
+      "ticker": "NVDA",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "FY",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$215,938M",
+      "claimed_value": 215938000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 215938000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "OK",
+      "xbrl_tag": "Revenues",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": null,
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "FY26 GAAP Revenue $215,938 million",
+      "explanation": "Exact match to live SEC EDGAR XBRL (Revenues, accn 0001045810-26-000021)."
+    },
+    {
+      "claim_id": "NVDA-FY26-02",
+      "slide_number": 1,
+      "ticker": "NVDA",
+      "metric": "revenue",
+      "fiscal_year": 2026,
+      "fiscal_period": "Q4",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "$68,127M",
+      "claimed_value": 68127000000.0,
+      "claimed_unit": "USD",
+      "xbrl_value": 68127000000.0,
+      "xbrl_unit": "USD",
+      "delta_abs": 0.0,
+      "delta_pct": 0.0,
+      "xbrl_status": "DERIVED_Q4",
+      "xbrl_tag": "Revenues",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": "FY - 9M_YTD",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "Q4 FY26 Revenue $68,127 million (verified via derived Q4 = FY - 9M YTD)",
+      "explanation": "Exact match to live SEC EDGAR XBRL (Revenues, accn 0001045810-26-000021)."
+    },
+    {
+      "claim_id": "NVDA-FY26-03",
+      "slide_number": 1,
+      "ticker": "NVDA",
+      "metric": "gross_margin_pct",
+      "fiscal_year": 2026,
+      "fiscal_period": "FY",
+      "basis": "GAAP",
+      "verdict": "VERIFIED_GAAP",
+      "claimed_raw": "71.1%",
+      "claimed_value": 71.1,
+      "claimed_unit": "pct",
+      "xbrl_value": 71.0681,
+      "xbrl_unit": "pct",
+      "delta_abs": 0.0319,
+      "delta_pct": 0.0449,
+      "xbrl_status": "OK",
+      "xbrl_tag": "GrossProfit",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": "(gross_profit / revenue) * 100",
+      "reg_g_bridge_slide": null,
+      "reg_g_gaap_prominent": null,
+      "reg_g_adjustments": [],
+      "source_quote": "FY26 GAAP Gross Margin 71.1%",
+      "explanation": "Exact match to live SEC EDGAR XBRL (GrossProfit, accn 0001045810-26-000021)."
+    },
+    {
+      "claim_id": "NVDA-FY26-04",
+      "slide_number": 1,
+      "ticker": "NVDA",
+      "metric": "gross_margin_pct",
+      "fiscal_year": 2026,
+      "fiscal_period": "FY",
+      "basis": "Non-GAAP",
+      "verdict": "VERIFIED_NON_GAAP_RECONCILED",
+      "claimed_raw": "71.3%",
+      "claimed_value": 71.3,
+      "claimed_unit": "pct",
+      "xbrl_value": 71.0681,
+      "xbrl_unit": "pct",
+      "delta_abs": 0.2319,
+      "delta_pct": 0.3263,
+      "xbrl_status": "OK",
+      "xbrl_tag": "GrossProfit",
+      "xbrl_accn": "0001045810-26-000021",
+      "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+      "xbrl_formula": "(gross_profit / revenue) * 100",
+      "reg_g_bridge_slide": 8,
+      "reg_g_gaap_prominent": true,
+      "reg_g_adjustments": [
+        {
+          "label": "Stock-based compensation & acquisition-related intangibles",
+          "amount": 0.2,
+          "unit": "pct"
+        }
+      ],
+      "source_quote": "FY26 Non-GAAP Gross Margin 71.3% (reconciled in appendix table)",
+      "explanation": "Reconciled to Slide 8 bridge (GAAP 71.10 + adjustments +0.20 = 71.30; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+    }
+  ],
+  "chart_audits": [
+    {
+      "chart_title": "NVIDIA Slide 6 \u2014 Increasing Stock Repurchases ($ Billions)",
+      "status": "HONEST_SCALE",
+      "lie_factor": 1.0465,
+      "effect_size_graphic": 4.5,
+      "effect_size_data": 4.3,
+      "baseline_y": 826,
+      "bars": [
+        {
+          "label": "FY24",
+          "data_value": 10.0,
+          "bbox": [
+            1138,
+            811,
+            52,
+            16
+          ],
+          "pixel_height": 16,
+          "baseline_y": 826
+        },
+        {
+          "label": "FY25",
+          "data_value": 34.0,
+          "bbox": [
+            1269,
+            771,
+            52,
+            56
+          ],
+          "pixel_height": 56,
+          "baseline_y": 826
+        },
+        {
+          "label": "FY26",
+          "data_value": 40.0,
+          "bbox": [
+            1398,
+            761,
+            58,
+            66
+          ],
+          "pixel_height": 66,
+          "baseline_y": 826
+        },
+        {
+          "label": "FY27 YTD",
+          "data_value": 53.0,
+          "bbox": [
+            1530,
+            739,
+            53,
+            88
+          ],
+          "pixel_height": 88,
+          "baseline_y": 826
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "FY24 -> FY25",
+          "data_ratio": 3.4,
+          "pixel_ratio": 3.5,
+          "lie_factor": 1.0417
+        },
+        {
+          "pair": "FY24 -> FY26",
+          "data_ratio": 4.0,
+          "pixel_ratio": 4.125,
+          "lie_factor": 1.0417
+        },
+        {
+          "pair": "FY24 -> FY27 YTD",
+          "data_ratio": 5.3,
+          "pixel_ratio": 5.5,
+          "lie_factor": 1.0465
+        },
+        {
+          "pair": "FY25 -> FY26",
+          "data_ratio": 1.1765,
+          "pixel_ratio": 1.1786,
+          "lie_factor": 1.0119
+        },
+        {
+          "pair": "FY25 -> FY27 YTD",
+          "data_ratio": 1.5588,
+          "pixel_ratio": 1.5714,
+          "lie_factor": 1.0226
+        },
+        {
+          "pair": "FY26 -> FY27 YTD",
+          "data_ratio": 1.325,
+          "pixel_ratio": 1.3333,
+          "lie_factor": 1.0256
+        }
+      ],
+      "annotated_image_path": "artifacts/nvda_slide06_annotated.png",
+      "note": "Lie Factor 1.05x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (FY24=10 vs FY27 YTD=53)."
+    },
+    {
+      "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
+      "status": "TRUNCATED_AXIS_DISTORTION",
+      "lie_factor": 22.1958,
+      "effect_size_graphic": 2.6538,
+      "effect_size_data": 0.1196,
+      "baseline_y": 421,
+      "bars": [
+        {
+          "label": "Q1",
+          "data_value": 92.0,
+          "bbox": [
+            132,
+            344,
+            86,
+            78
+          ],
+          "pixel_height": 78,
+          "baseline_y": 421
+        },
+        {
+          "label": "Q2",
+          "data_value": 95.0,
+          "bbox": [
+            307,
+            288,
+            83,
+            134
+          ],
+          "pixel_height": 134,
+          "baseline_y": 421
+        },
+        {
+          "label": "Q3",
+          "data_value": 99.0,
+          "bbox": [
+            480,
+            212,
+            83,
+            210
+          ],
+          "pixel_height": 210,
+          "baseline_y": 421
+        },
+        {
+          "label": "Q4",
+          "data_value": 103.0,
+          "bbox": [
+            652,
+            137,
+            83,
+            285
+          ],
+          "pixel_height": 285,
+          "baseline_y": 421
+        }
+      ],
+      "pairwise_factors": [
+        {
+          "pair": "Q1 -> Q2",
+          "data_ratio": 1.0326,
+          "pixel_ratio": 1.7179,
+          "lie_factor": 22.0171
+        },
+        {
+          "pair": "Q1 -> Q3",
+          "data_ratio": 1.0761,
+          "pixel_ratio": 2.6923,
+          "lie_factor": 22.2418
+        },
+        {
+          "pair": "Q1 -> Q4",
+          "data_ratio": 1.1196,
+          "pixel_ratio": 3.6538,
+          "lie_factor": 22.1958
+        },
+        {
+          "pair": "Q2 -> Q3",
+          "data_ratio": 1.0421,
+          "pixel_ratio": 1.5672,
+          "lie_factor": 13.4701
+        },
+        {
+          "pair": "Q2 -> Q4",
+          "data_ratio": 1.0842,
+          "pixel_ratio": 2.1269,
+          "lie_factor": 13.3815
+        },
+        {
+          "pair": "Q3 -> Q4",
+          "data_ratio": 1.0404,
+          "pixel_ratio": 1.3571,
+          "lie_factor": 8.8393
+        }
+      ],
+      "annotated_image_path": "artifacts/visdeception_truncated_annotated.png",
+      "note": "ALERT: Lie Factor 22.20x indicates severe visual distortion (likely truncated or non-linear y-axis). Data grows 12.0% (Q1->Q4) while bar height grows 265.4%."
+    }
+  ]
+}

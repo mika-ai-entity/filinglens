@@ -1,0 +1,24 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Local working data (public demo inputs are bundled in samples/)
+cache/
+data/
+artifacts/
+
+# Secrets & logs
+.env
+*.log
+
+# Temporary report screenshots (showcase images live in docs/images/)
+reports/*_screenshot.png
+reports/webapp_screenshot.png
+*.tmp
+
+# OS
+.DS_Store

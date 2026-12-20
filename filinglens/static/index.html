@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FilingLens — Multimodal SEC EDGAR Deck Auditor</title>
+<style>
+  :root {
+    --bg: #0b1120; --surface: #111827; --card: #1e293b; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #10b981;
+    --blue: #3b82f6; --red: #ef4444; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 22px 26px 40px; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap;
+    padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; gap: 14px; align-items: center; }
+  .logo { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-weight: 800;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; font-size: 20px; box-shadow: 0 6px 20px #0ea5e955; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .tagline { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .health { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+    display: inline-flex; align-items: center; gap: 6px; color: #cbd5e1; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px #10b981aa; }
+  .dot.off { background: var(--amber); }
+  h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 24px 0 12px; }
+  .decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .deck { text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; color: var(--text); transition: border-color .15s, transform .15s; font: inherit; }
+  .deck:hover { border-color: #475569; transform: translateY(-1px); }
+  .deck.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px #0ea5e922; }
+  .deck .k { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: .1em; }
+  .deck .t { font-size: 17px; font-weight: 700; margin-top: 4px; }
+  .deck .s { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .deck .m { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .mini { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #0f172a; border: 1px solid var(--border); color: #cbd5e1; }
+  .mini.g { color: #6ee7b7; border-color: #10b98155; }
+  .mini.r { color: #fca5a5; border-color: #ef444455; }
+  .mini.b { color: #93c5fd; border-color: #3b82f655; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  form.runner { display: grid; grid-template-columns: 1.4fr 0.6fr 1.3fr auto; gap: 12px; align-items: end; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  input[type=text], select, input[type=file] { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
+  input[type=file] { padding: 7px 10px; }
+  input[type=file]::file-selector-button { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; margin-right: 10px; cursor: pointer; }
+  button.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: white; border: 0; border-radius: 10px;
+    padding: 11px 20px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  button.primary:disabled { opacity: .6; cursor: progress; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 12px; }
+  .viewer-title { font-size: 18px; font-weight: 700; }
+  .viewer-actions a { color: var(--accent); font-size: 13px; text-decoration: none; margin-left: 14px; }
+  .frame-wrap { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg); }
+  iframe { width: 100%; height: 1180px; border: 0; display: block; background: var(--bg); }
+  .live { margin-top: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .kpi .v { font-size: 26px; font-weight: 800; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    padding: 10px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px; border-bottom: 1px solid #1f2a3d; vertical-align: top; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  a.sec-link { color: var(--accent); text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .mono { font-family: ui-monospace, Menlo, monospace; color: #7dd3fc; word-break: break-all; }
+  .note { background: #1c1917; border: 1px solid #78350f; color: #fcd34d; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+  .previews { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+  .previews img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: white; }
+  .muted { color: var(--muted); }
+  footer { margin-top: 26px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 980px) { .decks, .kpis, .previews { grid-template-columns: 1fr; } form.runner { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">FL</div>
+      <div>
+        <h1>FilingLens</h1>
+        <div class="tagline">Investor-deck claims audited against live SEC EDGAR XBRL · Reg G cross-slide reconciliation · Deterministic CV Tufte Lie Factor</div>
+      </div>
+    </div>
+    <div class="health" id="health"><span class="chip"><span class="dot"></span>Checking engines…</span></div>
+  </header>
+
+  <h2 class="sec">One-click pre-loaded audited decks</h2>
+  <div class="decks" id="decks"></div>
+
+  <h2 class="sec">Live ticker &amp; PDF audit runner</h2>
+  <div class="panel">
+    <form class="runner" id="runner">
+      <div>
+        <label for="pdf">Investor deck PDF (optional for pre-loaded tickers)</label>
+        <input type="file" id="pdf" name="file" accept="application/pdf" />
+      </div>
+      <div>
+        <label for="ticker">US ticker</label>
+        <input type="text" id="ticker" name="ticker" placeholder="AAPL, MSFT, NVDA, JPM, TSLA" value="JPM" />
+      </div>
+      <div>
+        <label for="mode">Audit mode</label>
+        <select id="mode" name="mode">
+          <option value="deterministic">Deterministic Live XBRL + CV Geometry</option>
+          <option value="nemotron">Live SEC EDGAR + Nemotron-3.5-Super-VL</option>
+        </select>
+      </div>
+      <button class="primary" id="runBtn" type="submit">Run Audit</button>
+    </form>
+    <div class="hint" id="modeHint">Deterministic mode extracts claims from the PDF text layer and verifies each against live SEC EDGAR XBRL. Image-only decks are matched by SHA-256 against curated audits.</div>
+  </div>
+
+  <div id="live" class="live" style="display:none"></div>
+
+  <div class="viewer-head">
+    <div class="viewer-title" id="viewerTitle">Audit report</div>
+    <div class="viewer-actions">
+      <a id="openHtml" href="#" target="_blank" rel="noopener">Open full report ↗</a>
+      <a id="openJson" href="#" target="_blank" rel="noopener">SHA-256 JSON evidence ↗</a>
+    </div>
+  </div>
+  <div class="frame-wrap"><iframe id="viewer" title="FilingLens audit report"></iframe></div>
+
+  <footer>
+    <span>FilingLens v1 · MIT License · Evidence reports are content-addressed (SHA-256) · SEC data: data.sec.gov XBRL companyfacts</span>
+    <span id="footStatus"></span>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function fmt(v, unit) {
+  if (v === null || v === undefined) return "—";
+  if (unit === "pct") return v.toFixed(2) + "%";
+  if (unit === "USD/shares") return "$" + v.toFixed(2);
+  const a = Math.abs(v);
+  if (a >= 1e9) return "$" + (v/1e9).toLocaleString(undefined,{maximumFractionDigits:3}) + "B";
+  if (a >= 1e6) return "$" + (v/1e6).toLocaleString(undefined,{maximumFractionDigits:1}) + "M";
+  return "$" + v.toLocaleString();
+}
+const VERDICTS = {
+  VERIFIED_GAAP: ["#065f46","#d1fae5","VERIFIED GAAP"],
+  VERIFIED_GAAP_ROUNDED: ["#047857","#ecfdf5","VERIFIED GAAP (ROUNDED)"],
+  VERIFIED_NON_GAAP_RECONCILED: ["#1e40af","#dbeafe","RECONCILED NON-GAAP"],
+  NON_GAAP_UNRECONCILED_GAP: ["#9a3412","#ffedd5","UNRECONCILED NON-GAAP"],
+  DISCREPANCY: ["#991b1b","#fee2e2","DISCREPANCY"],
+  SEGMENT_OR_SCOPE_UNMAPPED: ["#854d0e","#fef9c3","SEGMENT / SCOPE REVIEW"],
+  NOT_APPLICABLE_FOR_SECTOR: ["#475569","#f1f5f9","N/A FOR SECTOR"],
+  UNVERIFIABLE: ["#6b7280","#f3f4f6","UNVERIFIABLE"],
+};
+function badge(v) { const [fg,bg,l] = VERDICTS[v] || ["#334155","#f1f5f9",v]; return '<span class="badge" style="color:' + fg + ';background:' + bg + '">' + esc(l) + '</span>'; }
+
+async function loadHealth() {
+  try {
+    const h = await (await fetch("/api/health")).json();
+    const nem = h.nemotron_vl;
+    $("health").innerHTML =
+      '<span class="chip"><span class="dot ' + (h.sec_edgar_engine.available ? "on" : "off") + '"></span>SEC EDGAR XBRL engine</span>' +
+      '<span class="chip"><span class="dot ' + (h.cv_geometry_engine.available ? "on" : "off") + '"></span>CV geometry · Tufte Lie Factor</span>' +
+      '<span class="chip"><span class="dot ' + (nem.active ? "on" : "off") + '"></span>Nemotron-3.5-Super-VL: ' + (nem.active ? "active" : "awaiting NEBIUS_API_KEY") + '</span>';
+    $("footStatus").textContent = "Default mode: " + (h.default_mode === "nemotron" ? "Live SEC EDGAR + Nemotron VL" : "Deterministic Live XBRL + CV Geometry");
+    if (!nem.active) {
+      $("modeHint").textContent = "Deterministic mode extracts claims from the PDF text layer and verifies each against live SEC EDGAR XBRL. Nemotron-3.5-Super-VL mode activates automatically once NEBIUS_API_KEY or a self-hosted NEMOTRON_BASE_URL is configured; until then it falls back to deterministic mode.";
+    }
+  } catch (e) {
+    $("health").innerHTML = '<span class="chip"><span class="dot off"></span>Health check failed</span>';
+  }
+}
+
+async function loadDecks() {
+  const d = await (await fetch("/api/decks")).json();
+  $("decks").innerHTML = d.decks.map(x => {
+    const s = x.summary;
+    return '<button class="deck" data-key="' + esc(x.key) + '" onclick="selectDeck(\'' + esc(x.key) + '\')">' +
+      '<div class="k">' + esc(x.key) + ' · ' + esc(x.entity_name) + '</div>' +
+      '<div class="t">' + esc(x.label) + '</div>' +
+      '<div class="s">' + esc(x.subtitle) + '</div>' +
+      '<div class="m">' +
+        '<span class="mini g">' + s.verified_gaap + ' GAAP verified</span>' +
+        '<span class="mini b">' + s.verified_non_gaap_reconciled + ' Non-GAAP reconciled</span>' +
+        '<span class="mini ' + (s.discrepancies ? "r" : "") + '">' + s.discrepancies + ' discrepancies</span>' +
+        '<span class="mini">' + s.charts_audited + ' chart' + (s.charts_audited === 1 ? "" : "s") + ' · CV</span>' +
+      '</div>' +
+      '<div class="s mono" style="margin-top:10px">SHA-256 ' + esc(x.evidence_sha256.slice(0, 24)) + '…</div>' +
+    '</button>';
+  }).join("");
+}
+
+function selectDeck(key) {
+  document.querySelectorAll(".deck").forEach(b => b.classList.toggle("active", b.dataset.key === key));
+  $("live").style.display = "none";
+  $("viewer").src = "/decks/" + key;
+  $("openHtml").href = "/decks/" + key;
+  $("openJson").href = "/api/reports/" + key;
+  const btn = document.querySelector('.deck[data-key="' + key + '"] .t');
+  $("viewerTitle").textContent = btn ? btn.textContent + " — visual evidence report" : key;
+}
+
+function renderLive(res) {
+  const r = res.report, s = r.summary;
+  const rows = r.claims.map(c => '<tr>' +
+      '<td><strong>' + esc(c.claim_id) + '</strong><br/><span class="muted">Page ' + esc(c.slide_number) + '</span></td>' +
+      '<td><strong>' + esc(c.metric) + '</strong><br/><span class="muted">FY' + String(c.fiscal_year).slice(-2) + ' ' + esc(c.fiscal_period) + ' · ' + esc(c.basis) + '</span></td>' +
+      '<td class="num">' + esc(c.claimed_raw) + '</td>' +
+      '<td class="num">' + fmt(c.xbrl_value, c.xbrl_unit) + '</td>' +
+      '<td class="num">' + (c.delta_pct === null || c.delta_pct === undefined ? "—" : (c.delta_pct > 0 ? "+" : "") + c.delta_pct.toFixed(2) + "%") + '</td>' +
+      '<td>' + badge(c.verdict) + '<br/><span class="muted" style="font-size:11px">' + esc((c.explanation || "").slice(0, 160)) + '</span></td>' +
+      '<td>' + (c.xbrl_sec_url ? '<a class="sec-link" href="' + esc(c.xbrl_sec_url) + '" target="_blank" rel="noopener">' + esc(c.xbrl_accn) + '</a>' : "—") + '</td>' +
+    '</tr>').join("");
+  const notes = (res.notes || []).map(n => '<div class="note">' + esc(n) + '</div>').join("");
+  const prev = (res.page_previews || []).map(p => '<div><img src="' + p.data_uri + '" alt="Page ' + p.page + '"/><div class="muted" style="font-size:12px;margin-top:4px">Page ' + p.page + '</div></div>').join("");
+  $("live").style.display = "block";
+  $("live").innerHTML =
+    notes +
+    '<div class="kpis">' +
+      '<div class="kpi"><div class="l">Claims extracted</div><div class="v">' + s.total_claims + '</div></div>' +
+      '<div class="kpi"><div class="l">Verified GAAP</div><div class="v" style="color:var(--green)">' + s.verified_gaap + '</div></div>' +
+      '<div class="kpi"><div class="l">Non-GAAP reconciled</div><div class="v" style="color:#60a5fa">' + s.verified_non_gaap_reconciled + '</div></div>' +
+      '<div class="kpi"><div class="l">Discrepancies</div><div class="v" style="color:' + (s.discrepancies ? "var(--red)" : "var(--green)") + '">' + s.discrepancies + '</div></div>' +
+      '<div class="kpi"><div class="l">Scope review</div><div class="v" style="color:var(--amber)">' + (s.scope_review ?? 0) + '</div></div>' +
+    '</div>' +
+    '<div class="panel">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
+        '<div><strong>' + esc(r.entity.entity_name) + ' (' + esc(r.entity.ticker) + ')</strong> · <span class="muted">' + esc(r.document.title) + '</span><br/>' +
+        '<span class="muted" style="font-size:12px">' + esc(r.engine.mode) + ' · CIK ' + esc(r.entity.cik) + (res.elapsed_sec !== undefined ? ' · ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
+        '<div style="text-align:right"><div class="muted" style="font-size:11px">SHA-256 EVIDENCE DIGEST</div><div class="mono" style="font-size:12px">' + esc(r.evidence_sha256) + '</div></div>' +
+      '</div>' +
+      (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted.</div>') +
+      (prev ? '<div class="previews">' + prev + '</div>' : '') +
+    '</div>';
+  $("viewerTitle").textContent = "Live audit report — " + r.entity.ticker;
+  $("openHtml").href = res.html_url;
+  $("openJson").href = "/api/reports/" + r.entity.ticker;
+  $("viewer").src = res.html_url;
+}
+
+$("runner").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = $("runBtn"); btn.disabled = true; btn.textContent = "Auditing…";
+  try {
+    const fd = new FormData();
+    const f = $("pdf").files[0];
+    if (f) fd.append("file", f);
+    fd.append("ticker", $("ticker").value.trim());
+    fd.append("mode", $("mode").value);
+    const resp = await fetch("/api/audit", { method: "POST", body: fd });
+    const res = await resp.json();
+    if (!resp.ok) { alert(res.detail || "Audit failed"); return; }
+    if (res.kind === "preloaded") { selectDeck(res.ticker); }
+    else { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderLive(res); }
+  } catch (e) { alert("Audit failed: " + e); }
+  finally { btn.disabled = false; btn.textContent = "Run Audit"; }
+});
+
+(async () => { await loadHealth(); await loadDecks(); selectDeck("NVDA"); })();
+</script>
+</body>
+</html>

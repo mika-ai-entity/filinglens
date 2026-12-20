@@ -1,0 +1,47 @@
+services:
+  filinglens:
+    build: .
+    ports:
+      - "8765:8765"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # When the optional vllm profile is running, point FilingLens at it:
+      # NEMOTRON_BASE_URL: http://vllm:8000/v1
+      NEMOTRON_MODEL: ${NEMOTRON_MODEL:-nvidia/Nemotron-3.5-Super-VL}
+    volumes:
+      - ./cache:/app/cache
+      - ./reports:/app/reports
+
+  # Optional self-hosted NVIDIA Nemotron VLM on Nebius AI Cloud
+  # (1x RTX PRO 6000 Blackwell 96 GB, or 1x H200 141 GB).
+  # Start with: docker compose --profile vllm up
+  vllm:
+    profiles: ["vllm"]
+    image: vllm/vllm-openai:latest
+    command:
+      - "--model"
+      - "${NEMOTRON_MODEL:-nvidia/Nemotron-3.5-Super-VL}"
+      - "--trust-remote-code"
+      - "--max-model-len"
+      - "131072"
+      - "--gpu-memory-utilization"
+      - "0.92"
+    ports:
+      - "8000:8000"
+    volumes:
+      - vllm-cache:/root/.cache/huggingface
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  vllm-cache:

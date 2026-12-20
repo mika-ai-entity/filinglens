@@ -1,0 +1,407 @@
+"""FilingLens interactive web application (FastAPI + single-page dashboard).
+
+Run:  uvicorn filinglens.app:app --host 127.0.0.1 --port 8765
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+
+from filinglens.paths import data_path
+from filinglens.deck_text_extractor import extract_claims_from_pdf
+from filinglens.html_report import build_json_evidence_report, render_html_report
+from filinglens.nemotron_client import DEFAULT_MODEL, DEFAULT_NEBIUS_BASE_URL, NemotronVLClient
+from filinglens.reg_g_auditor import ReconciliationBridge, RegGDeckAuditor, SlideClaim
+from filinglens.xbrl_engine import SECEdgarXBRLEngine
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORTS = ROOT / "reports"
+STATIC = Path(__file__).resolve().parent / "static"
+UPLOADS = ROOT / "cache" / "uploads"
+MAX_UPLOAD_BYTES = 60 * 1024 * 1024
+
+app = FastAPI(title="FilingLens", version="1.0.0", docs_url="/api/docs", redoc_url=None)
+
+_engine: Optional[SECEdgarXBRLEngine] = None
+
+
+def engine() -> SECEdgarXBRLEngine:
+    global _engine
+    if _engine is None:
+        _engine = SECEdgarXBRLEngine()
+    return _engine
+
+
+PRELOADED: Dict[str, Dict[str, Any]] = {
+    "NVDA": {
+        "key": "NVDA",
+        "label": "NVIDIA NDR Sept 2026",
+        "subtitle": "Non-Deal Roadshow · Gold standard · CV Lie Factor",
+        "pdf": data_path("pdfs/nvda_2026_ndr.pdf"),
+        "json": REPORTS / "nvda_audit_report.json",
+        "html": REPORTS / "nvda_audit_report.html",
+    },
+    "JPM": {
+        "key": "JPM",
+        "label": "JPMorgan 4Q25 Supplement",
+        "subtitle": "Bank sector · Derived Q4 · Managed-basis Reg G bridge",
+        "pdf": data_path("pdfs/jpm_4q25_slides.pdf"),
+        "json": REPORTS / "jpm_audit_report.json",
+        "html": REPORTS / "jpm_audit_report.html",
+    },
+    "TSLA": {
+        "key": "TSLA",
+        "label": "Tesla Q3 2026 Update",
+        "subtitle": "Automotive/Energy · YTD-derived cash flow · Adjusted EBITDA Reg G",
+        "pdf": data_path("pdfs/tsla_q3_2026_update.pdf"),
+        "json": REPORTS / "tsla_audit_report.json",
+        "html": REPORTS / "tsla_audit_report.html",
+    },
+}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _known_pdf_hashes() -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for k, d in PRELOADED.items():
+        if d["pdf"].exists():
+            out[_sha256(d["pdf"])] = k
+    return out
+
+
+def nemotron_status() -> Dict[str, Any]:
+    key = bool(os.environ.get("NEBIUS_API_KEY"))
+    base = os.environ.get("NEMOTRON_BASE_URL", "")
+    self_hosted = bool(base) and ("localhost" in base or "127.0.0.1" in base or "vllm" in base)
+    return {
+        "model": os.environ.get("NEMOTRON_MODEL", DEFAULT_MODEL),
+        "base_url": base or DEFAULT_NEBIUS_BASE_URL,
+        "nebius_api_key_configured": key,
+        "self_hosted_endpoint_configured": self_hosted,
+        "active": key or self_hosted,
+    }
+
+
+def _pdf_page_count(pdf: Path) -> int:
+    try:
+        out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, timeout=30).stdout
+        m = re.search(r"Pages:\s+(\d+)", out)
+        return int(m.group(1)) if m else 0
+    except Exception:
+        return 0
+
+
+def _render_pages(pdf: Path, out_dir: Path, pages: List[int], dpi: int = 70) -> List[Dict[str, Any]]:
+    previews = []
+    for p in pages:
+        prefix = out_dir / f"page_{p:03d}"
+        subprocess.run(
+            ["pdftoppm", "-png", "-r", str(dpi), "-f", str(p), "-l", str(p), str(pdf), str(prefix)],
+            capture_output=True, timeout=60,
+        )
+        hits = sorted(out_dir.glob(f"page_{p:03d}*.png"))
+        if hits:
+            b64 = base64.b64encode(hits[0].read_bytes()).decode("ascii")
+            previews.append({"page": p, "data_uri": f"data:image/png;base64,{b64}"})
+    return previews
+
+
+def _scope_filter(results: List[Any]) -> List[Dict[str, Any]]:
+    """Relabel probable segment-level / memo rows so they are not reported as firm-wide discrepancies.
+
+    A consolidated claim that disagrees with XBRL but is < 60% of the consolidated XBRL value on a
+    later page is most likely a business-segment line (e.g., JPM Consumer & Community Banking
+    'Net revenue'). Such rows are surfaced as SEGMENT_OR_SCOPE_UNMAPPED for human review.
+    """
+    out = []
+    for r in results:
+        d = r.to_dict()
+        if (
+            d["verdict"] in {"DISCREPANCY", "NON_GAAP_UNRECONCILED_GAP"}
+            and d.get("xbrl_value")
+            and d.get("claimed_unit") == "USD"
+            and abs(d["claimed_value"]) < 0.60 * abs(d["xbrl_value"])
+        ):
+            d["original_verdict"] = d["verdict"]
+            d["verdict"] = "SEGMENT_OR_SCOPE_UNMAPPED"
+            d["explanation"] = (
+                "Row value is far below the consolidated SEC XBRL figure; likely a segment/memo line rather "
+                "than a consolidated claim. Flagged for review instead of DISCREPANCY. " + d.get("explanation", "")
+            )
+        out.append(d)
+    return out
+
+
+def _summary_from_dicts(claims: List[Dict[str, Any]]) -> Dict[str, int]:
+    return {
+        "total_claims": len(claims),
+        "verified_gaap": sum(1 for c in claims if c["verdict"] in {"VERIFIED_GAAP", "VERIFIED_GAAP_ROUNDED"}),
+        "verified_non_gaap_reconciled": sum(1 for c in claims if c["verdict"] == "VERIFIED_NON_GAAP_RECONCILED"),
+        "discrepancies": sum(1 for c in claims if c["verdict"] in {"DISCREPANCY", "NON_GAAP_UNRECONCILED_GAP"}),
+        "scope_review": sum(1 for c in claims if c["verdict"] == "SEGMENT_OR_SCOPE_UNMAPPED"),
+        "unverifiable": sum(1 for c in claims if c["verdict"] in {"UNVERIFIABLE", "NOT_APPLICABLE_FOR_SECTOR"}),
+    }
+
+
+def _claims_from_vlm(payload: Dict[str, Any], ticker: str) -> tuple[List[SlideClaim], List[ReconciliationBridge]]:
+    claims = []
+    for i, c in enumerate(payload.get("claims", []), 1):
+        try:
+            claims.append(
+                SlideClaim(
+                    claim_id=str(c.get("claim_id") or f"{ticker}-VLM-{i:02d}"),
+                    slide_number=int(c.get("slide_number") or 0),
+                    ticker=ticker,
+                    metric=str(c.get("metric")),
+                    fiscal_year=int(c.get("fiscal_year")),
+                    fiscal_period=str(c.get("fiscal_period") or "FY").upper(),
+                    claimed_raw=c.get("claimed_raw"),
+                    unit_hint=c.get("unit_hint") or None,
+                    basis=str(c.get("basis") or "GAAP"),
+                    source_quote=str(c.get("source_quote") or ""),
+                    gaap_prominent_on_slide=bool(c.get("gaap_prominent_on_slide", True)),
+                )
+            )
+        except Exception:
+            continue
+    bridges = []
+    for i, b in enumerate(payload.get("reconciliation_bridges", []), 1):
+        try:
+            bridges.append(
+                ReconciliationBridge(
+                    bridge_id=str(b.get("bridge_id") or f"{ticker}-VLM-BRIDGE-{i:02d}"),
+                    appendix_slide_number=int(b.get("appendix_slide_number") or 0),
+                    ticker=ticker,
+                    metric=str(b.get("metric")),
+                    fiscal_year=int(b.get("fiscal_year")),
+                    fiscal_period=str(b.get("fiscal_period") or "FY").upper(),
+                    gaap_raw=b.get("gaap_raw"),
+                    non_gaap_raw=b.get("non_gaap_raw"),
+                    adjustments=list(b.get("adjustments") or []),
+                )
+            )
+        except Exception:
+            continue
+    return claims, bridges
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> HTMLResponse:
+    return HTMLResponse((STATIC / "index.html").read_text(encoding="utf-8"))
+
+
+@app.get("/api/health")
+def health() -> Dict[str, Any]:
+    sec_ok, sec_note = False, ""
+    try:
+        info = engine().resolve_ticker("NVDA")
+        sec_ok = info["cik10"] == "0001045810"
+        sec_note = "SEC company_tickers.json resolvable (cached)"
+    except Exception as exc:  # pragma: no cover
+        sec_note = f"SEC EDGAR unavailable: {exc}"
+    cv_ok = True
+    try:
+        import numpy  # noqa: F401
+        from filinglens.chart_geometry import compute_tufte_lie_factor
+        probe = compute_tufte_lie_factor([("a", 10.0, 100), ("b", 11.0, 110)], "probe")
+        cv_ok = probe.lie_factor is not None
+    except Exception:
+        cv_ok = False
+    nem = nemotron_status()
+    return {
+        "status": "ok" if sec_ok and cv_ok else "degraded",
+        "sec_edgar_engine": {"available": sec_ok, "note": sec_note, "cached_companyfacts": len(list((ROOT / "cache").glob("CIK*_companyfacts.json.gz")))},
+        "cv_geometry_engine": {"available": cv_ok, "method": "NumPy/PIL bar segmentation + Tufte Lie Factor"},
+        "nemotron_vl": nem,
+        "default_mode": "nemotron" if nem["active"] else "deterministic",
+        "preloaded_decks": [k for k, d in PRELOADED.items() if d["json"].exists()],
+    }
+
+
+@app.get("/api/decks")
+def decks() -> Dict[str, Any]:
+    items = []
+    for k, d in PRELOADED.items():
+        if not d["json"].exists():
+            continue
+        rep = json.loads(d["json"].read_text(encoding="utf-8"))
+        items.append({
+            "key": k,
+            "label": d["label"],
+            "subtitle": d["subtitle"],
+            "entity_name": rep["entity"]["entity_name"],
+            "summary": rep["summary"],
+            "evidence_sha256": rep["evidence_sha256"],
+        })
+    return {"decks": items}
+
+
+@app.get("/api/reports/{ticker}")
+def report_json(ticker: str) -> JSONResponse:
+    t = ticker.upper().strip()
+    if t not in PRELOADED or not PRELOADED[t]["json"].exists():
+        up = UPLOADS / f"{re.sub(r'[^A-Z0-9]', '', t)}_latest.json"
+        if up.exists():
+            return JSONResponse(json.loads(up.read_text(encoding="utf-8")))
+        raise HTTPException(status_code=404, detail=f"No audit report for {ticker!r}")
+    return JSONResponse(json.loads(PRELOADED[t]["json"].read_text(encoding="utf-8")))
+
+
+@app.get("/decks/{ticker}", response_class=HTMLResponse)
+def deck_html(ticker: str) -> HTMLResponse:
+    t = ticker.upper().strip()
+    if t not in PRELOADED or not PRELOADED[t]["html"].exists():
+        raise HTTPException(status_code=404, detail="Unknown deck")
+    return HTMLResponse(PRELOADED[t]["html"].read_text(encoding="utf-8"))
+
+
+@app.get("/uploads/{name}")
+def uploaded_report(name: str) -> FileResponse:
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "", name)
+    p = UPLOADS / safe
+    if not p.exists() or p.suffix != ".html":
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(p, media_type="text/html")
+
+
+@app.post("/api/audit")
+async def audit(
+    ticker: str = Form(...),
+    mode: str = Form("deterministic"),
+    file: Optional[UploadFile] = File(None),
+) -> JSONResponse:
+    t = re.sub(r"[^A-Z0-9.\-]", "", ticker.upper().strip())
+    if not t:
+        raise HTTPException(status_code=400, detail="Ticker required")
+    started = time.time()
+    try:
+        info = engine().resolve_ticker(t)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR company_tickers.json")
+
+    if file is None or not file.filename:
+        if t in PRELOADED:
+            rep = json.loads(PRELOADED[t]["json"].read_text(encoding="utf-8"))
+            return JSONResponse({"kind": "preloaded", "ticker": t, "report": rep, "html_url": f"/decks/{t}"})
+        raise HTTPException(status_code=400, detail="Upload a PDF deck (no pre-loaded audit for this ticker)")
+
+    data = await file.read()
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="PDF too large (max 60 MB)")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(status_code=400, detail="Uploaded file is not a PDF")
+
+    UPLOADS.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(data).hexdigest()
+    pdf_path = UPLOADS / f"{digest[:16]}.pdf"
+    pdf_path.write_bytes(data)
+
+    known = _known_pdf_hashes().get(digest)
+    if known and known == t:
+        rep = json.loads(PRELOADED[known]["json"].read_text(encoding="utf-8"))
+        return JSONResponse({
+            "kind": "preloaded", "ticker": t, "report": rep, "html_url": f"/decks/{known}",
+            "note": "Uploaded PDF SHA-256 matches a pre-loaded curated audited deck.",
+        })
+
+    nem = nemotron_status()
+    notes: List[str] = []
+    extraction_mode = "deterministic_text_layer"
+    claims: List[SlideClaim] = []
+    bridges: List[ReconciliationBridge] = []
+    n_pages = _pdf_page_count(pdf_path)
+
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        if mode == "nemotron":
+            if not nem["active"]:
+                notes.append("Nemotron mode requested but NEBIUS_API_KEY / self-hosted NEMOTRON_BASE_URL is not configured; fell back to deterministic mode.")
+            else:
+                try:
+                    imgs = []
+                    for pv in range(1, min(n_pages, 40) + 1):
+                        subprocess.run(["pdftoppm", "-png", "-r", "80", "-f", str(pv), "-l", str(pv), str(pdf_path), str(tdp / f"vlm_{pv:03d}")], capture_output=True, timeout=60)
+                    imgs = sorted(tdp.glob("vlm_*.png"))
+                    payload = NemotronVLClient().extract_slides(t, imgs)
+                    claims, bridges = _claims_from_vlm(payload, t)
+                    extraction_mode = "nemotron_vl"
+                except Exception as exc:
+                    notes.append(f"Nemotron extraction failed ({type(exc).__name__}: {exc}); fell back to deterministic mode.")
+
+        ext = extract_claims_from_pdf(pdf_path, t)
+        if extraction_mode != "nemotron_vl":
+            claims, bridges = ext["claims"], ext["bridges"]
+            if not ext["has_text_layer"]:
+                notes.append("PDF has no text layer (image-only slides). Deterministic text extraction found no claims; enable Nemotron-3.5-Super-VL mode to extract claims from slide images.")
+            elif not claims:
+                notes.append("Text layer present but no consolidated financial table rows with period column headers (e.g., 'Q3 2026') were detected.")
+
+        results = RegGDeckAuditor(engine()).audit_deck(claims, bridges) if claims else []
+        claim_dicts = _scope_filter(results)
+
+        report = build_json_evidence_report(
+            ticker=t,
+            entity_name=info["title"],
+            cik=info["cik10"],
+            sector=engine().detect_sector(engine().get_companyfacts(t)),
+            document_title=f"Uploaded deck: {file.filename}",
+            pdf_path=pdf_path,
+            model_name=nem["model"],
+            mode=f"live upload · {extraction_mode} + live SEC EDGAR XBRL",
+            claims=[],
+            chart_audits=[],
+        )
+        report["claims"] = claim_dicts
+        report["summary"].update(_summary_from_dicts(claim_dicts))
+        body = {k: v for k, v in report.items() if k != "evidence_sha256"}
+        report["evidence_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        report["document"]["uploaded_file_name"] = file.filename
+        report["extraction"] = {
+            "mode": extraction_mode,
+            "pages": n_pages,
+            "text_layer_chars": ext["text_chars"],
+            "bridges_detected": len(bridges),
+            "notes": notes,
+        }
+
+        pages_of_interest = sorted({c["slide_number"] for c in claim_dicts if c.get("slide_number")})[:3] or [1]
+        previews = _render_pages(pdf_path, tdp, [p for p in pages_of_interest if 1 <= p <= max(n_pages, 1)])
+        html_name = f"{t}_{digest[:12]}.html"
+        render_html_report(
+            report,
+            slide_previews=[
+                {"title": f"Uploaded deck — page {p['page']}", "image_path": str(UPLOADS / "__no_preview__.png"), "caption": ""} for p in previews
+            ],
+            output_html_path=UPLOADS / html_name,
+        )
+        # render_html_report embeds images from paths; inject rendered previews directly.
+        html_txt = (UPLOADS / html_name).read_text(encoding="utf-8")
+        for p in previews:
+            html_txt = html_txt.replace('<img src="" ', f'<img src="{p["data_uri"]}" ', 1)
+        (UPLOADS / html_name).write_text(html_txt, encoding="utf-8")
+
+    (UPLOADS / f"{t}_latest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return JSONResponse({
+        "kind": "upload",
+        "ticker": t,
+        "report": report,
+        "html_url": f"/uploads/{html_name}",
+        "page_previews": previews,
+        "notes": notes,
+        "elapsed_sec": round(time.time() - started, 2),
+    })

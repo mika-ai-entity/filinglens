@@ -1,0 +1,110 @@
+"""FastAPI dashboard and API tests."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from filinglens.paths import data_path
+from filinglens.app import app
+
+ROOT = Path(__file__).resolve().parent.parent
+client = TestClient(app)
+
+
+def test_health() -> None:
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    h = r.json()
+    assert h["status"] == "ok"
+    assert h["sec_edgar_engine"]["available"] is True
+    assert h["cv_geometry_engine"]["available"] is True
+    assert "active" in h["nemotron_vl"]
+    assert set(h["preloaded_decks"]) == {"NVDA", "JPM", "TSLA"}
+
+
+def test_index_dashboard() -> None:
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "FilingLens" in r.text
+    assert "Run Audit" in r.text
+    assert "/api/audit" in r.text
+
+
+def test_decks_list() -> None:
+    r = client.get("/api/decks")
+    assert r.status_code == 200
+    assert [d["key"] for d in r.json()["decks"]] == ["NVDA", "JPM", "TSLA"]
+
+
+@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA", "tsla"])
+def test_reports_json(ticker: str) -> None:
+    r = client.get(f"/api/reports/{ticker}")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["evidence_sha256"]) == 64
+    assert body["entity"]["ticker"] == ticker.upper()
+
+
+def test_report_unknown_ticker_404() -> None:
+    assert client.get("/api/reports/ZZZZQ").status_code == 404
+
+
+@pytest.mark.parametrize("ticker", ["NVDA", "JPM", "TSLA"])
+def test_deck_html(ticker: str) -> None:
+    r = client.get(f"/decks/{ticker}")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+
+
+def test_audit_preloaded_ticker_without_file() -> None:
+    r = client.post("/api/audit", data={"ticker": "NVDA", "mode": "deterministic"})
+    assert r.status_code == 200
+    assert r.json()["kind"] == "preloaded"
+
+
+def test_audit_upload_known_deck_matches_sha() -> None:
+    pdf = data_path("pdfs/tsla_q3_2026_update.pdf")
+    with pdf.open("rb") as fh:
+        r = client.post(
+            "/api/audit",
+            data={"ticker": "TSLA", "mode": "deterministic"},
+            files={"file": ("tsla.pdf", fh, "application/pdf")},
+        )
+    assert r.status_code == 200
+    assert r.json()["kind"] == "preloaded"
+    assert r.json()["html_url"] == "/decks/TSLA"
+
+
+def test_audit_upload_text_deck_live() -> None:
+    pdf = data_path("pdfs/jpm_3q26_presentation.pdf")
+    with pdf.open("rb") as fh:
+        r = client.post(
+            "/api/audit",
+            data={"ticker": "JPM", "mode": "nemotron"},
+            files={"file": ("jpm3q26.pdf", fh, "application/pdf")},
+        )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["kind"] == "upload"
+    s = body["report"]["summary"]
+    assert s["total_claims"] >= 8
+    assert s["verified_gaap"] >= 8
+    assert s["discrepancies"] == 0
+    assert len(body["report"]["evidence_sha256"]) == 64
+    html = client.get(body["html_url"])
+    assert html.status_code == 200
+    assert "data:image/png;base64" in html.text
+    latest = client.get("/api/reports/JPM")
+    assert latest.status_code == 200
+
+
+def test_audit_rejects_non_pdf_and_unknown_ticker() -> None:
+    r = client.post("/api/audit", data={"ticker": "AAPL"}, files={"file": ("x.pdf", b"hello", "application/pdf")})
+    assert r.status_code == 400
+    r = client.post("/api/audit", data={"ticker": "ZZZZQ"})
+    assert r.status_code == 404
+    r = client.post("/api/audit", data={"ticker": "AAPL"})
+    assert r.status_code == 400
