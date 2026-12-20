@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "a7c0b34711c909b902e6416ceca5d6b7eb2d484d769d13bb46c3f7a8892af014",
+  "evidence_sha256": "4ac2c96fddda2a2d1a8258d5a26b0fc018528f34acb434d81086b4568a205890",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "STRESS",
@@ -14,7 +14,7 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "deterministic CV geometry (synthetic chart)",
+    "mode": "chart scale audit (synthetic calibration chart)",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {

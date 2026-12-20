@@ -113,6 +113,7 @@ METRIC_TAG_CHAINS: Dict[str, List[str]] = {
         "PaymentsToAcquirePropertyPlantAndEquipment",
         "PaymentsToAcquireProductiveAssets",
         "PaymentsForCapitalImprovements",
+        "CapitalExpendituresIncurredButNotYetPaid",
     ],
 }
 

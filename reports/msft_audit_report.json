@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "e6cf5437c292ccf87374ef2e7530304c3c34f1afba300a61d0c3a32c13896ad3",
+  "evidence_sha256": "3e8ae9e01735fc0b334f18c772f8e28d48a6ceffb8ebe7876961656a93922eff",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "MSFT",
@@ -8,7 +8,7 @@
     "sector": "corporate"
   },
   "document": {
-    "title": "FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, CV Lie Factor)",
+    "title": "FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, Chart Scale Audit)",
     "file_name": "msft_fy27_q1_slides.pdf",
     "pdf_sha256": "24c396197866ae11f6ff56631b09790fb970df75d8c816bf19e33bf370aa60f2",
     "source": {
@@ -23,7 +23,7 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {
@@ -419,7 +419,7 @@
         }
       ],
       "source_quote": "Slide 6 - Free cash flow was $18.6 billion (cash flow from operations $58.0 billion shown alongside)",
-      "explanation": "Reconciled to Slide 6 bridge: GAAP Operating Cash Flow $58,000.0M \u2212 Additions to property and equipment (Capex) ($39,367.0M) = $18,600.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 6 bridge: GAAP Operating Cash Flow $58,000.0M \u2212 Additions to property and equipment (Capex) $39,367.0M = $18,600.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "MSFT-Q1-16",
@@ -452,7 +452,7 @@
         }
       ],
       "source_quote": "Earnings release - Net income ... was $36.4 billion ... on a non-GAAP basis (excludes impact from investments in OpenAI)",
-      "explanation": "Reconciled to Slide 4 bridge: GAAP $36,629.0M \u2212 Impact from investments in OpenAI (net gains excluded) ($207.0M) = $36,422.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 4 bridge: GAAP $36,629.0M \u2212 Impact from investments in OpenAI (net gains excluded) $207.0M = $36,422.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "MSFT-Q1-17",
@@ -485,7 +485,7 @@
         }
       ],
       "source_quote": "Earnings release - Diluted earnings per share ... was $4.89 ... on a non-GAAP basis",
-      "explanation": "Reconciled to Slide 4 bridge: GAAP $4.92 \u2212 Impact from investments in OpenAI (net gains excluded) ($0.03) = $4.89 (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 4 bridge: GAAP $4.92 \u2212 Impact from investments in OpenAI (net gains excluded) $0.03 = $4.89 (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

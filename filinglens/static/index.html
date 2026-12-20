@@ -155,7 +155,7 @@
         <label for="ticker">US Ticker</label>
         <input type="text" id="ticker" name="ticker" placeholder="e.g. COST, GS, NFLX, AMD" value="COST" />
       </div>
-      <div>
+      <div id="modeWrap" style="display:none">
         <label for="mode">Extraction Engine</label>
         <select id="mode" name="mode">
           <option value="deterministic">SEC EDGAR XBRL + Text Extraction</option>
@@ -173,7 +173,6 @@
     <div class="viewer-head">
       <div class="viewer-title" id="viewerTitle">Audit report</div>
       <div class="viewer-actions">
-        <a id="openCsv" href="#">Export CSV &#8595;</a>
         <a id="openHtml" href="#" target="_blank" rel="noopener">Open full report &#8599;</a>
         <a id="openJson" href="#" target="_blank" rel="noopener">JSON evidence &#8599;</a>
       </div>
@@ -297,9 +296,15 @@ async function loadHealth() {
       '<span class="chip"><span class="dot ' + (h.cv_geometry_engine.available ? "on" : "off") + '"></span>Chart Scale Audit</span>';
     if (nem && nem.active) {
       chips += '<span class="chip"><span class="dot on"></span>Vision AI Active</span>';
-    } else {
-      const opt = $("vlmOption");
-      if (opt) opt.textContent = "Vision AI Slide Extraction (Unavailable)";
+    }
+    const opt = $("vlmOption");
+    if (opt) {
+      const active = !!(nem && nem.active);
+      opt.hidden = !active;
+      opt.disabled = !active;
+      if (!active && opt.selected) $("mode").value = "deterministic";
+      const wrap = $("modeWrap");
+      if (wrap) wrap.style.display = active ? "" : "none";
     }
     $("health").innerHTML = chips;
     $("footStatus").textContent = "Live SEC EDGAR XBRL · 8 S&P 500 benchmark filers";
@@ -344,7 +349,6 @@ function selectDeck(key) {
   $("viewer").src = "/decks/" + key;
   $("openHtml").href = "/decks/" + key;
   $("openJson").href = "/api/reports/" + key;
-  $("openCsv").href = "/api/reports/" + key + "/csv";
   const btn = document.querySelector('.deck[data-key="' + key + '"] .t');
   $("viewerTitle").textContent = btn ? btn.textContent + " — Audit Report" : key;
 }
@@ -376,7 +380,6 @@ function renderLive(res) {
       '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center">' +
         '<div><strong>' + esc(r.entity.entity_name) + ' (' + esc(r.entity.ticker) + ')</strong> · <span class="muted">' + esc(r.document.title) + '</span><br/>' +
         '<span class="muted" style="font-size:12px">CIK ' + esc(r.entity.cik) + (res.elapsed_sec !== undefined ? ' · ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-sm" href="/api/reports/' + esc(r.entity.ticker) + '/csv">Export CSV &#8595;</a></div>' +
       '</div>' +
       (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted.</div>') +
       (prev ? '<div class="previews">' + prev + '</div>' : '') +
@@ -385,7 +388,6 @@ function renderLive(res) {
   $("viewerTitle").textContent = "Live Audit Report — " + r.entity.ticker;
   $("openHtml").href = res.html_url;
   $("openJson").href = "/api/reports/" + r.entity.ticker;
-  $("openCsv").href = "/api/reports/" + r.entity.ticker + "/csv";
   $("viewer").src = res.html_url;
 }
 
@@ -414,12 +416,47 @@ function renderEdgar(res) {
   const latestLbl = avail.latest_filing ? ("Latest Filing (" + avail.latest_filing.form + " FY" + String(avail.latest_filing.fiscal_year).slice(-2) + " " + avail.latest_filing.fiscal_period + ")") : "Latest Filing";
   const annualLbl = avail.latest_annual ? ("Annual 10-K (FY" + avail.latest_annual.fiscal_year + ")") : "Annual 10-K";
 
-  const rows = res.metrics.map(m => '<tr><td><strong>' + esc(m.label || humanMetric(m.metric)) + '</strong></td>' +
-    '<td class="mono" style="font-size:12px">' + esc(m.xbrl_tag || (m.formula ? "derived" : "—")) + '</td>' +
+  const fmtPrior = (m) => {
+    const py = m.prior_year || {};
+    if (py.value === null || py.value === undefined) return "\u2014";
+    return esc(fmtEdgar({ value: py.value, unit: m.unit }));
+  };
+  const fmtYoy = (m) => {
+    if (m.unit === "pct") {
+      if (m.yoy_pp === null || m.yoy_pp === undefined) return "\u2014";
+      const v = Number(m.yoy_pp);
+      return '<span style="color:' + (v >= 0 ? '#6ee7b7' : '#fca5a5') + '">' + (v > 0 ? "+" : (v < 0 ? "\u2212" : "")) + Math.abs(v).toFixed(2) + ' pp</span>';
+    }
+    if (m.yoy_pct === null || m.yoy_pct === undefined) return "\u2014";
+    const v = Number(m.yoy_pct);
+    return '<span style="color:' + (v >= 0 ? '#6ee7b7' : '#fca5a5') + '">' + (v > 0 ? "+" : (v < 0 ? "\u2212" : "")) + Math.abs(v).toFixed(2) + '%</span>';
+  };
+  const statusLabel = (st) => {
+    st = String(st || "");
+    if (st === "OK") return "Reported";
+    if (st === "DERIVED_Q4") return "Derived Q4 (FY \u2212 9M)";
+    const mm = st.match(/^DERIVED_(Q[23])_FROM_YTD$/);
+    if (mm) return "Derived " + mm[1] + " from YTD";
+    if (st === "NOT_FOUND") return "Not reported";
+    return st.replace(/_/g, " ");
+  };
+  const curLbl = res.period_label || ("FY" + String(res.fiscal_year).slice(-2) + " " + res.fiscal_period);
+  const pyLbl = res.prior_year_label || "Prior Year";
+  const rows = res.metrics.map(m => {
+    const tagTxt = m.xbrl_tag_display || m.xbrl_tag || (m.formula ? "Derived: " + m.formula : "\u2014");
+    const noteHtml = m.analyst_note ? '<br/><span class="muted" style="font-size:11px">' + esc(m.analyst_note) + '</span>' : '';
+    const py = m.prior_year || {};
+    const pyLink = (py.value !== null && py.value !== undefined && py.sec_url && py.accession !== m.accession)
+      ? '<br/><a class="sec-link" style="font-size:11px" href="' + esc(py.sec_url) + '" target="_blank" rel="noopener">PY ' + esc(py.accession) + '</a>' : '';
+    return '<tr><td><strong>' + esc(m.label || humanMetric(m.metric)) + '</strong>' + noteHtml + '</td>' +
+    '<td class="mono" style="font-size:12px;' + (m.derived ? 'color:#93c5fd' : '') + '">' + esc(tagTxt) + '</td>' +
     '<td class="num"><strong>' + esc(fmtEdgar(m)) + '</strong></td>' +
-    '<td>' + esc(String(m.status || "").replace(/_/g, " ")) + '</td>' +
-    '<td>' + esc(m.form || "") + (m.filed ? ' · ' + esc(m.filed) : '') + '</td>' +
-    '<td>' + (m.sec_url ? '<a class="sec-link" href="' + esc(m.sec_url) + '" target="_blank" rel="noopener">' + esc(m.accession || "SEC filing") + '</a>' : '<span class="muted">' + esc(m.note || "") + '</span>') + '</td></tr>').join("");
+    '<td class="num">' + fmtPrior(m) + '</td>' +
+    '<td class="num">' + fmtYoy(m) + '</td>' +
+    '<td>' + esc(statusLabel(m.status)) + (m.metric === "free_cash_flow" && m.value !== null && m.value !== undefined ? ' <span class="muted" style="font-size:11px">Non-GAAP</span>' : '') + '</td>' +
+    '<td>' + esc(m.form || "") + (m.filed ? ' \u00b7 ' + esc(m.filed) : '') + '</td>' +
+    '<td>' + (m.sec_url ? '<a class="sec-link" href="' + esc(m.sec_url) + '" target="_blank" rel="noopener">' + esc(m.accession || "SEC filing") + '</a>' : '<span class="muted">' + esc(m.note || "") + '</span>') + pyLink + '</td></tr>';
+  }).join("");
 
   $("live").style.display = "block";
   $("live").innerHTML = '<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
@@ -440,9 +477,14 @@ function renderEdgar(res) {
           '<button type="button" class="btn-sm" onclick="selectDeck(\'NVDA\')">Back to Pre-Audited Decks</button>' +
         '</div>' +
       '</div>' +
-      '<div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>XBRL Tag</th><th style="text-align:right">SEC XBRL Value</th><th>Status</th><th>Form · Filed</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>XBRL Tag</th><th style="text-align:right">' + esc(curLbl) + '</th><th style="text-align:right">Prior Year (' + esc(pyLbl) + ')</th><th style="text-align:right">YoY</th><th>Status</th><th>Form · Filed</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="hint" style="margin-top:10px">Attach this company’s earnings presentation PDF above to audit slide-by-slide claims against these live SEC EDGAR figures.</div>' +
     '</div>';
+}
+
+function scrollToResults() {
+  const el = $("live");
+  if (el && el.style.display !== "none") el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 $("runner").addEventListener("submit", async (ev) => {
@@ -458,8 +500,8 @@ $("runner").addEventListener("submit", async (ev) => {
     const res = await resp.json();
     if (!resp.ok) { alert(res.detail || "Audit failed"); return; }
     if (res.kind === "preloaded") { selectDeck(res.ticker); }
-    else if (res.kind === "live_edgar") { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderEdgar(res); }
-    else { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderLive(res); }
+    else if (res.kind === "live_edgar") { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderEdgar(res); scrollToResults(); }
+    else { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderLive(res); scrollToResults(); }
   } catch (e) { alert("Audit failed: " + e); }
   finally { btn.disabled = false; btn.textContent = "Run Audit"; }
 });

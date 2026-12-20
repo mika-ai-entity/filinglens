@@ -6,7 +6,7 @@
       "ticker": "NVDA",
       "entity_name": "NVIDIA CORP",
       "sector": "corporate",
-      "document_title": "2026 Non-Deal Roadshow & FY26 Results Audit (Gold Standard)",
+      "document_title": "2026 Non-Deal Roadshow & FY26 Results Audit (SEC XBRL Verified)",
       "claims": 7,
       "verified_gaap": 6,
       "verified_non_gaap_reconciled": 1,
@@ -19,7 +19,7 @@
           "lie_factor": 1.0465
         }
       ],
-      "evidence_sha256": "b18f6df5ce75d247df73290346dda6044029148977878255c6d441f8846919d0"
+      "evidence_sha256": "718bf40d6a319e2aa835e7154b404d0b3f373ddaa579dc83e54f5e9dd1c85525"
     },
     {
       "ticker": "JPM",
@@ -32,13 +32,13 @@
       "discrepancies": 0,
       "not_applicable_for_sector": 0,
       "charts": [],
-      "evidence_sha256": "f150335ab56444b477f5a0e66256b6d72444436161609f337eaa0740290cbe6b"
+      "evidence_sha256": "fc3c3537d80010f3377f5b9be4e20864e6fde9c0416468054689f871ae3d8261"
     },
     {
       "ticker": "TSLA",
       "entity_name": "Tesla, Inc.",
       "sector": "corporate",
-      "document_title": "Q3 2026 Update Deck (Automotive/Energy \u2014 Quarterly GAAP, Derived Cash-Flow Quarters, Reg G, CV Lie Factor)",
+      "document_title": "Q3 2026 Update Deck (Automotive/Energy \u2014 Quarterly GAAP, Derived Cash-Flow Quarters, Reg G, Chart Scale Audit)",
       "claims": 19,
       "verified_gaap": 14,
       "verified_non_gaap_reconciled": 5,
@@ -51,13 +51,13 @@
           "lie_factor": 0.9986
         }
       ],
-      "evidence_sha256": "68687a46ab7d06b3190769541ab69c66c930e792b13dc19f9673fed8073ff0bd"
+      "evidence_sha256": "9e4d8dbdbad818361d1f77e705c8b947dd637ae19247ea66a6223179ea07f52f"
     },
     {
       "ticker": "META",
       "entity_name": "Meta Platforms, Inc.",
       "sector": "corporate",
-      "document_title": "Q3 2026 Earnings Presentation (Internet/Platforms \u2014 GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, CV Lie Factor)",
+      "document_title": "Q3 2026 Earnings Presentation (Internet/Platforms \u2014 GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, Chart Scale Audit)",
       "claims": 17,
       "verified_gaap": 15,
       "verified_non_gaap_reconciled": 2,
@@ -80,13 +80,13 @@
           "lie_factor": 1.0026
         }
       ],
-      "evidence_sha256": "47be20285715f61596915026e8381aed4d487f23ec4accd70b6f5bfcd4e8c9f1"
+      "evidence_sha256": "a45c792a155c7a39948970a1b9e4004b5032fd0692515eaa7c7c672dea8eff5e"
     },
     {
       "ticker": "GOOGL",
       "entity_name": "Alphabet Inc.",
       "sector": "corporate",
-      "document_title": "Q3 2026 Earnings Slides (Internet/Cloud \u2014 GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, CV Truncated-Axis Detection)",
+      "document_title": "Q3 2026 Earnings Slides (Internet/Cloud \u2014 GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, Chart Scale Audit)",
       "claims": 15,
       "verified_gaap": 13,
       "verified_non_gaap_reconciled": 2,
@@ -119,7 +119,7 @@
           "lie_factor": 8.4559
         }
       ],
-      "evidence_sha256": "3d9820eb46a42620fa6e66e3ba71a64385e48451ed56a34f2be9236ddf150248"
+      "evidence_sha256": "3d6bb0783784f659eee8bc94c61490e2f6213666dc65faa1ca72795a7e12c4c4"
     },
     {
       "ticker": "AAPL",
@@ -138,7 +138,7 @@
       "ticker": "MSFT",
       "entity_name": "Microsoft Corporation",
       "sector": "corporate",
-      "document_title": "FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, CV Lie Factor)",
+      "document_title": "FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, Chart Scale Audit)",
       "claims": 16,
       "verified_gaap": 13,
       "verified_non_gaap_reconciled": 3,
@@ -156,13 +156,13 @@
           "lie_factor": 0.9955
         }
       ],
-      "evidence_sha256": "e6cf5437c292ccf87374ef2e7530304c3c34f1afba300a61d0c3a32c13896ad3"
+      "evidence_sha256": "3e8ae9e01735fc0b334f18c772f8e28d48a6ceffb8ebe7876961656a93922eff"
     },
     {
       "ticker": "AMZN",
       "entity_name": "Amazon.com, Inc.",
       "sector": "corporate",
-      "document_title": "Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, CV Lie Factor)",
+      "document_title": "Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, Chart Scale Audit)",
       "claims": 17,
       "verified_gaap": 15,
       "verified_non_gaap_reconciled": 2,
@@ -190,7 +190,7 @@
           "lie_factor": 0.9981
         }
       ],
-      "evidence_sha256": "00f4358b9a16d11c8ce281b5dbe6f31632c257950b9df8665d0d646b3139fd84"
+      "evidence_sha256": "72a991ba8656ddd847f3d8072f2374eab79010949cd88596e87b610b5114eb8a"
     }
   ],
   "totals": {

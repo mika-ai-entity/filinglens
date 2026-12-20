@@ -147,7 +147,7 @@ def run_nvda_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         entity_name="NVIDIA CORP",
         cik=info["cik10"],
         sector="corporate",
-        document_title="2026 Non-Deal Roadshow & FY26 Results Audit (Gold Standard)",
+        document_title="2026 Non-Deal Roadshow & FY26 Results Audit (SEC XBRL Verified)",
         pdf_path=data_path("pdfs/nvda_2026_ndr.pdf"),
         model_name=DEFAULT_MODEL,
         mode="Live SEC EDGAR XBRL + Reg G Reconciliation + Chart Scale Audit",
@@ -425,10 +425,10 @@ def run_tsla_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         entity_name="Tesla, Inc.",
         cik=info["cik10"],
         sector="corporate",
-        document_title="Q3 2026 Update Deck (Automotive/Energy — Quarterly GAAP, Derived Cash-Flow Quarters, Reg G, CV Lie Factor)",
+        document_title="Q3 2026 Update Deck (Automotive/Energy — Quarterly GAAP, Derived Cash-Flow Quarters, Reg G, Chart Scale Audit)",
         pdf_path=data_path("pdfs/tsla_q3_2026_update.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
         claims=results,
         chart_audits=[deliveries_audit],
     )
@@ -441,7 +441,7 @@ def run_tsla_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         report,
         slide_previews=[
             {
-                "title": "Tesla Q3 2026 Slide 23 — Quarterly Vehicle Deliveries (CV Annotated, 2x)",
+                "title": "Tesla Q3 2026 Slide 23 — Quarterly Vehicle Deliveries (Scale Audit Annotated, 2x)",
                 "image_path": rel_to_root(ROOT / "artifacts/tsla_slide23_deliveries_annotated.png"),
                 "badge": f"Lie Factor {lf:.2f}x",
                 "badge_class": "pill-green" if deliveries_audit.status == "HONEST_SCALE" else "pill-red",
@@ -595,10 +595,10 @@ def run_meta_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         entity_name="Meta Platforms, Inc.",
         cik=info["cik10"],
         sector="corporate",
-        document_title="Q3 2026 Earnings Presentation (Internet/Platforms — GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, CV Lie Factor)",
+        document_title="Q3 2026 Earnings Presentation (Internet/Platforms — GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, Chart Scale Audit)",
         pdf_path=data_path("pdfs/meta_q3_2026_slides.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
         claims=results,
         chart_audits=charts,
     )
@@ -607,11 +607,11 @@ def run_meta_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
 
     previews = []
     for title, audit, caption in [
-        ("Meta Q3 2026 Slide 7 — Net Income, nine quarters (CV Annotated)", ni_audit,
+        ("Meta Q3 2026 Slide 7 — Net Income, nine quarters (Scale Audit Annotated)", ni_audit,
          "All nine bars verified against SEC XBRL NetIncomeLoss (Q4'25 derived as FY − 9M YTD). Bar heights track the data from a zero baseline."),
-        ("Meta Q3 2026 Slide 8 — Diluted EPS, nine quarters (CV Annotated)", eps_audit,
+        ("Meta Q3 2026 Slide 8 — Diluted EPS, nine quarters (Scale Audit Annotated)", eps_audit,
          "Diluted EPS labels ($6.03 … $3.83) verified against SEC XBRL EarningsPerShareDiluted; zero-baseline bars."),
-        ("Meta Q3 2026 Slide 9 — Capital Expenditures (CV Annotated)", capex_audit,
+        ("Meta Q3 2026 Slide 9 — Capital Expenditures (Scale Audit Annotated)", capex_audit,
          "Meta capex here includes principal payments on finance leases (Q3'26 $34,906M = PP&E purchases $33,942M + finance lease principal $964M)."),
     ]:
         badge, cls = _chart_badge(audit)
@@ -730,10 +730,10 @@ def run_googl_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         entity_name="Alphabet Inc.",
         cik=info["cik10"],
         sector="corporate",
-        document_title="Q3 2026 Earnings Slides (Internet/Cloud — GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, CV Truncated-Axis Detection)",
+        document_title="Q3 2026 Earnings Slides (Internet/Cloud — GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, Chart Scale Audit)",
         pdf_path=data_path("pdfs/goog_q3_2026_slides.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
         claims=results,
         chart_audits=charts,
     )
@@ -742,15 +742,15 @@ def run_googl_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
 
     previews = []
     for title, audit, caption in [
-        ("Alphabet Slide 6 — Revenues (CV Annotated)", rev_audit,
+        ("Alphabet Slide 6 — Revenues (Scale Audit Annotated)", rev_audit,
          "Revenue labels $102,346M → $127,577M match SEC XBRL. The y-axis starts at $70,000, so +24.7% revenue growth is drawn as +32.8% bar growth."),
-        ("Alphabet Slide 6 — Operating Income (CV Annotated)", opinc_audit,
+        ("Alphabet Slide 6 — Operating Income (Scale Audit Annotated)", opinc_audit,
          "Same slide, right panel: y-axis starts at $0 and bar heights track operating income $31,228M → $40,576M."),
-        ("Alphabet Slide 9 — Google Cloud Revenues, segment (CV Annotated)", cloud_rev_audit,
+        ("Alphabet Slide 9 — Google Cloud Revenues, segment (Scale Audit Annotated)", cloud_rev_audit,
          "Segment chart (geometry only; segment values are not consolidated XBRL facts). Axis starts at $15,000: +103% growth is drawn as roughly 10x bar growth."),
-        ("Alphabet Slide 9 — Google Cloud Operating Income, segment (CV Annotated)", cloud_oi_audit,
+        ("Alphabet Slide 9 — Google Cloud Operating Income, segment (Scale Audit Annotated)", cloud_oi_audit,
          "Segment chart (geometry only). Axis starts at $2,500: +209% growth is drawn as roughly 10x bar growth."),
-        ("Alphabet Slide 11 — Capital Expenditures (CV Annotated)", capex_audit,
+        ("Alphabet Slide 11 — Capital Expenditures (Scale Audit Annotated)", capex_audit,
          "All five labels ($23,953M → $51,355M) match SEC XBRL capex (quarters derived from YTD facts). No y-axis labels are shown; pixel geometry implies a baseline near $21B, turning +114% growth into about +970% bar growth."),
     ]:
         badge, cls = _chart_badge(audit)
@@ -795,7 +795,7 @@ def run_stress_audit() -> Dict[str, Any]:
         document_title="VisDeception Guard — Truncated Y-Axis Bar Chart Stress Test (starts at $88B)",
         pdf_path=trunc_png,
         model_name=DEFAULT_MODEL,
-        mode="deterministic CV geometry (synthetic chart)",
+        mode="chart scale audit (synthetic calibration chart)",
         claims=[],
         chart_audits=[trunc_audit],
     )
@@ -809,7 +809,7 @@ def run_stress_audit() -> Dict[str, Any]:
                 "image_path": trunc_audit.annotated_image_path,
                 "badge": f"Lie Factor {lf:.2f}x · TRUNCATED AXIS",
                 "badge_class": "pill-red",
-                "caption": "Deterministic CV geometry catches truncated y-axis distortion (12% data growth exaggerated to 265% visual bar growth) even when standard VLM prompting is fooled.",
+                "caption": "Pixel-level chart scale audit catches truncated y-axis distortion (12% data growth exaggerated to 265% visual bar growth), providing an objective, pixel-measured check on chart scale.",
             },
         ],
         output_html_path=ROOT / "reports/stress_audit_report.html",

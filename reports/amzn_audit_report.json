@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "00f4358b9a16d11c8ce281b5dbe6f31632c257950b9df8665d0d646b3139fd84",
+  "evidence_sha256": "72a991ba8656ddd847f3d8072f2374eab79010949cd88596e87b610b5114eb8a",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "AMZN",
@@ -8,7 +8,7 @@
     "sector": "corporate"
   },
   "document": {
-    "title": "Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, CV Lie Factor)",
+    "title": "Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, Chart Scale Audit)",
     "file_name": "amzn_q3_2026_webslides.pdf",
     "pdf_sha256": "fb8c11107742743e7cb116b34be97dba0510945665adb5fc5da47260073ce123",
     "source": {
@@ -23,7 +23,7 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "deterministic (live SEC EDGAR XBRL incl. TTM durations + Reg G bridge + CV geometry)",
+    "mode": "deterministic (live SEC EDGAR XBRL incl. TTM durations + Reg G bridge + chart scale audit)",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {
@@ -478,7 +478,7 @@
         }
       ],
       "source_quote": "Slide 12 Free Cash Flow - TTM - Q3 2026: $(42.4); Slide 15 reconciliation from operating cash flow $168.3B",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) ($215,192.0M) + Proceeds from property and equipment sales and incentives ($4,535.0M) = $-42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) $215,192.0M + Proceeds from property and equipment sales and incentives $4,535.0M = -$42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "AMZN-TTM-05",
@@ -516,7 +516,7 @@
         }
       ],
       "source_quote": "Supplemental Financial Information - Free cash flow -- TTM Q3 2026: (42,357)",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) ($215,192.0M) + Proceeds from property and equipment sales and incentives ($4,535.0M) = $-42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) $215,192.0M + Proceeds from property and equipment sales and incentives $4,535.0M = -$42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

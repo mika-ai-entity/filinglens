@@ -26,7 +26,10 @@ from filinglens.deck_text_extractor import extract_claims_from_pdf
 from filinglens.html_report import build_json_evidence_report, build_report_csv, humanize_metric, render_html_report
 from filinglens.nemotron_client import DEFAULT_MODEL, DEFAULT_NEBIUS_BASE_URL, NemotronVLClient
 from filinglens.reg_g_auditor import ReconciliationBridge, RegGDeckAuditor, SlideClaim
-from filinglens.xbrl_engine import SECEdgarXBRLEngine
+from filinglens.xbrl_engine import METRIC_TAG_CHAINS, SECEdgarXBRLEngine
+
+METRIC_TAG_CHAINS_OCF = set(METRIC_TAG_CHAINS["operating_cash_flow"])
+METRIC_TAG_CHAINS_CAPEX = set(METRIC_TAG_CHAINS["capex"])
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "reports"
@@ -365,9 +368,12 @@ CORE_GAAP_METRICS: List[tuple] = [
     ("gross_profit", "Gross Profit"),
     ("gross_margin_pct", "Gross Margin"),
     ("operating_income", "Operating Income"),
+    ("operating_margin_pct", "Operating Margin"),
     ("net_income", "Net Income"),
     ("eps_diluted", "Diluted EPS"),
     ("operating_cash_flow", "Operating Cash Flow"),
+    ("capex", "Capital Expenditures"),
+    ("free_cash_flow", "Free Cash Flow"),
 ]
 
 BANK_GAAP_METRICS: List[tuple] = [
@@ -381,8 +387,84 @@ BANK_GAAP_METRICS: List[tuple] = [
 ]
 
 
+def _unique_tags(facts: List[Dict[str, Any]]) -> List[str]:
+    out: List[str] = []
+    for f in facts:
+        t = (f or {}).get("tag")
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
+def xbrl_attribution(res: Dict[str, Any]) -> Dict[str, Any]:
+    """Return analyst-facing XBRL attribution for a resolved metric.
+
+    Derived metrics (Gross Profit = Revenue - Cost of Revenue, margins, Free Cash Flow) are
+    attributed to their formula and ALL underlying SEC XBRL tags, never to a single numerator tag.
+    Period derivations (standalone Q4 = FY - 9M, standalone Q2/Q3 from YTD) keep the reported tag
+    and append the period formula.
+    """
+    key = res.get("metric") or ""
+    formula = str(res.get("formula") or "")
+    pf = res.get("primary_fact") or {}
+    comps = [c for c in (res.get("component_facts") or []) if c]
+    tags = _unique_tags(comps)
+    primary_tag = pf.get("tag")
+    derived = False
+    display = primary_tag or ""
+    if key == "gross_profit" and formula.startswith("revenue - cost_of_revenue") and len(tags) >= 2:
+        derived, display = True, f"Derived: {tags[0]} \u2212 {tags[1]}"
+    elif key == "gross_margin_pct" and formula:
+        if "revenue - cost_of_revenue" in formula and len(tags) >= 2:
+            derived, display = True, f"Derived: ({tags[0]} \u2212 {tags[1]}) / {tags[0]}"
+        elif len(tags) >= 2:
+            derived, display = True, f"Derived: {tags[0]} / {tags[1]}"
+    elif key == "operating_margin_pct" and len(tags) >= 2:
+        derived, display = True, f"Derived: {tags[0]} / {tags[1]}"
+    elif key == "free_cash_flow":
+        ocf_tags = _unique_tags([c for c in comps if c.get("tag") in METRIC_TAG_CHAINS_OCF])
+        capex_tags = _unique_tags([c for c in comps if c.get("tag") in METRIC_TAG_CHAINS_CAPEX])
+        if ocf_tags and capex_tags:
+            derived = True
+            display = f"Derived (Non-GAAP): {ocf_tags[0]} \u2212 {capex_tags[0]}"
+    if not derived and formula and primary_tag and ("YTD" in formula or formula.startswith("FY")):
+        display = f"{primary_tag} ({formula.replace('_', ' ')})"
+    if not display and formula:
+        display = formula
+    return {
+        "derived": derived,
+        "xbrl_tag_display": display,
+        "component_tags": tags if derived else ([primary_tag] if primary_tag else []),
+    }
+
+
+def _period_label(fy: int, fp: str) -> str:
+    return f"FY{fy}" if fp == "FY" else f"FY{str(fy)[-2:]} {fp}"
+
+
+def _safe_resolve(eng: SECEdgarXBRLEngine, t: str, key: str, fy: int, fp: str) -> Dict[str, Any]:
+    try:
+        return eng.resolve_metric(t, key, fy, fp).to_dict()
+    except Exception as exc:
+        return {"status": "ERROR", "metric": key, "value": None, "unit": "", "note": type(exc).__name__}
+
+
+def _yoy(cur: Optional[float], prior: Optional[float], unit: str) -> Dict[str, Any]:
+    if cur is None or prior is None:
+        return {"yoy_pct": None, "yoy_pp": None}
+    if unit == "pct":
+        return {"yoy_pct": None, "yoy_pp": round(cur - prior, 4)}
+    if prior == 0:
+        return {"yoy_pct": None, "yoy_pp": None}
+    # Growth vs a negative base is not meaningful as a signed percentage; leave blank.
+    if prior < 0:
+        return {"yoy_pct": None, "yoy_pp": None}
+    return {"yoy_pct": round((cur - prior) / prior * 100.0, 2), "yoy_pp": None}
+
+
 def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
-    """Resolve the latest 10-Q/10-K (or annual 10-K) period and sector-native GAAP metrics live from SEC EDGAR XBRL."""
+    """Resolve the latest 10-Q/10-K (or annual 10-K) period and sector-native GAAP metrics live from SEC EDGAR XBRL,
+    with derived-metric formula attribution, CapEx, Free Cash Flow, and prior-year (YoY) comparatives."""
     t = re.sub(r"[^A-Z0-9.\-]", "", ticker.upper().strip())
     if not t:
         raise HTTPException(status_code=400, detail="Ticker required")
@@ -401,20 +483,29 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
         raise HTTPException(status_code=502, detail=f"SEC EDGAR unavailable: {type(exc).__name__}")
     sector = eng.detect_sector(facts)
     metric_list = BANK_GAAP_METRICS if sector == "bank_financial" else CORE_GAAP_METRICS
+    prior_fy = fy - 1
     metrics: List[Dict[str, Any]] = []
     for key, label in metric_list:
-        try:
-            res = eng.resolve_metric(t, key, fy, fp).to_dict()
-        except Exception as exc:
-            res = {"status": "ERROR", "metric": key, "value": None, "unit": "", "note": type(exc).__name__}
+        res = _safe_resolve(eng, t, key, fy, fp)
+        prior = _safe_resolve(eng, t, key, prior_fy, fp)
         pf = res.get("primary_fact") or {}
-        metrics.append({
+        ppf = prior.get("primary_fact") or {}
+        attr = xbrl_attribution(res)
+        unit = res.get("unit") or ""
+        row = {
             "metric": key,
             "label": label,
             "status": res.get("status"),
             "value": res.get("value"),
-            "unit": res.get("unit"),
+            "unit": unit,
             "xbrl_tag": pf.get("tag"),
+            "xbrl_tag_display": attr["xbrl_tag_display"],
+            "derived": attr["derived"],
+            "component_tags": attr["component_tags"],
+            "component_facts": [
+                {k: c.get(k) for k in ("tag", "value", "start", "end", "accn", "form")}
+                for c in (res.get("component_facts") or [])
+            ],
             "form": pf.get("form"),
             "filed": pf.get("filed"),
             "period_end": pf.get("end"),
@@ -422,8 +513,30 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
             "sec_url": pf.get("sec_url"),
             "formula": res.get("formula"),
             "note": res.get("note", ""),
-        })
+            "prior_year": {
+                "fiscal_year": prior_fy,
+                "fiscal_period": fp,
+                "label": _period_label(prior_fy, fp),
+                "value": prior.get("value"),
+                "status": prior.get("status"),
+                "accession": ppf.get("accn"),
+                "sec_url": ppf.get("sec_url"),
+            },
+        }
+        row.update(_yoy(res.get("value"), prior.get("value"), unit))
+        if t == "COST" and key in {"gross_profit", "gross_margin_pct"} and attr["derived"]:
+            row["analyst_note"] = (
+                "Costco total revenue includes membership fees, so this gross profit / margin "
+                "(Total Revenue \u2212 Merchandise Costs) is higher than core merchandise gross margin."
+            )
+        if key == "free_cash_flow" and res.get("value") is not None:
+            row["analyst_note"] = (
+                "Free Cash Flow is a non-GAAP measure defined here as Operating Cash Flow \u2212 Capital Expenditures; "
+                "company-defined FCF may also deduct finance-lease principal or net proceeds."
+            )
+        metrics.append(row)
     resolved = sum(1 for m in metrics if m["value"] is not None)
+    prior_resolved = sum(1 for m in metrics if m["prior_year"]["value"] is not None)
     return {
         "kind": "live_edgar",
         "source": "SEC EDGAR XBRL companyfacts (data.sec.gov)",
@@ -434,43 +547,67 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
         "period_mode": prefer,
         "fiscal_year": fy,
         "fiscal_period": fp,
+        "period_label": _period_label(fy, fp),
+        "prior_year_label": _period_label(prior_fy, fp),
         "available_periods": available_periods,
         "metrics": metrics,
         "resolved_metrics": resolved,
+        "prior_year_resolved_metrics": prior_resolved,
         "total_metrics": len(metrics),
         "elapsed_sec": round(time.time() - started, 2),
     }
 
 
+def _csv_num(v: Any) -> str:
+    if v is None:
+        return ""
+    f = float(v)
+    return str(int(round(f))) if abs(f - round(f)) < 1e-9 else repr(f)
+
+
+def _fmt_snapshot_value(val: Any, unit: str) -> str:
+    if val is None:
+        return ""
+    if unit == "pct":
+        return f"{val:.2f}%"
+    if unit == "USD/shares":
+        return f"{'-' if val < 0 else ''}${abs(val):,.2f}"
+    sign = "-" if val < 0 else ""
+    return f"{sign}${abs(val) / 1e6:,.1f}M" if abs(val) >= 1e6 else f"{sign}${abs(val):,.0f}"
+
+
 def build_edgar_csv(snap: Dict[str, Any]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["Ticker", "Period", "Metric", "Claimed", "SEC XBRL", "Delta", "Status", "XBRL Tag", "Form", "Filed", "Accession", "SEC URL"])
+    w.writerow([
+        "Ticker", "Period", "Metric", "Claimed", "SEC XBRL", "Delta", "Status", "XBRL Tag", "Form", "Filed",
+        "Accession", "SEC URL", "sec_xbrl_usd", "Prior-Year Period", "Prior-Year SEC XBRL", "prior_year_usd",
+        "YoY %", "YoY pp", "Prior-Year Accession",
+    ])
     period_lbl = f"FY{snap['fiscal_year']} {snap['fiscal_period']}"
     for m in snap.get("metrics", []):
-        val = m.get("value")
         unit = m.get("unit") or ""
-        if val is None:
-            val_str = ""
-        elif unit == "pct":
-            val_str = f"{val:.2f}%"
-        elif unit == "USD/shares":
-            val_str = f"${val:,.2f}"
-        else:
-            val_str = f"${val / 1e6:,.1f}M" if abs(val) >= 1e6 else f"${val:,.0f}"
+        py = m.get("prior_year") or {}
         w.writerow([
             snap["ticker"],
             period_lbl,
             m.get("label") or humanize_metric(m.get("metric", "")),
             "",
-            val_str,
+            _fmt_snapshot_value(m.get("value"), unit),
             "",
             m.get("status") or "",
-            m.get("xbrl_tag") or m.get("formula") or "",
+            m.get("xbrl_tag_display") or m.get("xbrl_tag") or m.get("formula") or "",
             m.get("form") or "",
             m.get("filed") or "",
             m.get("accession") or "",
             m.get("sec_url") or "",
+            _csv_num(m.get("value")),
+            py.get("label") or "",
+            _fmt_snapshot_value(py.get("value"), unit),
+            _csv_num(py.get("value")),
+            "" if m.get("yoy_pct") is None else f"{m['yoy_pct']:+.2f}%",
+            "" if m.get("yoy_pp") is None else f"{m['yoy_pp']:+.2f} pp",
+            py.get("accession") or "",
         ])
     return buf.getvalue()
 

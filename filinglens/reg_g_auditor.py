@@ -258,13 +258,15 @@ class RegGDeckAuditor:
                     continue
 
                 def _fmt_money(v: float, unit: str) -> str:
+                    sign = "-" if v < 0 else ""
+                    a = abs(v)
                     if unit == "pct":
-                        return f"{v:.2f}%"
+                        return f"{sign}{a:.2f}%"
                     if unit == "USD/shares":
-                        return f"${v:,.2f}"
-                    if abs(v) >= 1e6:
-                        return f"${v / 1e6:,.1f}M"
-                    return f"${v:,.0f}"
+                        return f"{sign}${a:,.2f}"
+                    if a >= 1e6:
+                        return f"{sign}${a / 1e6:,.1f}M"
+                    return f"{sign}${a:,.0f}"
 
                 b_gaap, _ = normalize_numeric_value(bridge.gaap_raw, bridge.unit_hint or c.unit_hint)
                 b_nongaap, _ = normalize_numeric_value(bridge.non_gaap_raw, bridge.unit_hint or c.unit_hint)
@@ -315,7 +317,7 @@ class RegGDeckAuditor:
                         for a in norm_adjs:
                             sign = "−" if a["amount"] < 0 else "+"
                             lbl = a["label"].replace("Less: ", "").replace("Add back: ", "")
-                            adj_parts.append(f"{sign} {lbl} ({_fmt_money(abs(a['amount']), res.unit)})")
+                            adj_parts.append(f"{sign} {lbl} {_fmt_money(abs(a['amount']), res.unit)}")
                         bridge_str = f"{gaap_anchor_label} {_fmt_money(b_gaap, res.unit)} {' '.join(adj_parts)} = {_fmt_money(b_nongaap, res.unit)}"
                     else:
                         bridge_str = f"{gaap_anchor_label} {_fmt_money(b_gaap, res.unit)} = {_fmt_money(b_nongaap, res.unit)}"

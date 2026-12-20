@@ -297,9 +297,18 @@ def render_annotated_chart(
         tag = f"{b.label}: {b.pixel_height}px"
         tb = draw.textbbox((0, 0), tag, font=font_sm)
         tw, th = tb[2] - tb[0], tb[3] - tb[1]
-        tx = max(4, x + (w - tw) // 2)
-        ty = max(4, y - th - 10)
-        draw.rounded_rectangle([tx - 5, ty - 3, tx + tw + 5, ty + th + 3], radius=4, fill=(15, 23, 42, 220))
+        # Place the pixel-measurement pill INSIDE the bar, just below its top edge, so the
+        # issuer's printed value labels (drawn directly above each bar) stay fully legible.
+        if h >= th + 16:
+            tx = max(4, x + (w - tw) // 2)
+            ty = y + 8
+            pill_fill = (15, 23, 42, 200)
+        else:
+            # Short bar: float the pill well above the bar top, clearing the printed value label.
+            tx = max(4, min(img.width - tw - 6, x + (w - tw) // 2))
+            ty = max(4, y - th - 34)
+            pill_fill = (15, 23, 42, 220)
+        draw.rounded_rectangle([tx - 5, ty - 3, tx + tw + 5, ty + th + 3], radius=4, fill=pill_fill, outline=box_color, width=1)
         draw.text((tx, ty), tag, fill=(255, 255, 255, 255), font=font_sm)
 
     composed = Image.alpha_composite(img, overlay).convert("RGB")

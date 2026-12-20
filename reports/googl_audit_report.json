@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "3d9820eb46a42620fa6e66e3ba71a64385e48451ed56a34f2be9236ddf150248",
+  "evidence_sha256": "3d6bb0783784f659eee8bc94c61490e2f6213666dc65faa1ca72795a7e12c4c4",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "GOOGL",
@@ -8,7 +8,7 @@
     "sector": "corporate"
   },
   "document": {
-    "title": "Q3 2026 Earnings Slides (Internet/Cloud \u2014 GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, CV Truncated-Axis Detection)",
+    "title": "Q3 2026 Earnings Slides (Internet/Cloud \u2014 GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, Chart Scale Audit)",
     "file_name": "goog_q3_2026_slides.pdf",
     "pdf_sha256": "a6abe3de8a72a78c2347c60005f852ad297a492169ed6f169dc290f539f0cf59",
     "source": {
@@ -22,7 +22,7 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {
@@ -418,7 +418,7 @@
         }
       ],
       "source_quote": "Trailing Twelve Months Free Cash Flow \u2014 Free Cash Flow Q3'26: ($9,065) *Non-GAAP measure",
-      "explanation": "Reconciled to Slide 13 bridge: GAAP Operating Cash Flow $42,290.0M \u2212 Purchases of property and equipment (Capex) ($51,355.0M) = $-9,065.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 13 bridge: GAAP Operating Cash Flow $42,290.0M \u2212 Purchases of property and equipment (Capex) $51,355.0M = -$9,065.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "GOOGL-Q2-02",
@@ -451,7 +451,7 @@
         }
       ],
       "source_quote": "Trailing Twelve Months Free Cash Flow \u2014 Free Cash Flow Q2'26: ($5,855) *Non-GAAP measure",
-      "explanation": "Reconciled to Slide 13 bridge: GAAP Operating Cash Flow $39,069.0M \u2212 Purchases of property and equipment (Capex) ($44,924.0M) = $-5,855.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 13 bridge: GAAP Operating Cash Flow $39,069.0M \u2212 Purchases of property and equipment (Capex) $44,924.0M = -$5,855.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

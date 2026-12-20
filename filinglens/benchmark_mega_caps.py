@@ -230,17 +230,17 @@ def run_msft_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         entity_name="Microsoft Corporation",
         cik=info["cik10"],
         sector="corporate",
-        document_title="FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, CV Lie Factor)",
+        document_title="FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, Chart Scale Audit)",
         pdf_path=data_path("pdfs/msft_fy27_q1_slides.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+        mode="deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
         claims=results,
         chart_audits=charts,
     )
     previews = _chart_previews([
-        ("Microsoft FY27 Q1 Slide 7 - Agents and Infra Segment Revenue (CV Annotated)", ai_audit,
+        ("Microsoft FY27 Q1 Slide 7 - Agents and Infra Segment Revenue (Scale Audit Annotated)", ai_audit,
          "Segment chart (geometry only; segment revenue is not a consolidated XBRL fact). Each column is drawn from a zero baseline to the segment revenue label ($61.7B to $76.8B); operating income is shown as a darker band inside the column."),
-        ("Microsoft FY27 Q1 Slide 10 - Devices and Consumer Segment Revenue (CV Annotated)", dc_audit,
+        ("Microsoft FY27 Q1 Slide 10 - Devices and Consumer Segment Revenue (Scale Audit Annotated)", dc_audit,
          "Segment chart (geometry only). Column heights track the segment revenue labels ($16.0B, $16.8B, $15.4B, $15.4B, $15.5B) from a zero baseline."),
     ])
     previews += [
@@ -337,10 +337,10 @@ def run_amzn_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         entity_name="Amazon.com, Inc.",
         cik=info["cik10"],
         sector="corporate",
-        document_title="Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, CV Lie Factor)",
+        document_title="Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, Chart Scale Audit)",
         pdf_path=data_path("pdfs/amzn_q3_2026_webslides.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="deterministic (live SEC EDGAR XBRL incl. TTM durations + Reg G bridge + CV geometry)",
+        mode="deterministic (live SEC EDGAR XBRL incl. TTM durations + Reg G bridge + chart scale audit)",
         claims=results,
         chart_audits=audits,
     )
@@ -351,7 +351,7 @@ def run_amzn_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         "Trailing-twelve-month net income; TTM Q3'26 $134,779M matches the twelve-month XBRL duration ending 2026-09-30.",
     ]
     previews = _chart_previews([
-        (f"Amazon Q3 2026 Slide {int(s[0])} - {s[1]} (CV Annotated)", a, cap)
+        (f"Amazon Q3 2026 Slide {int(s[0])} - {s[1]} (Scale Audit Annotated)", a, cap)
         for s, a, cap in zip(specs, audits, captions)
     ])
     previews += [

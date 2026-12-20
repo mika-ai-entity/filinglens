@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "b18f6df5ce75d247df73290346dda6044029148977878255c6d441f8846919d0",
+  "evidence_sha256": "718bf40d6a319e2aa835e7154b404d0b3f373ddaa579dc83e54f5e9dd1c85525",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "NVDA",
@@ -8,7 +8,7 @@
     "sector": "corporate"
   },
   "document": {
-    "title": "2026 Non-Deal Roadshow & FY26 Results Audit (Gold Standard)",
+    "title": "2026 Non-Deal Roadshow & FY26 Results Audit (SEC XBRL Verified)",
     "file_name": "nvda_2026_ndr.pdf",
     "pdf_sha256": "08d029d2246f1793b71d9a96a98a1205e62433e8baa78ea553ec88d88381e3e1"
   },
@@ -221,7 +221,7 @@
         }
       ],
       "source_quote": "FY26 Non-GAAP Gross Margin 71.3% (reconciled in appendix table)",
-      "explanation": "Reconciled to Slide 8 bridge: GAAP 71.10% + Stock-based compensation & acquisition-related intangibles (0.20%) = 71.30% (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 8 bridge: GAAP 71.10% + Stock-based compensation & acquisition-related intangibles 0.20% = 71.30% (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

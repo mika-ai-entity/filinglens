@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "47be20285715f61596915026e8381aed4d487f23ec4accd70b6f5bfcd4e8c9f1",
+  "evidence_sha256": "a45c792a155c7a39948970a1b9e4004b5032fd0692515eaa7c7c672dea8eff5e",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "META",
@@ -8,7 +8,7 @@
     "sector": "corporate"
   },
   "document": {
-    "title": "Q3 2026 Earnings Presentation (Internet/Platforms \u2014 GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, CV Lie Factor)",
+    "title": "Q3 2026 Earnings Presentation (Internet/Platforms \u2014 GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, Chart Scale Audit)",
     "file_name": "meta_q3_2026_slides.pdf",
     "pdf_sha256": "37cb7db71efeb7e8fc65d30751fb5dff991523f22a88390bc099ea80acb6a65b",
     "source": {
@@ -22,7 +22,7 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + CV geometry)",
+    "mode": "deterministic (live SEC EDGAR XBRL + Reg G cross-slide bridge + chart scale audit)",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {
@@ -477,7 +477,7 @@
         }
       ],
       "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q3'26: (2,120) (non-GAAP)",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $32,786.0M \u2212 Purchases of property and equipment (Capex) ($33,942.0M) \u2212 Principal payments on finance leases ($964.0M) = $-2,120.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $32,786.0M \u2212 Purchases of property and equipment (Capex) $33,942.0M \u2212 Principal payments on finance leases $964.0M = -$2,120.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "META-Q2-03",
@@ -515,7 +515,7 @@
         }
       ],
       "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q2'26: 784 (non-GAAP)",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $31,862.0M \u2212 Purchases of property and equipment (Capex) ($30,116.0M) \u2212 Principal payments on finance leases ($962.0M) = $784.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $31,862.0M \u2212 Purchases of property and equipment (Capex) $30,116.0M \u2212 Principal payments on finance leases $962.0M = $784.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

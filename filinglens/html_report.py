@@ -149,7 +149,11 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
         bullets.append({
             "kind": "green",
             "title": "Chart Scale Integrity",
-            "text": f"All {len(charts)} audited bar chart{'s' if len(charts) != 1 else ''} pass Honest Scale verification ({', '.join(lfs[:4])}); zero truncated-axis alerts.",
+            "text": (
+                f"The 1 audited bar chart passed Honest Scale verification ({', '.join(lfs[:4])}); zero truncated-axis alerts."
+                if len(charts) == 1 else
+                f"All {len(charts)} audited bar charts passed Honest Scale verification ({', '.join(lfs[:4])}); zero truncated-axis alerts."
+            ),
         })
     else:
         bullets.append({
@@ -169,11 +173,27 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
             "text": f"{disc} of {total_claims} extracted claims show a material variance vs. SEC EDGAR XBRL filings.",
         })
     elif total_claims > 0:
-        derived_q4 = sum(1 for c in claims if c.get("xbrl_status") == "DERIVED_Q4")
-        derived_ytd = sum(1 for c in claims if str(c.get("xbrl_status", "")).startswith("DERIVED_") and c.get("xbrl_status") != "DERIVED_Q4")
+        def _is_ng(c: Dict[str, Any]) -> bool:
+            return str(c.get("basis", "")).lower().startswith("non")
+
+        gaap_claims = [c for c in claims if not _is_ng(c)]
+        gaap_q4 = [c for c in gaap_claims if c.get("xbrl_status") == "DERIVED_Q4"]
+        ng_q4 = [c for c in claims if _is_ng(c) and c.get("xbrl_status") == "DERIVED_Q4"]
+        gaap_fy = [c for c in gaap_claims if c.get("xbrl_status") != "DERIVED_Q4" and str(c.get("fiscal_period", "")).upper() == "FY"]
+        derived_ytd = sum(
+            1 for c in gaap_claims
+            if str(c.get("xbrl_status", "")).startswith("DERIVED_") and c.get("xbrl_status") != "DERIVED_Q4"
+        )
         extra = ""
-        if derived_q4:
-            extra = f" (includes {derived_q4} standalone Q4 FY−9M derivation{'s' if derived_q4 != 1 else ''})"
+        if gaap_q4:
+            parts = [f"{len(gaap_q4)} standalone Q4 (FY−9M) GAAP derivation{'s' if len(gaap_q4) != 1 else ''}"]
+            mixed = len(gaap_q4) < len(gaap_claims) or bool(ng_q4)
+            if mixed and gaap_fy:
+                fy_labels = sorted({f"FY{str(c.get('fiscal_year', ''))[-2:]}" for c in gaap_fy})
+                parts.append(f"{len(gaap_fy)} full-year {'/'.join(fy_labels)} GAAP")
+            if mixed and ng_q4:
+                parts.append(f"{len(ng_q4)} Q4 Non-GAAP")
+            extra = " (includes " + " + ".join(parts) + ")"
         elif derived_ytd:
             extra = f" (includes {derived_ytd} YTD-differenced quarterly cash-flow derivation{'s' if derived_ytd != 1 else ''})"
         bullets.append({
@@ -216,6 +236,17 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
     return bullets[:3]
 
 
+def _csv_raw_number(v: Any) -> str:
+    """Raw numeric value (base units, e.g. USD dollars) for Excel modelling; blank if missing."""
+    if v is None or v == "":
+        return ""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return ""
+    return str(int(round(f))) if abs(f - round(f)) < 1e-6 else repr(round(f, 6))
+
+
 def build_report_csv(report: Dict[str, Any]) -> str:
     """Serialize audited claims from a report dict to analyst-ready CSV."""
     buf = io.StringIO()
@@ -233,6 +264,8 @@ def build_report_csv(report: Dict[str, Any]) -> str:
         "XBRL Tag",
         "Accession",
         "SEC URL",
+        "claimed_usd",
+        "sec_xbrl_usd",
     ])
     for c in report.get("claims", []):
         scale = _detect_claimed_scale(c.get("claimed_raw"), c.get("xbrl_unit", "USD"))
@@ -250,6 +283,8 @@ def build_report_csv(report: Dict[str, Any]) -> str:
             c.get("xbrl_tag") or "",
             c.get("xbrl_accn") or "",
             c.get("xbrl_sec_url") or "",
+            _csv_raw_number(c.get("claimed_value")),
+            _csv_raw_number(c.get("xbrl_value")),
         ])
     return buf.getvalue()
 
@@ -597,7 +632,7 @@ def render_html_report(
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn btn-primary" type="button" onclick="exportCsv()">Export CSV</button>
+        <button class="btn btn-primary export-csv-btn" type="button" onclick="exportCsv()">Export CSV</button>
       </div>
     </div>
 
@@ -644,7 +679,6 @@ def render_html_report(
         <div class="panel">
           <div class="panel-head">
             <h2>Claim-by-Claim SEC EDGAR XBRL &amp; Reg G Audit</h2>
-            <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
           </div>
           <div class="table-wrap"><table>
             <thead>
@@ -685,7 +719,7 @@ def render_html_report(
       <span id="lightboxTitle">Slide Preview</span>
       <button class="lightbox-close" type="button" onclick="closeLightbox()">Close (Esc)</button>
     </div>
-    <img id="lightboxImg" src="" alt="Full resolution slide" />
+    <img id="lightboxImg" alt="Full resolution slide" />
   </div>
 
 <script>
