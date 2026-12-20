@@ -133,22 +133,28 @@ def compute_tufte_lie_factor(
                 }
             )
 
-    if 0.95 <= lf <= 1.05:
+    if lf < 0.95:
+        status = "COMPRESSED_UNDERSTATED_SCALE"
+        note = (
+            f"Lie Factor {lf:.2f}x indicates a compressed or understated visual scale (< 0.95x). "
+            f"Data grows {eff_data*100:.1f}% ({lo.label}->{hi.label}) while bar height grows {eff_graphic*100:.1f}%."
+        )
+    elif 0.95 <= lf <= 1.05:
         status = "HONEST_SCALE"
         note = (
             f"Lie Factor {lf:.2f}x is within Tufte's honest range [0.95, 1.05]: "
             f"visual bar heights accurately reflect data proportions ({lo.label}={lo.data_value:g} vs {hi.label}={hi.data_value:g})."
         )
-    elif lf >= 1.50 or lf <= 0.67:
-        status = "TRUNCATED_AXIS_DISTORTION"
-        note = (
-            f"ALERT: Lie Factor {lf:.2f}x indicates severe visual distortion (likely truncated or non-linear y-axis). "
-            f"Data grows {eff_data*100:.1f}% ({lo.label}->{hi.label}) while bar height grows {eff_graphic*100:.1f}%."
-        )
-    else:
+    elif lf <= 1.50:
         status = "MILD_VISUAL_DISTORTION"
         note = (
-            f"Lie Factor {lf:.2f}x falls outside [0.95, 1.05] (mild distortion or slight baseline offset)."
+            f"Lie Factor {lf:.2f}x falls in (1.05, 1.50] (mild distortion or slight baseline offset)."
+        )
+    else:
+        status = "TRUNCATED_AXIS_DISTORTION"
+        note = (
+            f"ALERT: Lie Factor {lf:.2f}x (> 1.50x) indicates truncated-axis distortion. "
+            f"Data grows {eff_data*100:.1f}% ({lo.label}->{hi.label}) while bar height grows {eff_graphic*100:.1f}%."
         )
 
     return LieFactorAudit(

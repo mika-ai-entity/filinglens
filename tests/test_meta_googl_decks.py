@@ -80,7 +80,8 @@ def test_meta_audit_report(engine: SECEdgarXBRLEngine) -> None:
     fcf = verdicts["META-Q3-09"]
     assert fcf["verdict"] == "VERIFIED_NON_GAAP_RECONCILED"
     assert fcf["claimed_value"] == -2_120_000_000
-    assert fcf["reg_g_adjustments"][0]["amount"] == -964_000_000
+    assert fcf["reg_g_adjustments"][0]["amount"] == -33_942_000_000
+    assert fcf["reg_g_adjustments"][1]["amount"] == -964_000_000
     charts = report["chart_audits"]
     assert len(charts) == 3 and all(c["status"] == "HONEST_SCALE" for c in charts)
     assert [len(c["bars"]) for c in charts] == [9, 9, 4]
@@ -159,7 +160,7 @@ def test_benchmark_scorecard_five_decks(engine: SECEdgarXBRLEngine) -> None:
     assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN"]
     t = card["totals"]
     assert t["decks"] == 8
-    assert t["claims"] == 114
+    assert t["claims"] == 113
     assert t["gaap_verified"] == 97
     assert t["non_gaap_reconciled"] == 16
     assert t["discrepancies"] == 0

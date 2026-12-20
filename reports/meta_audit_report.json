@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "280a2810a7c988c0fdc92e1e34102ded1417ac1b311ce8e7403151e7abcd41d6",
+  "evidence_sha256": "47be20285715f61596915026e8381aed4d487f23ec4accd70b6f5bfcd4e8c9f1",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "META",
@@ -458,7 +458,7 @@
       "delta_abs": -963000000.0,
       "delta_pct": -83.2325,
       "xbrl_status": "DERIVED_Q3_FROM_YTD",
-      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_tag": "OCF - Capex (derived)",
       "xbrl_accn": "0001628280-26-066773",
       "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
       "xbrl_formula": "operating_cash_flow - capex",
@@ -466,13 +466,18 @@
       "reg_g_gaap_prominent": true,
       "reg_g_adjustments": [
         {
-          "label": "Less: Principal payments on finance leases (Slide 15)",
+          "label": "Less: Purchases of property and equipment (Capex)",
+          "amount": -33942000000.0,
+          "unit": "USD"
+        },
+        {
+          "label": "Less: Principal payments on finance leases",
           "amount": -964000000.0,
           "unit": "USD"
         }
       ],
       "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q3'26: (2,120) (non-GAAP)",
-      "explanation": "Reconciled to Slide 15 bridge (GAAP -1,157,000,000.00 + adjustments -964,000,000.00 = -2,120,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $32,786.0M \u2212 Purchases of property and equipment (Capex) ($33,942.0M) \u2212 Principal payments on finance leases ($964.0M) = $-2,120.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "META-Q2-03",
@@ -491,7 +496,7 @@
       "delta_abs": -962000000.0,
       "delta_pct": -55.0974,
       "xbrl_status": "DERIVED_Q2_FROM_YTD",
-      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_tag": "OCF - Capex (derived)",
       "xbrl_accn": "0001628280-26-050705",
       "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050705/0001628280-26-050705-index.htm",
       "xbrl_formula": "operating_cash_flow - capex",
@@ -499,13 +504,18 @@
       "reg_g_gaap_prominent": true,
       "reg_g_adjustments": [
         {
-          "label": "Less: Principal payments on finance leases (Slide 15)",
+          "label": "Less: Purchases of property and equipment (Capex)",
+          "amount": -30116000000.0,
+          "unit": "USD"
+        },
+        {
+          "label": "Less: Principal payments on finance leases",
           "amount": -962000000.0,
           "unit": "USD"
         }
       ],
       "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q2'26: 784 (non-GAAP)",
-      "explanation": "Reconciled to Slide 15 bridge (GAAP 1,746,000,000.00 + adjustments -962,000,000.00 = 784,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $31,862.0M \u2212 Purchases of property and equipment (Capex) ($30,116.0M) \u2212 Principal payments on finance leases ($962.0M) = $784.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

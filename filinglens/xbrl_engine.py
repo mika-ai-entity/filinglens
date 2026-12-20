@@ -59,6 +59,13 @@ METRIC_TAG_CHAINS: Dict[str, List[str]] = {
     "gross_profit": [
         "GrossProfit",
     ],
+    "cost_of_revenue": [
+        "CostOfGoodsAndServicesSold",
+        "CostOfRevenue",
+        "CostOfGoodsSold",
+        "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization",
+        "CostOfSales",
+    ],
     "operating_income": [
         "OperatingIncomeLoss",
     ],
@@ -668,12 +675,8 @@ class SECEdgarXBRLEngine:
                     )
         return None
 
-    def get_latest_reported_period(self, ticker: str) -> Tuple[int, str]:
-        """Return the most recent (fiscal_year, fiscal_period) available in SEC EDGAR companyfacts.
-
-        Prefers the latest audited 10-K FY when present; falls back to the latest 10-Q quarter
-        for newly listed or recently reorganized issuers that have only filed 10-Qs under their CIK.
-        """
+    def get_available_latest_periods(self, ticker: str) -> Dict[str, Optional[Dict[str, Any]]]:
+        """Return both the latest filed period (10-Q or 10-K) and latest annual 10-K period."""
         facts = self.get_companyfacts(ticker)
         us_gaap = facts.get("facts", {}).get("us-gaap", {})
         probe_tags = [
@@ -682,8 +685,8 @@ class SECEdgarXBRLEngine:
             "RevenueFromContractWithCustomerExcludingAssessedTax",
             "RevenuesNetOfInterestExpense",
         ]
-        latest_fy: Optional[Tuple[date, int]] = None
-        latest_q: Optional[Tuple[date, int, str]] = None
+        latest_fy: Optional[Tuple[date, date, int, str]] = None
+        latest_q: Optional[Tuple[date, date, int, str, str]] = None
 
         for tag in probe_tags:
             tag_obj = us_gaap.get(tag)
@@ -692,24 +695,75 @@ class SECEdgarXBRLEngine:
             for row in tag_obj.get("units", {}).get("USD", []):
                 form = str(row.get("form", ""))
                 e = parse_date(row.get("end"))
+                filed = parse_date(row.get("filed")) or date(1970, 1, 1)
                 d = self._duration_days(row)
                 if not e or d is None:
                     continue
                 if form.startswith("10-K") and 348 <= d <= 382:
                     fy_year = e.year - 1 if (e.month == 1 and e.day <= 7) else e.year
-                    if latest_fy is None or e > latest_fy[0]:
-                        latest_fy = (e, fy_year)
+                    cand = (e, filed, fy_year, form)
+                    if latest_fy is None or (e, filed) > (latest_fy[0], latest_fy[1]):
+                        latest_fy = cand
                 elif form.startswith("10-Q") and 70 <= d <= 105:
                     fp = str(row.get("fp", "")).upper()
                     if fp in {"Q1", "Q2", "Q3"}:
                         fy_val = int(row["fy"]) if row.get("fy") else e.year
-                        if latest_q is None or e > latest_q[0]:
-                            latest_q = (e, fy_val, fp)
+                        # Guard against prior-year comparative rows carrying current filing's fy
+                        if abs(e.year - fy_val) > 1:
+                            continue
+                        cand_q = (e, filed, fy_val, fp, form)
+                        if latest_q is None or (e, filed) > (latest_q[0], latest_q[1]):
+                            latest_q = cand_q
 
-        if latest_fy is not None:
-            return latest_fy[1], "FY"
-        if latest_q is not None:
-            return latest_q[1], latest_q[2]
+        annual_info = (
+            {
+                "fiscal_year": latest_fy[2],
+                "fiscal_period": "FY",
+                "form": latest_fy[3],
+                "period_end": latest_fy[0].isoformat(),
+                "filed": latest_fy[1].isoformat(),
+            }
+            if latest_fy is not None
+            else None
+        )
+        quarterly_info = (
+            {
+                "fiscal_year": latest_q[2],
+                "fiscal_period": latest_q[3],
+                "form": latest_q[4],
+                "period_end": latest_q[0].isoformat(),
+                "filed": latest_q[1].isoformat(),
+            }
+            if latest_q is not None
+            else None
+        )
+        if latest_q is not None and (latest_fy is None or latest_q[0] > latest_fy[0]):
+            latest_filing = quarterly_info
+        else:
+            latest_filing = annual_info or quarterly_info
+        return {
+            "latest_filing": latest_filing,
+            "latest_annual": annual_info,
+            "latest_quarterly": quarterly_info,
+        }
+
+    def get_latest_reported_period(self, ticker: str, prefer: str = "latest") -> Tuple[int, str]:
+        """Return the most recent (fiscal_year, fiscal_period) available in SEC EDGAR companyfacts.
+
+        prefer="latest" (default): returns the most recently ended 10-Q or 10-K period.
+        prefer="annual": returns the latest audited 10-K FY (falling back to 10-Q if no 10-K exists).
+        prefer="quarterly": returns the latest 10-Q quarter (falling back to 10-K if no 10-Q exists).
+        """
+        avail = self.get_available_latest_periods(ticker)
+        p = (prefer or "latest").lower().strip()
+        if p in {"annual", "10-k", "fy"}:
+            chosen = avail["latest_annual"] or avail["latest_filing"]
+        elif p in {"quarterly", "10-q", "q"}:
+            chosen = avail["latest_quarterly"] or avail["latest_filing"]
+        else:
+            chosen = avail["latest_filing"]
+        if chosen is not None:
+            return int(chosen["fiscal_year"]), str(chosen["fiscal_period"])
         return date.today().year - 1, "FY"
 
     @staticmethod
@@ -1001,6 +1055,17 @@ class SECEdgarXBRLEngine:
         sector = self.detect_sector(facts)
 
         if sector == "bank_financial" and metric in BANK_NON_APPLICABLE_METRICS:
+            if metric in {"operating_income", "operating_margin_pct"}:
+                bank_reason = (
+                    "banks present an unclassified income statement (Net Interest Income + "
+                    "Noninterest Income minus Provision and Noninterest Expense = Pre-Tax Income) "
+                    "rather than a corporate Operating Income subtotal"
+                )
+            else:
+                bank_reason = (
+                    "banks report Net Interest Income and Noninterest Income rather than "
+                    "Cost of Goods Sold or Gross Margin"
+                )
             return XBRLResolution(
                 status="NOT_APPLICABLE_FOR_SECTOR",
                 ticker=info["ticker"],
@@ -1014,8 +1079,7 @@ class SECEdgarXBRLEngine:
                 unit="N/A",
                 note=(
                     f"Metric {metric!r} is not applicable to bank/financial issuer "
-                    f"{entity_name} (banks report Net Interest Income + Noninterest Income "
-                    f"rather than Cost of Goods Sold / Gross Margin)."
+                    f"{entity_name} ({bank_reason})."
                 ),
             )
 
@@ -1198,6 +1262,44 @@ class SECEdgarXBRLEngine:
                     ),
                 )
 
+        if metric == "gross_profit":
+            rev_rows = self._extract_rows_for_metric(facts, "revenue")
+            cogs_rows = self._extract_rows_for_metric(facts, "cost_of_revenue")
+            rev_fact = self._select_duration_fact(cik10, rev_rows, fy_start, fy_end, period)
+            if rev_fact is not None:
+                cogs_fact = self._select_duration_fact(
+                    cik10,
+                    cogs_rows,
+                    fy_start,
+                    fy_end,
+                    period,
+                    required_accn=rev_fact.accn,
+                    required_start=rev_fact.start,
+                    required_end=rev_fact.end,
+                )
+                if cogs_fact is not None:
+                    gp_val = round(rev_fact.value - cogs_fact.value, 6)
+                    return XBRLResolution(
+                        status="OK",
+                        ticker=info["ticker"],
+                        cik=cik10,
+                        entity_name=entity_name,
+                        sector=sector,
+                        metric=metric,
+                        fiscal_year=fiscal_year,
+                        fiscal_period=period,
+                        value=gp_val,
+                        unit=rev_fact.unit,
+                        primary_fact=rev_fact,
+                        component_facts=[rev_fact, cogs_fact],
+                        formula="revenue - cost_of_revenue",
+                        note=(
+                            f"Derived Gross Profit = {rev_fact.tag} ({rev_fact.value:,.0f}) "
+                            f"- {cogs_fact.tag} ({cogs_fact.value:,.0f}) "
+                            f"[matched accn={rev_fact.accn}, period={rev_fact.start}..{rev_fact.end}]."
+                        ),
+                    )
+
         if metric == "operating_income":
             pretax_rows = self._extract_rows_for_metric(facts, "pretax_income")
             pretax_fact = self._select_duration_fact(cik10, pretax_rows, fy_start, fy_end, period)
@@ -1350,6 +1452,42 @@ class SECEdgarXBRLEngine:
             )
 
         num_fact = self._select_duration_fact(cik10, num_rows, fy_start, fy_end, period)
+        if not num_fact and num_metric == "gross_profit":
+            den_fact_fb = self._select_duration_fact(cik10, den_rows, fy_start, fy_end, period)
+            if den_fact_fb and den_fact_fb.value != 0:
+                cogs_rows = self._extract_rows_for_metric(facts, "cost_of_revenue")
+                cogs_fact = self._select_duration_fact(
+                    cik10,
+                    cogs_rows,
+                    fy_start,
+                    fy_end,
+                    period,
+                    required_accn=den_fact_fb.accn,
+                    required_start=den_fact_fb.start,
+                    required_end=den_fact_fb.end,
+                )
+                if cogs_fact is not None:
+                    gp_val = den_fact_fb.value - cogs_fact.value
+                    ratio = round((gp_val / den_fact_fb.value) * 100.0, 4)
+                    return XBRLResolution(
+                        status="OK",
+                        ticker=ticker,
+                        cik=cik10,
+                        entity_name=entity_name,
+                        sector=sector,
+                        metric=metric,
+                        fiscal_year=fiscal_year,
+                        fiscal_period=period,
+                        value=ratio,
+                        unit="pct",
+                        primary_fact=den_fact_fb,
+                        component_facts=[den_fact_fb, cogs_fact],
+                        formula="((revenue - cost_of_revenue) / revenue) * 100",
+                        note=(
+                            f"Derived Gross Margin from {den_fact_fb.tag} - {cogs_fact.tag} "
+                            f"(verified identical accn={den_fact_fb.accn}, period={den_fact_fb.start}..{den_fact_fb.end})."
+                        ),
+                    )
         if not num_fact:
             return XBRLResolution(
                 status="NOT_FOUND",

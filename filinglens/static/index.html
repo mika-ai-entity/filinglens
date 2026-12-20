@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>FL</text></svg>" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>FilingLens — Multimodal SEC EDGAR Deck Auditor</title>
+<title>FilingLens — SEC EDGAR Earnings Deck &amp; Chart Scale Auditor</title>
 <style>
   :root {
     --bg: #0b1120; --surface: #111827; --card: #1e293b; --border: #334155;
@@ -22,18 +22,19 @@
     background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; font-size: 20px; box-shadow: 0 6px 20px #0ea5e955; }
   h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
   .tagline { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .health { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .health { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
   .chip { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
     display: inline-flex; align-items: center; gap: 6px; color: #cbd5e1; white-space: nowrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
   .dot.on { background: var(--green); box-shadow: 0 0 8px #10b981aa; }
   .dot.off { background: var(--amber); }
-  h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 24px 0 12px; }
+  h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 26px 0 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
   .decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .deck.stress { border-style: dashed; }
   .deck.stress .k { color: #fca5a5; }
-  .score-link { font-size: 12px; margin-left: 12px; text-transform: none; letter-spacing: 0; }
-  .score-link a { color: var(--accent); text-decoration: none; }
+  .score-link { font-size: 12px; text-transform: none; letter-spacing: 0; }
+  .score-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .score-link a:hover { text-decoration: underline; }
   .deck { text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 16px 18px; color: var(--text); transition: border-color .15s, transform .15s; font: inherit; }
   .deck:hover { border-color: #475569; transform: translateY(-1px); }
@@ -42,32 +43,41 @@
   .deck .t { font-size: 17px; font-weight: 700; margin-top: 4px; }
   .deck .s { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .deck .m { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .deck .meta-row { font-size: 11.5px; color: #cbd5e1; margin-top: 10px; padding-top: 8px; border-top: 1px solid #1f2a3d; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .deck .meta-alert { color: #fca5a5; font-weight: 600; }
+  .deck .meta-ok { color: #6ee7b7; }
   .mini { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #0f172a; border: 1px solid var(--border); color: #cbd5e1; }
   .mini.g { color: #6ee7b7; border-color: #10b98155; }
   .mini.r { color: #fca5a5; border-color: #ef444455; }
   .mini.b { color: #93c5fd; border-color: #3b82f655; }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-  form.runner { display: grid; grid-template-columns: 1.4fr 0.6fr 1.3fr auto; gap: 12px; align-items: end; }
+  form.runner { display: grid; grid-template-columns: 1.4fr 0.6fr 1.2fr auto; gap: 12px; align-items: end; }
   label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  input[type=text], select, input[type=file] { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
-  input[type=file] { padding: 7px 10px; }
-  input[type=file]::file-selector-button { background: var(--card); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 5px 10px; margin-right: 10px; cursor: pointer; }
-  button.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: white; border: 0; border-radius: 10px;
-    padding: 11px 20px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
-  button.primary:disabled { opacity: .6; cursor: progress; }
+  input[type=text], input[type=file], input[type=number], select {
+    width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px;
+  }
+  input[type=file] { padding: 8px; font-size: 13px; }
+  button.primary { background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: white; border: none;
+    border-radius: 10px; padding: 11px 20px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  button.primary:disabled { opacity: 0.5; cursor: progress; }
+  .btn-sm { background: #0f172a; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.active { border-color: var(--accent); background: #0c4a6e; color: #fff; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
-  .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 12px; }
-  .viewer-title { font-size: 18px; font-weight: 700; }
-  .viewer-actions a { color: var(--accent); font-size: 13px; text-decoration: none; margin-left: 14px; }
-  .frame-wrap { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg); }
-  iframe { width: 100%; height: 1180px; border: 0; display: block; background: var(--bg); }
-  .live { margin-top: 14px; }
-  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+  .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 10px; flex-wrap: wrap; }
+  .viewer-title { font-weight: 700; font-size: 16px; }
+  .viewer-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .viewer-actions a { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .viewer-actions a:hover { text-decoration: underline; }
+  .frame-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  iframe#viewer { width: 100%; height: 920px; border: 0; background: #0b1120; display: block; }
+  .live { margin-top: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
   .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-  .kpi .v { font-size: 26px; font-weight: 800; margin-top: 4px; }
+  .kpi .l { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .kpi .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
     padding: 10px 10px; border-bottom: 1px solid var(--border); }
@@ -80,8 +90,39 @@
   .previews { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
   .previews img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: white; }
   .muted { color: var(--muted); }
-  footer { margin-top: 26px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-  @media (max-width: 980px) { .decks, .kpis, .previews { grid-template-columns: 1fr; } form.runner { grid-template-columns: 1fr; } }
+
+  /* Canvas Chart Measurement Tool */
+  .insp-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
+  .insp-drop { border: 1.5px dashed var(--border); border-radius: 12px; padding: 12px 14px; background: #0f172a; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .insp-drop.over { border-color: var(--accent); background: #0c192d; }
+  .insp-drop input[type=file] { width: auto; max-width: 260px; font-size: 12px; padding: 6px 8px; }
+  .insp-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .insp-presets button { font: inherit; font-size: 12px; cursor: pointer; color: #cbd5e1; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
+  .insp-presets button:hover { border-color: var(--accent); color: #fff; }
+  .insp-stage { position: relative; background: #020617; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  #inspCanvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
+  .insp-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .insp-bar button { font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: #cbd5e1; }
+  .insp-bar button.active { border-color: var(--accent); color: #fff; background: #0c4a6e; }
+  .insp-bar button.a.active { border-color: #22d3ee; background: #164e63; }
+  .insp-bar button.b.active { border-color: #f472b6; background: #831843; }
+  .insp-readout { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .insp-readout .grp { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .insp-readout .grp h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .insp-readout .grp.a h3 { color: #22d3ee; }
+  .insp-readout .grp.b h3 { color: #f472b6; }
+  .insp-px { font-family: ui-monospace, Menlo, monospace; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .insp-result { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .lf-value { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .lf-verdict { display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+  .lf-bars { display: flex; align-items: flex-end; gap: 22px; height: 110px; margin-top: 6px; padding: 0 6px; border-bottom: 2px solid #475569; }
+  .lf-bar { width: 54px; border-radius: 4px 4px 0 0; position: relative; min-height: 2px; }
+  .lf-bar span { position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: #cbd5e1; }
+  .lf-barlbl { display: flex; gap: 22px; padding: 4px 6px 0; font-size: 11px; color: var(--muted); }
+  .formula { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #93c5fd; word-break: break-word; }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid #1f2a3d; }
+  @media (max-width: 980px) { .decks, .kpis, .previews, .insp-grid { grid-template-columns: 1fr; } form.runner { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -91,51 +132,101 @@
       <div class="logo">FL</div>
       <div>
         <h1>FilingLens</h1>
-        <div class="tagline">Investor-deck claims audited against live SEC EDGAR XBRL · Reg G cross-slide reconciliation · Deterministic CV Tufte Lie Factor</div>
+        <div class="tagline">Cross-check earnings deck claims against live SEC EDGAR XBRL · Reg G Non-GAAP bridges · Chart Scale Audit</div>
       </div>
     </div>
-    <div class="health" id="health"><span class="chip"><span class="dot"></span>Checking engines…</span></div>
+    <div class="health" id="health"><span class="chip"><span class="dot on"></span>SEC EDGAR Live</span></div>
   </header>
 
-  <h2 class="sec">One-click pre-loaded audited decks <span class="score-link"><a href="/scorecard" target="_blank" rel="noopener">Open 5-deck benchmark scorecard &#8599;</a></span></h2>
+  <h2 class="sec">
+    <span>Pre-audited S&amp;P 500 earnings decks (8 filers)</span>
+    <span class="score-link"><a href="/scorecard">Open 8-filer benchmark scorecard &#8599;</a></span>
+  </h2>
   <div class="decks" id="decks"></div>
 
-  <h2 class="sec">Live ticker &amp; PDF audit runner</h2>
+  <h2 class="sec">Live ticker lookup &amp; earnings PDF auditor</h2>
   <div class="panel">
     <form class="runner" id="runner">
       <div>
-        <label for="pdf">Investor deck PDF (optional — any ticker without a PDF returns a live SEC EDGAR XBRL snapshot)</label>
+        <label for="pdf">Earnings presentation PDF (optional — leave blank for live SEC EDGAR snapshot)</label>
         <input type="file" id="pdf" name="file" accept="application/pdf" />
       </div>
       <div>
-        <label for="ticker">US ticker</label>
-        <input type="text" id="ticker" name="ticker" placeholder="Any US ticker, e.g. NFLX, AMD, AAPL" value="JPM" />
+        <label for="ticker">US Ticker</label>
+        <input type="text" id="ticker" name="ticker" placeholder="e.g. COST, GS, NFLX, AMD" value="COST" />
       </div>
       <div>
-        <label for="mode">Audit mode</label>
+        <label for="mode">Extraction Engine</label>
         <select id="mode" name="mode">
-          <option value="deterministic">Deterministic Live XBRL + CV Geometry</option>
-          <option value="nemotron">Live SEC EDGAR + Nemotron-3.5-Super-VL</option>
+          <option value="deterministic">SEC EDGAR XBRL + Text Extraction</option>
+          <option value="nemotron" id="vlmOption">Vision AI Slide Extraction</option>
         </select>
       </div>
       <button class="primary" id="runBtn" type="submit">Run Audit</button>
     </form>
-    <div class="hint" id="modeHint">Deterministic mode extracts claims from the PDF text layer and verifies each against live SEC EDGAR XBRL. Image-only decks are matched by SHA-256 against curated audits.</div>
+    <div class="hint" id="modeHint">Enter any US public ticker to pull the latest 10-Q or 10-K financials live from SEC EDGAR, or attach an earnings PDF to reconcile slide claims against XBRL filings.</div>
   </div>
 
   <div id="live" class="live" style="display:none"></div>
 
-  <div class="viewer-head">
-    <div class="viewer-title" id="viewerTitle">Audit report</div>
-    <div class="viewer-actions">
-      <a id="openHtml" href="#" target="_blank" rel="noopener">Open full report ↗</a>
-      <a id="openJson" href="#" target="_blank" rel="noopener">SHA-256 JSON evidence ↗</a>
+  <div id="viewerSection">
+    <div class="viewer-head">
+      <div class="viewer-title" id="viewerTitle">Audit report</div>
+      <div class="viewer-actions">
+        <a id="openCsv" href="#">Export CSV &#8595;</a>
+        <a id="openHtml" href="#" target="_blank" rel="noopener">Open full report &#8599;</a>
+        <a id="openJson" href="#" target="_blank" rel="noopener">JSON evidence &#8599;</a>
+      </div>
+    </div>
+    <div class="frame-wrap"><iframe id="viewer" title="FilingLens audit report"></iframe></div>
+  </div>
+
+  <h2 class="sec">Chart Scale Audit — Measure any chart screenshot (Canvas Tool)</h2>
+  <div class="panel">
+    <div class="insp-drop" id="inspDrop">
+      <div><strong>Drop or upload any bar-chart PNG/JPG</strong> <span class="muted" style="font-size:12px">Runs locally in your browser. Drag vertically across two bars and enter their stated values to measure visual distortion.</span></div>
+      <input type="file" id="inspFile" accept="image/png,image/jpeg" />
+    </div>
+    <div class="insp-presets">
+      <button type="button" data-insp-preset="googl_cloud">Alphabet Slide 9 Cloud (9.33x)</button>
+      <button type="button" data-insp-preset="googl_capex">Alphabet Slide 11 Capex (8.46x)</button>
+      <button type="button" data-insp-preset="nvda">NVIDIA Slide 6 Buybacks (1.05x)</button>
+      <button type="button" data-insp-preset="stress">Synthetic Stress Test (22.20x)</button>
+    </div>
+    <div class="insp-grid">
+      <div>
+        <div class="insp-stage"><canvas id="inspCanvas" width="900" height="500"></canvas></div>
+        <div class="insp-bar">
+          <button type="button" class="a active" id="inspTargetA">Measure Bar A</button>
+          <button type="button" class="b" id="inspTargetB">Measure Bar B</button>
+          <button type="button" id="inspReset">Reset</button>
+          <span class="muted" id="inspSource" style="font-size:12px"></span>
+        </div>
+        <div class="hint">Drag vertically from the top of a bar to its baseline. Bar height is measured in native image pixels. Classification: &lt;0.95x Compressed / Understated Scale · 0.95–1.05x Honest Scale · 1.05–1.50x Mild Distortion · &gt;1.50x Truncated-Axis Distortion.</div>
+      </div>
+      <div>
+        <div class="insp-readout">
+          <div class="grp a"><h3>Bar A</h3><div class="insp-px" id="inspAPx">&mdash;</div>
+            <label for="inspAVal">Bar A stated value</label><input type="number" id="inspAVal" min="0" step="any" /></div>
+          <div class="grp b"><h3>Bar B</h3><div class="insp-px" id="inspBPx">&mdash;</div>
+            <label for="inspBVal">Bar B stated value</label><input type="number" id="inspBVal" min="0" step="any" /></div>
+        </div>
+        <div class="insp-result" aria-live="polite">
+          <div class="muted" style="font-size:11px;letter-spacing:.08em">CHART SCALE LIE FACTOR</div>
+          <div class="lf-value" id="inspLF">&mdash;</div>
+          <div><span class="lf-verdict" id="inspVerdict">&mdash;</span></div>
+          <div class="formula" id="inspFormula"></div>
+          <div style="display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap">
+            <div><div class="lf-bars" id="inspBars"></div><div class="lf-barlbl" id="inspBarLbl"></div></div>
+          </div>
+          <div class="muted" id="inspNote" style="font-size:12px"></div>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="frame-wrap"><iframe id="viewer" title="FilingLens audit report"></iframe></div>
 
   <footer>
-    <span>FilingLens v1 · MIT License · Evidence reports are content-addressed (SHA-256) · SEC data: data.sec.gov XBRL companyfacts</span>
+    <span>FilingLens · Live SEC EDGAR XBRL Reconciliation · Reg G Audit · Chart Scale Audit · SEC data: data.sec.gov</span>
     <span id="footStatus"></span>
   </footer>
 </div>
@@ -144,14 +235,39 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+const METRIC_LABELS = {
+  revenue: "Revenue",
+  net_interest_income: "Net Interest Income",
+  noninterest_income: "Noninterest Income",
+  gross_profit: "Gross Profit",
+  gross_margin_pct: "Gross Margin",
+  cost_of_revenue: "Cost of Revenue",
+  operating_income: "Operating Income",
+  operating_margin_pct: "Operating Margin",
+  pretax_income: "Pre-Tax Income",
+  net_income: "Net Income",
+  eps_diluted: "Diluted EPS",
+  eps_basic: "Basic EPS",
+  adjusted_ebitda: "Adjusted EBITDA",
+  operating_cash_flow: "Operating Cash Flow",
+  capex: "Capital Expenditures",
+  free_cash_flow: "Free Cash Flow",
+  share_repurchases: "Share Repurchases",
+  dividends_paid: "Dividends Paid",
+};
+function humanMetric(m) {
+  if (!m) return "";
+  return METRIC_LABELS[m] || String(m).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function fmt(v, unit) {
   if (v === null || v === undefined) return "—";
-  if (unit === "pct") return v.toFixed(2) + "%";
-  if (unit === "USD/shares") return "$" + v.toFixed(2);
-  const a = Math.abs(v);
-  if (a >= 1e9) return "$" + (v/1e9).toLocaleString(undefined,{maximumFractionDigits:3}) + "B";
-  if (a >= 1e6) return "$" + (v/1e6).toLocaleString(undefined,{maximumFractionDigits:1}) + "M";
-  return "$" + v.toLocaleString();
+  if (unit === "pct") return Number(v).toFixed(2) + "%";
+  if (unit === "USD/shares") return "$" + Number(v).toFixed(2);
+  const n = Number(v), a = Math.abs(n), s = n < 0 ? "-" : "";
+  if (a >= 1e9) return s + "$" + (a/1e9).toLocaleString(undefined,{maximumFractionDigits:3}) + "B";
+  if (a >= 1e6) return s + "$" + (a/1e6).toLocaleString(undefined,{maximumFractionDigits:1}) + "M";
+  return s + "$" + a.toLocaleString();
 }
 const VERDICTS = {
   VERIFIED_GAAP: ["#065f46","#d1fae5","VERIFIED GAAP"],
@@ -165,44 +281,58 @@ const VERDICTS = {
 };
 function badge(v) { const [fg,bg,l] = VERDICTS[v] || ["#334155","#f1f5f9",v]; return '<span class="badge" style="color:' + fg + ';background:' + bg + '">' + esc(l) + '</span>'; }
 
+function classifyLF(lf) {
+  if (lf < 0.95) return ["COMPRESSED / UNDERSTATED SCALE", "#854d0e", "#fef9c3"];
+  if (lf <= 1.05) return ["HONEST SCALE", "#065f46", "#d1fae5"];
+  if (lf <= 1.50) return ["MILD DISTORTION", "#854d0e", "#fef9c3"];
+  return ["TRUNCATED-AXIS DISTORTION", "#991b1b", "#fee2e2"];
+}
+
 async function loadHealth() {
   try {
     const h = await (await fetch("/api/health")).json();
     const nem = h.nemotron_vl;
-    $("health").innerHTML =
-      '<span class="chip"><span class="dot ' + (h.sec_edgar_engine.available ? "on" : "off") + '"></span>SEC EDGAR XBRL engine</span>' +
-      '<span class="chip"><span class="dot ' + (h.cv_geometry_engine.available ? "on" : "off") + '"></span>CV geometry · Tufte Lie Factor</span>' +
-      '<span class="chip"><span class="dot ' + (nem.active ? "on" : "off") + '"></span>Nemotron-3.5-Super-VL: ' + (nem.active ? "active" : "awaiting NEBIUS_API_KEY") + '</span>';
-    $("footStatus").textContent = "Default mode: " + (h.default_mode === "nemotron" ? "Live SEC EDGAR + Nemotron VL" : "Deterministic Live XBRL + CV Geometry");
-    if (!nem.active) {
-      $("modeHint").textContent = "Deterministic mode extracts claims from the PDF text layer and verifies each against live SEC EDGAR XBRL. Nemotron-3.5-Super-VL mode activates automatically once NEBIUS_API_KEY or a self-hosted NEMOTRON_BASE_URL is configured; until then it falls back to deterministic mode.";
+    let chips =
+      '<span class="chip"><span class="dot ' + (h.sec_edgar_engine.available ? "on" : "off") + '"></span>SEC EDGAR Live</span>' +
+      '<span class="chip"><span class="dot ' + (h.cv_geometry_engine.available ? "on" : "off") + '"></span>Chart Scale Audit</span>';
+    if (nem && nem.active) {
+      chips += '<span class="chip"><span class="dot on"></span>Vision AI Active</span>';
+    } else {
+      const opt = $("vlmOption");
+      if (opt) opt.textContent = "Vision AI Slide Extraction (Unavailable)";
     }
+    $("health").innerHTML = chips;
+    $("footStatus").textContent = "Live SEC EDGAR XBRL · 8 S&P 500 benchmark filers";
   } catch (e) {
-    $("health").innerHTML = '<span class="chip"><span class="dot off"></span>Health check failed</span>';
+    $("health").innerHTML = '<span class="chip"><span class="dot off"></span>Service check unavailable</span>';
   }
 }
 
 function chartLf(x) {
   const c = (x.charts || []).filter(c => c.lie_factor !== null && c.lie_factor !== undefined);
   if (!c.length) return "";
-  return " · LF " + c.map(c => c.lie_factor.toFixed(2) + "x").join(" / ");
+  return " · " + c.map(c => c.lie_factor.toFixed(2) + "x").join(" / ");
 }
 
 async function loadDecks() {
   const d = await (await fetch("/api/decks")).json();
   $("decks").innerHTML = d.decks.map(x => {
     const s = x.summary;
-    return '<button class="deck' + (x.key === "STRESS" ? " stress" : "") + '" data-key="' + esc(x.key) + '" onclick="selectDeck(\'' + esc(x.key) + '\')">' +
+    const isAlert = (x.chart_alerts || 0) > 0 || (s.discrepancies || 0) > 0 || x.key === "STRESS";
+    return '<button class="deck' + (x.key === "STRESS" ? " stress" : "") + '" data-key="' + esc(x.key) + '" onclick="selectDeck('' + esc(x.key) + '')">' +
       '<div class="k">' + esc(x.key) + ' · ' + esc(x.entity_name) + '</div>' +
       '<div class="t">' + esc(x.label) + '</div>' +
       '<div class="s">' + esc(x.subtitle) + '</div>' +
       '<div class="m">' +
-        (x.key === "STRESS" ? "" : '<span class="mini g">' + s.verified_gaap + ' GAAP verified</span>') +
-        (x.key === "STRESS" ? "" : '<span class="mini b">' + s.verified_non_gaap_reconciled + ' Non-GAAP reconciled</span>') +
+        (x.key === "STRESS" ? "" : '<span class="mini g">' + s.verified_gaap + ' GAAP</span>') +
+        (x.key === "STRESS" ? "" : '<span class="mini b">' + s.verified_non_gaap_reconciled + ' Reg G</span>') +
         (x.key === "STRESS" ? "" : '<span class="mini ' + (s.discrepancies ? "r" : "") + '">' + s.discrepancies + ' discrepancies</span>') +
-        '<span class="mini ' + ((x.chart_alerts || 0) ? "r" : "") + '">' + s.charts_audited + ' chart' + (s.charts_audited === 1 ? "" : "s") + ' · CV' + chartLf(x) + '</span>' +
+        '<span class="mini ' + ((x.chart_alerts || 0) ? "r" : "") + '">' + s.charts_audited + ' chart' + (s.charts_audited === 1 ? "" : "s") + chartLf(x) + '</span>' +
       '</div>' +
-      '<div class="s mono" style="margin-top:10px">SHA-256 ' + esc(x.evidence_sha256.slice(0, 24)) + '…</div>' +
+      '<div class="meta-row">' +
+        '<span>' + esc(x.period || "") + (x.filing_date ? ' · ' + esc(x.filing_date) : '') + '</span>' +
+        '<span class="' + (isAlert ? 'meta-alert' : 'meta-ok') + '">' + esc(x.key_alert || "") + '</span>' +
+      '</div>' +
     '</button>';
   }).join("");
 }
@@ -210,18 +340,20 @@ async function loadDecks() {
 function selectDeck(key) {
   document.querySelectorAll(".deck").forEach(b => b.classList.toggle("active", b.dataset.key === key));
   $("live").style.display = "none";
+  $("viewerSection").style.display = "block";
   $("viewer").src = "/decks/" + key;
   $("openHtml").href = "/decks/" + key;
   $("openJson").href = "/api/reports/" + key;
+  $("openCsv").href = "/api/reports/" + key + "/csv";
   const btn = document.querySelector('.deck[data-key="' + key + '"] .t');
-  $("viewerTitle").textContent = btn ? btn.textContent + " — visual evidence report" : key;
+  $("viewerTitle").textContent = btn ? btn.textContent + " — Audit Report" : key;
 }
 
 function renderLive(res) {
   const r = res.report, s = r.summary;
   const rows = r.claims.map(c => '<tr>' +
       '<td><strong>' + esc(c.claim_id) + '</strong><br/><span class="muted">Page ' + esc(c.slide_number) + '</span></td>' +
-      '<td><strong>' + esc(c.metric) + '</strong><br/><span class="muted">FY' + String(c.fiscal_year).slice(-2) + ' ' + esc(c.fiscal_period) + ' · ' + esc(c.basis) + '</span></td>' +
+      '<td><strong>' + esc(humanMetric(c.metric)) + '</strong><br/><span class="muted">FY' + String(c.fiscal_year).slice(-2) + ' ' + esc(c.fiscal_period) + ' · ' + esc(c.basis) + '</span></td>' +
       '<td class="num">' + esc(c.claimed_raw) + '</td>' +
       '<td class="num">' + fmt(c.xbrl_value, c.xbrl_unit) + '</td>' +
       '<td class="num">' + (c.delta_pct === null || c.delta_pct === undefined ? "—" : (c.delta_pct > 0 ? "+" : "") + c.delta_pct.toFixed(2) + "%") + '</td>' +
@@ -234,56 +366,82 @@ function renderLive(res) {
   $("live").innerHTML =
     notes +
     '<div class="kpis">' +
-      '<div class="kpi"><div class="l">Claims extracted</div><div class="v">' + s.total_claims + '</div></div>' +
+      '<div class="kpi"><div class="l">Claims Extracted</div><div class="v">' + s.total_claims + '</div></div>' +
       '<div class="kpi"><div class="l">Verified GAAP</div><div class="v" style="color:var(--green)">' + s.verified_gaap + '</div></div>' +
-      '<div class="kpi"><div class="l">Non-GAAP reconciled</div><div class="v" style="color:#60a5fa">' + s.verified_non_gaap_reconciled + '</div></div>' +
+      '<div class="kpi"><div class="l">Non-GAAP Reconciled</div><div class="v" style="color:#60a5fa">' + s.verified_non_gaap_reconciled + '</div></div>' +
       '<div class="kpi"><div class="l">Discrepancies</div><div class="v" style="color:' + (s.discrepancies ? "var(--red)" : "var(--green)") + '">' + s.discrepancies + '</div></div>' +
-      '<div class="kpi"><div class="l">Scope review</div><div class="v" style="color:var(--amber)">' + (s.scope_review ?? 0) + '</div></div>' +
+      '<div class="kpi"><div class="l">Scope Review</div><div class="v" style="color:var(--amber)">' + (s.scope_review ?? 0) + '</div></div>' +
     '</div>' +
     '<div class="panel">' +
-      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center">' +
         '<div><strong>' + esc(r.entity.entity_name) + ' (' + esc(r.entity.ticker) + ')</strong> · <span class="muted">' + esc(r.document.title) + '</span><br/>' +
-        '<span class="muted" style="font-size:12px">' + esc(r.engine.mode) + ' · CIK ' + esc(r.entity.cik) + (res.elapsed_sec !== undefined ? ' · ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
-        '<div style="text-align:right"><div class="muted" style="font-size:11px">SHA-256 EVIDENCE DIGEST</div><div class="mono" style="font-size:12px">' + esc(r.evidence_sha256) + '</div></div>' +
+        '<span class="muted" style="font-size:12px">CIK ' + esc(r.entity.cik) + (res.elapsed_sec !== undefined ? ' · ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-sm" href="/api/reports/' + esc(r.entity.ticker) + '/csv">Export CSV &#8595;</a></div>' +
       '</div>' +
-      (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted.</div>') +
+      (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted.</div>') +
       (prev ? '<div class="previews">' + prev + '</div>' : '') +
     '</div>';
-  $("viewerTitle").textContent = "Live audit report — " + r.entity.ticker;
+  $("viewerSection").style.display = "block";
+  $("viewerTitle").textContent = "Live Audit Report — " + r.entity.ticker;
   $("openHtml").href = res.html_url;
   $("openJson").href = "/api/reports/" + r.entity.ticker;
+  $("openCsv").href = "/api/reports/" + r.entity.ticker + "/csv";
   $("viewer").src = res.html_url;
 }
 
 function fmtEdgar(m) {
-  if (m.value === null || m.value === undefined) return "\u2014";
-  if (m.unit === "pct") return (m.value).toFixed(2) + "%";
+  if (m.value === null || m.value === undefined) return "—";
+  if (m.unit === "pct") return Number(m.value).toFixed(2) + "%";
   if (m.unit === "USD/shares") return "$" + Number(m.value).toFixed(2);
-  const v = Number(m.value), a = Math.abs(v);
-  if (a >= 1e9) return "$" + (v / 1e9).toFixed(3) + "B";
-  if (a >= 1e6) return "$" + (v / 1e6).toFixed(1) + "M";
-  return "$" + v.toLocaleString();
+  const v = Number(m.value), a = Math.abs(v), s = v < 0 ? "-" : "";
+  if (a >= 1e9) return s + "$" + (a / 1e9).toFixed(3) + "B";
+  if (a >= 1e6) return s + "$" + (a / 1e6).toFixed(1) + "M";
+  return s + "$" + a.toLocaleString();
 }
+
+async function fetchEdgarPeriod(ticker, periodMode) {
+  const resp = await fetch("/api/edgar/" + encodeURIComponent(ticker) + "?period=" + encodeURIComponent(periodMode));
+  const res = await resp.json();
+  if (!resp.ok) { alert(res.detail || "Lookup failed"); return; }
+  renderEdgar(res);
+}
+
 function renderEdgar(res) {
-  const rows = res.metrics.map(m => '<tr><td>' + esc(m.label) + '</td><td class="mono" style="font-size:12px">' + esc(m.xbrl_tag || (m.formula ? "derived" : "\u2014")) + '</td>' +
-    '<td style="text-align:right"><strong>' + esc(fmtEdgar(m)) + '</strong></td>' +
+  // Hide the preloaded deck viewer so an unrelated company (e.g. Tesla) does NOT sit underneath the live ticker lookup
+  $("viewerSection").style.display = "none";
+  const periodMode = res.period_mode || "latest";
+  const avail = res.available_periods || {};
+  const latestLbl = avail.latest_filing ? ("Latest Filing (" + avail.latest_filing.form + " FY" + String(avail.latest_filing.fiscal_year).slice(-2) + " " + avail.latest_filing.fiscal_period + ")") : "Latest Filing";
+  const annualLbl = avail.latest_annual ? ("Annual 10-K (FY" + avail.latest_annual.fiscal_year + ")") : "Annual 10-K";
+
+  const rows = res.metrics.map(m => '<tr><td><strong>' + esc(m.label || humanMetric(m.metric)) + '</strong></td>' +
+    '<td class="mono" style="font-size:12px">' + esc(m.xbrl_tag || (m.formula ? "derived" : "—")) + '</td>' +
+    '<td class="num"><strong>' + esc(fmtEdgar(m)) + '</strong></td>' +
     '<td>' + esc(String(m.status || "").replace(/_/g, " ")) + '</td>' +
-    '<td>' + esc(m.form || "") + (m.filed ? ' \u00b7 ' + esc(m.filed) : '') + '</td>' +
-    '<td>' + (m.sec_url ? '<a href="' + esc(m.sec_url) + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(m.accession || "SEC filing") + '</a>' : '<span class="muted">' + esc(m.note || "") + '</span>') + '</td></tr>').join("");
+    '<td>' + esc(m.form || "") + (m.filed ? ' · ' + esc(m.filed) : '') + '</td>' +
+    '<td>' + (m.sec_url ? '<a class="sec-link" href="' + esc(m.sec_url) + '" target="_blank" rel="noopener">' + esc(m.accession || "SEC filing") + '</a>' : '<span class="muted">' + esc(m.note || "") + '</span>') + '</td></tr>').join("");
+
   $("live").style.display = "block";
-  $("live").innerHTML = '<div class="kpis">' +
-    '<div class="kpi"><div class="l">Core GAAP metrics resolved</div><div class="v">' + esc(res.resolved_metrics) + ' / ' + esc(res.total_metrics) + '</div></div>' +
-    '<div class="kpi"><div class="l">Latest reported period</div><div class="v">FY' + esc(res.fiscal_year) + ' ' + esc(res.fiscal_period) + '</div></div>' +
-    '<div class="kpi"><div class="l">Sector profile</div><div class="v" style="font-size:16px">' + esc(String(res.sector).replace(/_/g, " ")) + '</div></div>' +
+  $("live").innerHTML = '<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+    '<div class="kpi"><div class="l">Metrics Resolved</div><div class="v">' + esc(res.resolved_metrics) + ' / ' + esc(res.total_metrics) + '</div></div>' +
+    '<div class="kpi"><div class="l">Reporting Period</div><div class="v">FY' + esc(res.fiscal_year) + ' ' + esc(res.fiscal_period) + '</div></div>' +
+    '<div class="kpi"><div class="l">Sector Template</div><div class="v" style="font-size:18px">' + esc(String(res.sector).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())) + '</div></div>' +
+    '<div class="kpi"><div class="l">Latency</div><div class="v" style="font-size:20px">' + esc(res.elapsed_sec ?? "—") + 's</div></div>' +
     '</div>' +
     '<div class="panel">' +
-      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
-        '<div><strong>' + esc(res.entity_name) + ' (' + esc(res.ticker) + ')</strong> \u00b7 <span class="muted">Live SEC EDGAR XBRL snapshot</span><br/>' +
-        '<span class="muted" style="font-size:12px">CIK ' + esc(res.cik) + ' \u00b7 ' + esc(res.source) + (res.elapsed_sec !== undefined ? ' \u00b7 ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
-        '<div style="text-align:right"><a href="/api/edgar/' + esc(res.ticker) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px">Open JSON \u2197</a></div>' +
+      '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center">' +
+        '<div><strong style="font-size:16px">' + esc(res.entity_name) + ' (' + esc(res.ticker) + ')</strong><br/>' +
+        '<span class="muted" style="font-size:12px">CIK ' + esc(res.cik) + ' · ' + esc(res.source) + '</span></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<button type="button" class="btn-sm ' + (periodMode === "latest" ? "active" : "") + '" onclick="fetchEdgarPeriod('' + esc(res.ticker) + '', 'latest')">' + esc(latestLbl) + '</button>' +
+          '<button type="button" class="btn-sm ' + (periodMode === "annual" ? "active" : "") + '" onclick="fetchEdgarPeriod('' + esc(res.ticker) + '', 'annual')">' + esc(annualLbl) + '</button>' +
+          '<a class="btn-sm" href="/api/edgar/' + esc(res.ticker) + '/csv?period=' + esc(periodMode) + '">Export CSV &#8595;</a>' +
+          '<a class="btn-sm" href="/api/edgar/' + esc(res.ticker) + '?period=' + esc(periodMode) + '" target="_blank" rel="noopener">JSON &#8599;</a>' +
+          '<button type="button" class="btn-sm" onclick="selectDeck('NVDA')">Back to Pre-Audited Decks</button>' +
+        '</div>' +
       '</div>' +
-      '<div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>XBRL tag</th><th style="text-align:right">SEC XBRL value</th><th>Status</th><th>Form \u00b7 filed</th><th>SEC filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="hint" style="margin-top:10px">Upload this company\u2019s investor deck PDF above to audit each slide claim against these live SEC EDGAR figures.</div>' +
+      '<div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>XBRL Tag</th><th style="text-align:right">SEC XBRL Value</th><th>Status</th><th>Form · Filed</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="hint" style="margin-top:10px">Attach this company’s earnings presentation PDF above to audit slide-by-slide claims against these live SEC EDGAR figures.</div>' +
     '</div>';
 }
 
@@ -305,6 +463,154 @@ $("runner").addEventListener("submit", async (ev) => {
   } catch (e) { alert("Audit failed: " + e); }
   finally { btn.disabled = false; btn.textContent = "Run Audit"; }
 });
+
+// ---- Canvas Chart Measurement Tool (client-side) ----
+const INSP_PRESETS = {
+  googl_cloud: { src: "/charts/googl_q3_2026_slide09.png", a: 15157, b: 30709, boxA: [401, 830, 155, 863], boxB: [633, 514, 155, 863], label: "Alphabet Q3 2026 Slide 9 — Google Cloud Revenues" },
+  googl_capex: { src: "/charts/googl_q3_2026_slide11.png", a: 23953, b: 51355, boxA: [529, 873, 155, 922], boxB: [1380, 399, 155, 922], label: "Alphabet Q3 2026 Slide 11 — Capital Expenditures" },
+  nvda: { src: "/charts/nvda_ndr_slide06.png", a: 10, b: 53, boxA: [1138, 811, 52, 827], boxB: [1530, 739, 53, 827], label: "NVIDIA 2026 NDR Slide 6 — Stock Repurchases" },
+  stress: { src: "/charts/stress_truncated_axis.png", a: 92, b: 103, boxA: [132, 344, 86, 422], boxB: [652, 137, 83, 422], label: "Synthetic Calibration Test — Truncated Y-Axis" },
+};
+const insp = { img: null, target: "A", A: null, B: null, drag: null };
+function inspCanvas() { return $("inspCanvas"); }
+
+function inspRedraw() {
+  const cv = inspCanvas(); const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (insp.img) ctx.drawImage(insp.img, 0, 0, cv.width, cv.height);
+  const drawBox = (m, color, name) => {
+    if (!m) return;
+    const x = Math.min(m.x0, m.x1), w = Math.max(12, Math.abs(m.x1 - m.x0));
+    const y = Math.min(m.y0, m.y1), h = Math.abs(m.y1 - m.y0);
+    ctx.save();
+    ctx.fillStyle = color + "33"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+    const tag = name + ": " + m.px.toFixed(0) + "px";
+    ctx.font = "bold 16px sans-serif";
+    const tw = ctx.measureText(tag).width;
+    const ty = Math.max(20, y - 6);
+    ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.fillRect(x, ty - 18, tw + 12, 22);
+    ctx.fillStyle = color; ctx.fillText(tag, x + 6, ty - 2);
+    ctx.restore();
+  };
+  drawBox(insp.A, "#0891b2", "Bar A");
+  drawBox(insp.B, "#db2777", "Bar B");
+  if (insp.drag) drawBox(insp.drag, insp.target === "A" ? "#0891b2" : "#db2777", "Bar " + insp.target);
+}
+
+function inspLoadImage(src, label, vals, boxes) {
+  const img = new Image();
+  img.onload = () => {
+    insp.img = img; insp.A = null; insp.B = null; insp.drag = null;
+    const cv = inspCanvas();
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    $("inspAVal").value = vals ? vals[0] : ""; $("inspBVal").value = vals ? vals[1] : "";
+    if (boxes) {
+      const mk = (b) => ({ x0: b[0], x1: b[0] + b[2], y0: b[1], y1: b[3], px: Math.abs(b[3] - b[1]) });
+      insp.A = mk(boxes[0]); insp.B = mk(boxes[1]);
+    }
+    $("inspSource").textContent = label + " (" + img.naturalWidth + "x" + img.naturalHeight + " px)";
+    inspSetTarget("A");
+    inspRedraw(); inspCompute();
+  };
+  img.onerror = () => { $("inspSource").textContent = "Could not load image"; };
+  img.src = src;
+}
+
+function inspLoadFile(file) {
+  if (!file || !/^image\/(png|jpeg)$/.test(file.type)) { $("inspSource").textContent = "Please choose a PNG or JPG image"; return; }
+  const reader = new FileReader();
+  reader.onload = () => inspLoadImage(String(reader.result), "Uploaded: " + file.name, null, null);
+  reader.readAsDataURL(file);
+}
+
+function inspSetTarget(t) {
+  insp.target = t;
+  $("inspTargetA").classList.toggle("active", t === "A");
+  $("inspTargetB").classList.toggle("active", t === "B");
+}
+
+function inspPoint(ev) {
+  const cv = inspCanvas(); const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height };
+}
+
+function inspCompute() {
+  $("inspAPx").textContent = insp.A ? insp.A.px.toFixed(0) + " px" : "—";
+  $("inspBPx").textContent = insp.B ? insp.B.px.toFixed(0) + " px" : "—";
+  const verdict = $("inspVerdict");
+  const fail = (msg) => { $("inspLF").textContent = "—"; verdict.textContent = msg; verdict.style.color = "#cbd5e1"; verdict.style.background = "#334155"; $("inspFormula").textContent = ""; $("inspNote").textContent = ""; $("inspBars").innerHTML = ""; $("inspBarLbl").innerHTML = ""; };
+  if (!insp.img) { fail("Load a chart screenshot or pick a preset"); return; }
+  if (!insp.A || !insp.B) { fail("Drag over Bar A and Bar B on the canvas"); return; }
+  const a = { px: insp.A.px, v: parseFloat($("inspAVal").value) };
+  const b = { px: insp.B.px, v: parseFloat($("inspBVal").value) };
+  if ([a.px, a.v, b.px, b.v].some(n => !isFinite(n) || n <= 0)) { fail("Enter positive stated values for Bar A and Bar B"); return; }
+  if (a.v === b.v) { fail("Stated values are identical; effect size in data is zero"); return; }
+  const [lo, hi] = a.v < b.v ? [a, b] : [b, a];
+  const effData = (hi.v - lo.v) / lo.v;
+  const effGfx = (hi.px - lo.px) / lo.px;
+  const lf = effGfx / effData;
+  $("inspLF").textContent = lf.toFixed(2) + "x";
+  const [label, fg, bg] = classifyLF(lf);
+  verdict.textContent = label; verdict.style.color = fg; verdict.style.background = bg;
+  const pct = (x) => (x * 100).toFixed(1) + "%";
+  $("inspFormula").textContent = "graphic: (" + hi.px.toFixed(0) + " − " + lo.px.toFixed(0) + ") / " + lo.px.toFixed(0) + " = " + pct(effGfx) + "   ÷   data: (" + hi.v + " − " + lo.v + ") / " + lo.v + " = " + pct(effData) + "   =   " + lf.toFixed(4);
+  $("inspNote").textContent = "Stated values change by " + pct(effData) + " while measured bar heights change by " + pct(effGfx) + ".";
+  const maxPx = Math.max(a.px, b.px);
+  const h = (p) => Math.max(2, Math.round(100 * p / maxPx));
+  $("inspBars").innerHTML = '<div class="lf-bar" style="height:' + h(a.px) + 'px;background:linear-gradient(180deg,#67e8f9,#0891b2)"><span>' + a.px.toFixed(0) + 'px</span></div><div class="lf-bar" style="height:' + h(b.px) + 'px;background:linear-gradient(180deg,#f9a8d4,#db2777)"><span>' + b.px.toFixed(0) + 'px</span></div>';
+  $("inspBarLbl").innerHTML = '<div>A = ' + esc(a.v) + '</div><div>B = ' + esc(b.v) + '</div>';
+}
+
+(function initInspector() {
+  const cv = inspCanvas();
+  if (!cv) return;
+  cv.addEventListener("pointerdown", (ev) => {
+    if (!insp.img) return;
+    cv.setPointerCapture(ev.pointerId);
+    const p = inspPoint(ev);
+    insp.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, px: 0 };
+    ev.preventDefault();
+  });
+  cv.addEventListener("pointermove", (ev) => {
+    if (!insp.drag) return;
+    const p = inspPoint(ev);
+    insp.drag.x1 = p.x; insp.drag.y1 = p.y; insp.drag.px = Math.abs(p.y - insp.drag.y0) >= 1 ? Math.round(Math.abs(p.y - insp.drag.y0)) + 1 : 0;
+    const live = insp.target === "A" ? "inspAPx" : "inspBPx";
+    $(live).textContent = insp.drag.px.toFixed(0) + " px";
+    inspRedraw();
+  });
+  const finish = () => {
+    if (!insp.drag) return;
+    const d = insp.drag; insp.drag = null;
+    if (d.px >= 2) {
+      insp[insp.target] = d;
+      inspSetTarget(insp.target === "A" ? "B" : "A");
+    }
+    inspRedraw(); inspCompute();
+  };
+  cv.addEventListener("pointerup", finish);
+  cv.addEventListener("pointercancel", finish);
+  $("inspTargetA").addEventListener("click", () => inspSetTarget("A"));
+  $("inspTargetB").addEventListener("click", () => inspSetTarget("B"));
+  $("inspReset").addEventListener("click", () => { insp.A = null; insp.B = null; insp.drag = null; inspSetTarget("A"); inspRedraw(); inspCompute(); });
+  $("inspAVal").addEventListener("input", inspCompute);
+  $("inspBVal").addEventListener("input", inspCompute);
+  $("inspFile").addEventListener("change", (ev) => inspLoadFile(ev.target.files && ev.target.files[0]));
+  const drop = $("inspDrop");
+  ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (ev) => inspLoadFile(ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]));
+  cv.addEventListener("dragover", (ev) => ev.preventDefault());
+  cv.addEventListener("drop", (ev) => { ev.preventDefault(); inspLoadFile(ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]); });
+  document.querySelectorAll(".insp-presets button").forEach(btn => btn.addEventListener("click", () => {
+    const p = INSP_PRESETS[btn.dataset.inspPreset];
+    if (p) inspLoadImage(p.src, p.label, [p.a, p.b], [p.boxA, p.boxB]);
+  }));
+  const first = INSP_PRESETS.googl_cloud;
+  inspLoadImage(first.src, first.label, [first.a, first.b], [first.boxA, first.boxB]);
+})();
 
 (async () => { await loadHealth(); await loadDecks(); selectDeck("NVDA"); })();
 </script>

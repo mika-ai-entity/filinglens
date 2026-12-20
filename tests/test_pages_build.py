@@ -81,19 +81,20 @@ def test_dashboard_is_client_side_only(site: Path) -> None:
     assert "https://github.com/mika-ai-entity/filinglens" in index
     for k in KEYS:
         assert f"reports/{k}_audit_report.html" in index
-    for marker in ["Lie Factor calculator", 'id="aPx"', 'id="aVal"', 'id="bPx"', 'id="bVal"', 'id="lfValue"']:
+    for marker in ["Chart Scale Audit", 'id="inspCanvas"', 'id="inspLF"', 'id="inspVerdict"']:
         assert marker in index, marker
+    assert 'id="aPx"' not in index
     data = json.loads(re.search(r'<script id="deck-data" type="application/json">(.*?)</script>', index, re.S).group(1))
     assert [d["key"] for d in data] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN", "STRESS"]
 
 
 def test_scorecard_totals(site: Path) -> None:
     card = (site / "scorecard.html").read_text(encoding="utf-8")
-    for text in ["114", "97", "16", "Alphabet", "Apple", "Microsoft", "Amazon"]:
+    for text in ["113", "97", "16", "Alphabet", "Apple", "Microsoft", "Amazon"]:
         assert text in card
     totals = json.loads((site / "reports" / "benchmark_scorecard.json").read_text(encoding="utf-8"))["totals"]
     assert totals["decks"] == 8
-    assert totals["claims"] == 114 and totals["gaap_verified"] == 97
+    assert totals["claims"] == 113 and totals["gaap_verified"] == 97
     assert totals["non_gaap_reconciled"] == 16 and totals["discrepancies"] == 0
     assert totals["real_charts_audited"] == 16 and totals["real_charts_truncated_axis"] == 3
 
@@ -118,7 +119,7 @@ def test_canvas_screenshot_inspector(site: Path) -> None:
     for marker in [
         'id="inspCanvas"', 'id="inspFile"', 'id="inspDrop"', 'id="inspReset"',
         'id="inspAVal"', 'id="inspBVal"', 'id="inspLF"', 'id="inspVerdict"',
-        'accept="image/png,image/jpeg"', "Upload &amp; measure any chart screenshot",
+        'accept="image/png,image/jpeg"', "Upload &amp; Measure Any Chart Screenshot",
         'data-insp-preset="googl_cloud"', 'data-insp-preset="googl_capex"',
         'data-insp-preset="nvda"', 'data-insp-preset="stress"',
         "FileReader", "pointerdown", "getImageData" if False else "drawImage",
@@ -129,7 +130,7 @@ def test_canvas_screenshot_inspector(site: Path) -> None:
                 "charts/nvda_ndr_slide06.png", "charts/stress_truncated_axis.png"]:
         assert (site / img).is_file(), img
         assert img in index
-    assert "8-Company SEC EDGAR Benchmark Scorecard" in index
+    assert "8-filer benchmark scorecard" in index
 
 
 def test_new_reports_have_sources_and_digests(site: Path) -> None:

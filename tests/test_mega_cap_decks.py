@@ -102,7 +102,7 @@ def test_benchmark_scorecard_eight_filers(engine: SECEdgarXBRLEngine) -> None:
     assert [d["ticker"] for d in card["decks"]] == ["NVDA", "JPM", "TSLA", "META", "GOOGL", "AAPL", "MSFT", "AMZN"]
     t = card["totals"]
     assert t["decks"] == 8
-    assert t["claims"] == 114
+    assert t["claims"] == 113
     assert t["gaap_verified"] == 97
     assert t["non_gaap_reconciled"] == 16
     assert t["discrepancies"] == 0

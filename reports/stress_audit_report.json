@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "0209960b0cb1c0f5022cba51c2f37b1ab06654f28d6d9855bc07614088b3c011",
+  "evidence_sha256": "a7c0b34711c909b902e6416ceca5d6b7eb2d484d769d13bb46c3f7a8892af014",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "STRESS",
@@ -10,7 +10,7 @@
   "document": {
     "title": "VisDeception Guard \u2014 Truncated Y-Axis Bar Chart Stress Test (starts at $88B)",
     "file_name": "visdeception_truncated_stress.png",
-    "pdf_sha256": "07ef4b9a394c6dbaf5fc998d27547bd6795fb1cf7d2b9189728c4827bb3c9492"
+    "pdf_sha256": "b98bd9252a96bebf16a5fe795f2d7c29b3eb655d2fcd9b46accbb1e213190538"
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
@@ -30,7 +30,7 @@
   "claims": [],
   "chart_audits": [
     {
-      "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
+      "chart_title": "Synthetic Stress Test \u2014 Truncated Y-Axis Bar Chart",
       "status": "TRUNCATED_AXIS_DISTORTION",
       "lie_factor": 22.1958,
       "effect_size_graphic": 2.6538,
@@ -41,9 +41,9 @@
           "label": "Q1",
           "data_value": 92.0,
           "bbox": [
-            132,
+            135,
             344,
-            86,
+            83,
             78
           ],
           "pixel_height": 78,
@@ -125,7 +125,7 @@
         }
       ],
       "annotated_image_path": "artifacts/visdeception_truncated_annotated.png",
-      "note": "ALERT: Lie Factor 22.20x indicates severe visual distortion (likely truncated or non-linear y-axis). Data grows 12.0% (Q1->Q4) while bar height grows 265.4%."
+      "note": "ALERT: Lie Factor 22.20x (> 1.50x) indicates truncated-axis distortion. Data grows 12.0% (Q1->Q4) while bar height grows 265.4%."
     }
   ]
 }

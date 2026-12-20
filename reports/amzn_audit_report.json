@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "ad7aa06b1adc2c36e40f6b10ff48fde688fb6397272d18f6bfe2ec33227d0d85",
+  "evidence_sha256": "00f4358b9a16d11c8ce281b5dbe6f31632c257950b9df8665d0d646b3139fd84",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "AMZN",
@@ -459,7 +459,7 @@
       "delta_abs": 4492000000.0,
       "delta_pct": 9.5795,
       "xbrl_status": "OK",
-      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_tag": "OCF - Capex (derived)",
       "xbrl_accn": "0001018724-26-000040",
       "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
       "xbrl_formula": "operating_cash_flow - capex",
@@ -467,13 +467,18 @@
       "reg_g_gaap_prominent": true,
       "reg_g_adjustments": [
         {
-          "label": "Add back: proceeds from property and equipment sales and incentives, TTM (cash flow statement)",
+          "label": "Less: Purchases of property and equipment (gross Capex)",
+          "amount": -215192000000.0,
+          "unit": "USD"
+        },
+        {
+          "label": "Add back: Proceeds from property and equipment sales and incentives",
           "amount": 4535000000.0,
           "unit": "USD"
         }
       ],
       "source_quote": "Slide 12 Free Cash Flow - TTM - Q3 2026: $(42.4); Slide 15 reconciliation from operating cash flow $168.3B",
-      "explanation": "Reconciled to Slide 15 bridge (GAAP -46,892,000,000.00 + adjustments +4,535,000,000.00 = -42,357,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) ($215,192.0M) + Proceeds from property and equipment sales and incentives ($4,535.0M) = $-42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "AMZN-TTM-05",
@@ -492,7 +497,7 @@
       "delta_abs": 4535000000.0,
       "delta_pct": 9.6712,
       "xbrl_status": "OK",
-      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_tag": "OCF - Capex (derived)",
       "xbrl_accn": "0001018724-26-000040",
       "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
       "xbrl_formula": "operating_cash_flow - capex",
@@ -500,13 +505,18 @@
       "reg_g_gaap_prominent": true,
       "reg_g_adjustments": [
         {
-          "label": "Add back: proceeds from property and equipment sales and incentives, TTM (cash flow statement)",
+          "label": "Less: Purchases of property and equipment (gross Capex)",
+          "amount": -215192000000.0,
+          "unit": "USD"
+        },
+        {
+          "label": "Add back: Proceeds from property and equipment sales and incentives",
           "amount": 4535000000.0,
           "unit": "USD"
         }
       ],
       "source_quote": "Supplemental Financial Information - Free cash flow -- TTM Q3 2026: (42,357)",
-      "explanation": "Reconciled to Slide 15 bridge (GAAP -46,892,000,000.00 + adjustments +4,535,000,000.00 = -42,357,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) ($215,192.0M) + Proceeds from property and equipment sales and incentives ($4,535.0M) = $-42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

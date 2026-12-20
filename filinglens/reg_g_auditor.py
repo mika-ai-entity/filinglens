@@ -257,6 +257,15 @@ class RegGDeckAuditor:
                     )
                     continue
 
+                def _fmt_money(v: float, unit: str) -> str:
+                    if unit == "pct":
+                        return f"{v:.2f}%"
+                    if unit == "USD/shares":
+                        return f"${v:,.2f}"
+                    if abs(v) >= 1e6:
+                        return f"${v / 1e6:,.1f}M"
+                    return f"${v:,.0f}"
+
                 b_gaap, _ = normalize_numeric_value(bridge.gaap_raw, bridge.unit_hint or c.unit_hint)
                 b_nongaap, _ = normalize_numeric_value(bridge.non_gaap_raw, bridge.unit_hint or c.unit_hint)
                 adj_sum = 0.0
@@ -266,9 +275,27 @@ class RegGDeckAuditor:
                     adj_sum += av
                     norm_adjs.append({"label": adj["label"], "amount": av, "unit": au})
 
-                _, gaap_ties_xbrl = self._within_rounding(
-                    b_gaap, xbrl_val, res.unit, c.rounding_display_scale
-                )
+                gaap_anchor_label = "GAAP"
+                gaap_ties_xbrl = False
+                if c.metric == "free_cash_flow":
+                    ocf_res = self.xbrl.resolve_metric(
+                        ticker=c.ticker,
+                        metric="operating_cash_flow",
+                        fiscal_year=c.fiscal_year,
+                        fiscal_period=c.fiscal_period,
+                    )
+                    if ocf_res.value is not None:
+                        _, ocf_ties = self._within_rounding(
+                            b_gaap, float(ocf_res.value), ocf_res.unit, c.rounding_display_scale
+                        )
+                        if ocf_ties:
+                            gaap_ties_xbrl = True
+                            gaap_anchor_label = "GAAP Operating Cash Flow"
+                    tag = "OCF - Capex (derived)"
+                if not gaap_ties_xbrl:
+                    _, gaap_ties_xbrl = self._within_rounding(
+                        b_gaap, xbrl_val, res.unit, c.rounding_display_scale
+                    )
                 _, bridge_ties_nongaap = self._within_rounding(
                     b_gaap + adj_sum, b_nongaap, res.unit, c.rounding_display_scale
                 )
@@ -283,9 +310,18 @@ class RegGDeckAuditor:
                         else "WARNING: Non-GAAP headline lacks equal-prominence GAAP figure on same slide (Reg G prominence check)."
                     )
                     verdict = "VERIFIED_NON_GAAP_RECONCILED"
+                    if norm_adjs:
+                        adj_parts = []
+                        for a in norm_adjs:
+                            sign = "−" if a["amount"] < 0 else "+"
+                            lbl = a["label"].replace("Less: ", "").replace("Add back: ", "")
+                            adj_parts.append(f"{sign} {lbl} ({_fmt_money(abs(a['amount']), res.unit)})")
+                        bridge_str = f"{gaap_anchor_label} {_fmt_money(b_gaap, res.unit)} {' '.join(adj_parts)} = {_fmt_money(b_nongaap, res.unit)}"
+                    else:
+                        bridge_str = f"{gaap_anchor_label} {_fmt_money(b_gaap, res.unit)} = {_fmt_money(b_nongaap, res.unit)}"
                     expl = (
-                        f"Reconciled to Slide {bridge.appendix_slide_number} bridge "
-                        f"(GAAP {b_gaap:,.2f} + adjustments {adj_sum:+,.2f} = {b_nongaap:,.2f}; GAAP verified vs SEC XBRL). {prom_note}"
+                        f"Reconciled to Slide {bridge.appendix_slide_number} bridge: "
+                        f"{bridge_str} ({gaap_anchor_label} verified vs SEC XBRL). {prom_note}"
                     )
                 else:
                     verdict = "NON_GAAP_UNRECONCILED_GAP"

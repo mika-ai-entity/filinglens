@@ -1,9 +1,201 @@
 {
   "schema_version": "filinglens.scorecard.v1",
-  "title": "FilingLens verified benchmark: real public earnings decks audited against SEC EDGAR XBRL",
+  "title": "8-Company SEC EDGAR Benchmark Scorecard",
+  "decks": [
+    {
+      "ticker": "NVDA",
+      "entity_name": "NVIDIA CORP",
+      "sector": "corporate",
+      "document_title": "2026 Non-Deal Roadshow & FY26 Results Audit (Gold Standard)",
+      "claims": 7,
+      "verified_gaap": 6,
+      "verified_non_gaap_reconciled": 1,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [
+        {
+          "title": "NVIDIA Slide 6 \u2014 Increasing Stock Repurchases ($ Billions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0465
+        }
+      ],
+      "evidence_sha256": "b18f6df5ce75d247df73290346dda6044029148977878255c6d441f8846919d0"
+    },
+    {
+      "ticker": "JPM",
+      "entity_name": "JPMORGAN CHASE & CO",
+      "sector": "bank_financial",
+      "document_title": "4Q25 Earnings Release Financial Supplement (Bank Sector + Reg G)",
+      "claims": 5,
+      "verified_gaap": 4,
+      "verified_non_gaap_reconciled": 1,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [],
+      "evidence_sha256": "f150335ab56444b477f5a0e66256b6d72444436161609f337eaa0740290cbe6b"
+    },
+    {
+      "ticker": "TSLA",
+      "entity_name": "Tesla, Inc.",
+      "sector": "corporate",
+      "document_title": "Q3 2026 Update Deck (Automotive/Energy \u2014 Quarterly GAAP, Derived Cash-Flow Quarters, Reg G, CV Lie Factor)",
+      "claims": 19,
+      "verified_gaap": 14,
+      "verified_non_gaap_reconciled": 5,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [
+        {
+          "title": "Tesla Q3 2026 Update Slide 23 \u2014 Quarterly Vehicle Deliveries (units)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9986
+        }
+      ],
+      "evidence_sha256": "68687a46ab7d06b3190769541ab69c66c930e792b13dc19f9673fed8073ff0bd"
+    },
+    {
+      "ticker": "META",
+      "entity_name": "Meta Platforms, Inc.",
+      "sector": "corporate",
+      "document_title": "Q3 2026 Earnings Presentation (Internet/Platforms \u2014 GAAP, Derived Q4 & Cash-Flow Quarters, FCF incl. Finance Leases, CV Lie Factor)",
+      "claims": 17,
+      "verified_gaap": 15,
+      "verified_non_gaap_reconciled": 2,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [
+        {
+          "title": "Meta Q3 2026 Earnings Presentation Slide 7 \u2014 Net Income ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9947
+        },
+        {
+          "title": "Meta Q3 2026 Earnings Presentation Slide 8 \u2014 Diluted EPS ($)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0228
+        },
+        {
+          "title": "Meta Q3 2026 Earnings Presentation Slide 9 \u2014 Capital Expenditures incl. finance leases ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0026
+        }
+      ],
+      "evidence_sha256": "47be20285715f61596915026e8381aed4d487f23ec4accd70b6f5bfcd4e8c9f1"
+    },
+    {
+      "ticker": "GOOGL",
+      "entity_name": "Alphabet Inc.",
+      "sector": "corporate",
+      "document_title": "Q3 2026 Earnings Slides (Internet/Cloud \u2014 GAAP, YTD-derived Cash Flow & Capex, FCF Reg G, CV Truncated-Axis Detection)",
+      "claims": 15,
+      "verified_gaap": 13,
+      "verified_non_gaap_reconciled": 2,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [
+        {
+          "title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Revenues ($ millions), y-axis starts at $70,000",
+          "status": "MILD_VISUAL_DISTORTION",
+          "lie_factor": 1.3302
+        },
+        {
+          "title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Operating Income ($ millions), y-axis starts at $0",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0231
+        },
+        {
+          "title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Revenues ($ millions, segment), y-axis starts at $15,000",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 9.3325
+        },
+        {
+          "title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Operating Income ($ millions, segment), y-axis starts at $2,500",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 4.5722
+        },
+        {
+          "title": "Alphabet Q3 2026 Earnings Slides Page 11 \u2014 Alphabet Capital Expenditures ($ millions), no y-axis labels",
+          "status": "TRUNCATED_AXIS_DISTORTION",
+          "lie_factor": 8.4559
+        }
+      ],
+      "evidence_sha256": "3d9820eb46a42620fa6e66e3ba71a64385e48451ed56a34f2be9236ddf150248"
+    },
+    {
+      "ticker": "AAPL",
+      "entity_name": "Apple Inc.",
+      "sector": "corporate",
+      "document_title": "FY2026 Q4 Earnings Release, 8-K Exhibit 99.1 (Consumer Technology - Derived Q4 Quarter, FY Totals, Cash Flow, Buybacks & Dividends)",
+      "claims": 17,
+      "verified_gaap": 17,
+      "verified_non_gaap_reconciled": 0,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [],
+      "evidence_sha256": "aba4257a3db0d50b9aded6ea50ad4ff30c84762a1ea7ab4a8c1376d845e52389"
+    },
+    {
+      "ticker": "MSFT",
+      "entity_name": "Microsoft Corporation",
+      "sector": "corporate",
+      "document_title": "FY27 Q1 Earnings Call Slides & Exhibit 99.1 (Software/Cloud - OpenAI-impact Non-GAAP Reg G, Free Cash Flow, CV Lie Factor)",
+      "claims": 16,
+      "verified_gaap": 13,
+      "verified_non_gaap_reconciled": 3,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [
+        {
+          "title": "Microsoft FY27 Q1 Earnings Call Slides Slide 7 - Agents and Infra Segment Revenue ($ billions, segment)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 1.0118
+        },
+        {
+          "title": "Microsoft FY27 Q1 Earnings Call Slides Slide 10 - Devices and Consumer Segment Revenue ($ billions, segment)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9955
+        }
+      ],
+      "evidence_sha256": "e6cf5437c292ccf87374ef2e7530304c3c34f1afba300a61d0c3a32c13896ad3"
+    },
+    {
+      "ticker": "AMZN",
+      "entity_name": "Amazon.com, Inc.",
+      "sector": "corporate",
+      "document_title": "Q3 2026 Webcast Slides & Exhibit 99.1 (E-commerce/Cloud - TTM XBRL Cash Flows, Free Cash Flow Reg G, CV Lie Factor)",
+      "claims": 17,
+      "verified_gaap": 15,
+      "verified_non_gaap_reconciled": 2,
+      "discrepancies": 0,
+      "not_applicable_for_sector": 0,
+      "charts": [
+        {
+          "title": "Amazon Q3 2026 Webcast Slides Slide 3 - Net Sales ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9934
+        },
+        {
+          "title": "Amazon Q3 2026 Webcast Slides Slide 5 - Operating Income ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9822
+        },
+        {
+          "title": "Amazon Q3 2026 Webcast Slides Slide 7 - Net Income ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9997
+        },
+        {
+          "title": "Amazon Q3 2026 Webcast Slides Slide 8 - Net Income - TTM ($ millions)",
+          "status": "HONEST_SCALE",
+          "lie_factor": 0.9981
+        }
+      ],
+      "evidence_sha256": "00f4358b9a16d11c8ce281b5dbe6f31632c257950b9df8665d0d646b3139fd84"
+    }
+  ],
   "totals": {
     "decks": 8,
-    "claims": 114,
+    "claims": 113,
     "gaap_verified": 97,
     "non_gaap_reconciled": 16,
     "discrepancies": 0,
@@ -13,247 +205,8 @@
     "real_charts_truncated_axis": 3
   },
   "stress_test": {
-    "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
+    "title": "Synthetic Stress Test \u2014 Truncated Y-Axis Bar Chart",
     "status": "TRUNCATED_AXIS_DISTORTION",
-    "lie_factor": 22.1958,
-    "stress_test": true
-  },
-  "decks": [
-    {
-      "ticker": "NVDA",
-      "entity_name": "NVIDIA CORP",
-      "cik": "0001045810",
-      "deck": "NVIDIA 2026 Non-Deal Roadshow (Sept 2026)",
-      "sector": "Semiconductors",
-      "claims": 7,
-      "gaap_verified": 6,
-      "non_gaap_reconciled": 1,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [
-        {
-          "chart_title": "NVIDIA Slide 6 \u2014 Increasing Stock Repurchases ($ Billions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 1.0465,
-          "stress_test": false
-        },
-        {
-          "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
-          "status": "TRUNCATED_AXIS_DISTORTION",
-          "lie_factor": 22.1958,
-          "stress_test": true
-        }
-      ],
-      "evidence_sha256": "8b9133b4d0716ba976f7fc0722201337fc75a8411410edf7cfe68f368b91e6fc",
-      "report_html": "/decks/NVDA",
-      "report_json": "/api/reports/NVDA"
-    },
-    {
-      "ticker": "JPM",
-      "entity_name": "JPMORGAN CHASE & CO",
-      "cik": "0000019617",
-      "deck": "JPMorgan Chase 4Q25 Earnings Release Financial Supplement",
-      "sector": "Bank",
-      "claims": 6,
-      "gaap_verified": 4,
-      "non_gaap_reconciled": 1,
-      "not_applicable_for_sector": 1,
-      "discrepancies": 0,
-      "charts": [],
-      "evidence_sha256": "1dc8e8c545cc956d4d0d0dbf12f09a67aa4329f2c14dcb13416b985f002af0d7",
-      "report_html": "/decks/JPM",
-      "report_json": "/api/reports/JPM"
-    },
-    {
-      "ticker": "TSLA",
-      "entity_name": "Tesla, Inc.",
-      "cik": "0001318605",
-      "deck": "Tesla Q3 2026 Update (SEC 8-K Exhibit 99.1)",
-      "sector": "Automotive / Energy",
-      "claims": 19,
-      "gaap_verified": 14,
-      "non_gaap_reconciled": 5,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [
-        {
-          "chart_title": "Tesla Q3 2026 Update Slide 23 \u2014 Quarterly Vehicle Deliveries (units)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9986,
-          "stress_test": false
-        }
-      ],
-      "evidence_sha256": "c3fa9a9b5ea27d8157156d0fcab0c7e31df0038d021a92c011df57cd249b54a5",
-      "report_html": "/decks/TSLA",
-      "report_json": "/api/reports/TSLA"
-    },
-    {
-      "ticker": "META",
-      "entity_name": "Meta Platforms, Inc.",
-      "cik": "0001326801",
-      "deck": "Meta Q3 2026 Earnings Presentation",
-      "sector": "Internet / Platforms",
-      "claims": 17,
-      "gaap_verified": 15,
-      "non_gaap_reconciled": 2,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [
-        {
-          "chart_title": "Meta Q3 2026 Earnings Presentation Slide 7 \u2014 Net Income ($ millions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9947,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Meta Q3 2026 Earnings Presentation Slide 8 \u2014 Diluted EPS ($)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 1.0228,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Meta Q3 2026 Earnings Presentation Slide 9 \u2014 Capital Expenditures incl. finance leases ($ millions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 1.0026,
-          "stress_test": false
-        }
-      ],
-      "evidence_sha256": "280a2810a7c988c0fdc92e1e34102ded1417ac1b311ce8e7403151e7abcd41d6",
-      "report_html": "/decks/META",
-      "report_json": "/api/reports/META"
-    },
-    {
-      "ticker": "GOOGL",
-      "entity_name": "Alphabet Inc.",
-      "cik": "0001652044",
-      "deck": "Alphabet Q3 2026 Earnings Slides",
-      "sector": "Internet / Cloud",
-      "claims": 15,
-      "gaap_verified": 13,
-      "non_gaap_reconciled": 2,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [
-        {
-          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Revenues ($ millions), y-axis starts at $70,000",
-          "status": "MILD_VISUAL_DISTORTION",
-          "lie_factor": 1.3302,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 6 \u2014 Alphabet Operating Income ($ millions), y-axis starts at $0",
-          "status": "HONEST_SCALE",
-          "lie_factor": 1.0231,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Revenues ($ millions, segment), y-axis starts at $15,000",
-          "status": "TRUNCATED_AXIS_DISTORTION",
-          "lie_factor": 9.3325,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 9 \u2014 Google Cloud Operating Income ($ millions, segment), y-axis starts at $2,500",
-          "status": "TRUNCATED_AXIS_DISTORTION",
-          "lie_factor": 4.5722,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Alphabet Q3 2026 Earnings Slides Page 11 \u2014 Alphabet Capital Expenditures ($ millions), no y-axis labels",
-          "status": "TRUNCATED_AXIS_DISTORTION",
-          "lie_factor": 8.4559,
-          "stress_test": false
-        }
-      ],
-      "evidence_sha256": "f84acb0c31dd76280b3ec7ad5f2447d5494a64de639c6f30d952aa627de703fe",
-      "report_html": "/decks/GOOGL",
-      "report_json": "/api/reports/GOOGL"
-    },
-    {
-      "ticker": "AAPL",
-      "entity_name": "Apple Inc.",
-      "cik": "0000320193",
-      "deck": "Apple FY2026 Q4 Earnings Release (SEC 8-K Exhibit 99.1)",
-      "sector": "Consumer Technology",
-      "claims": 17,
-      "gaap_verified": 17,
-      "non_gaap_reconciled": 0,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [],
-      "evidence_sha256": "aba4257a3db0d50b9aded6ea50ad4ff30c84762a1ea7ab4a8c1376d845e52389",
-      "report_html": "/decks/AAPL",
-      "report_json": "/api/reports/AAPL"
-    },
-    {
-      "ticker": "MSFT",
-      "entity_name": "Microsoft Corporation",
-      "cik": "0000789019",
-      "deck": "Microsoft FY27 Q1 Earnings Call Slides",
-      "sector": "Software / Cloud",
-      "claims": 16,
-      "gaap_verified": 13,
-      "non_gaap_reconciled": 3,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [
-        {
-          "chart_title": "Microsoft FY27 Q1 Earnings Call Slides Slide 7 - Agents and Infra Segment Revenue ($ billions, segment)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 1.0118,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Microsoft FY27 Q1 Earnings Call Slides Slide 10 - Devices and Consumer Segment Revenue ($ billions, segment)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9955,
-          "stress_test": false
-        }
-      ],
-      "evidence_sha256": "6ff17238963404d33672caa2bbfd8986e62bcdce5ea44afd0d85fd50a303052f",
-      "report_html": "/decks/MSFT",
-      "report_json": "/api/reports/MSFT"
-    },
-    {
-      "ticker": "AMZN",
-      "entity_name": "Amazon.com, Inc.",
-      "cik": "0001018724",
-      "deck": "Amazon Q3 2026 Webcast Slides",
-      "sector": "E-commerce / Cloud",
-      "claims": 17,
-      "gaap_verified": 15,
-      "non_gaap_reconciled": 2,
-      "not_applicable_for_sector": 0,
-      "discrepancies": 0,
-      "charts": [
-        {
-          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 3 - Net Sales ($ millions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9934,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 5 - Operating Income ($ millions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9822,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 7 - Net Income ($ millions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9997,
-          "stress_test": false
-        },
-        {
-          "chart_title": "Amazon Q3 2026 Webcast Slides Slide 8 - Net Income - TTM ($ millions)",
-          "status": "HONEST_SCALE",
-          "lie_factor": 0.9981,
-          "stress_test": false
-        }
-      ],
-      "evidence_sha256": "ad7aa06b1adc2c36e40f6b10ff48fde688fb6397272d18f6bfe2ec33227d0d85",
-      "report_html": "/decks/AMZN",
-      "report_json": "/api/reports/AMZN"
-    }
-  ]
+    "lie_factor": 22.1958
+  }
 }

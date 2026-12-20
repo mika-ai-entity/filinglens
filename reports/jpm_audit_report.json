@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "1dc8e8c545cc956d4d0d0dbf12f09a67aa4329f2c14dcb13416b985f002af0d7",
+  "evidence_sha256": "f150335ab56444b477f5a0e66256b6d72444436161609f337eaa0740290cbe6b",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "JPM",
@@ -14,15 +14,15 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "offline-demo (live SEC EDGAR XBRL + Reg G cross-slide bridge)",
+    "mode": "Live SEC EDGAR XBRL + Reg G Reconciliation + Chart Scale Audit",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {
-    "total_claims": 6,
+    "total_claims": 5,
     "verified_gaap": 4,
     "verified_non_gaap_reconciled": 1,
     "discrepancies": 0,
-    "not_applicable_for_sector": 1,
+    "not_applicable_for_sector": 0,
     "charts_audited": 0,
     "chart_honest": 0,
     "chart_alerts": 0
@@ -86,7 +86,7 @@
         }
       ],
       "source_quote": "Managed Basis \u2014 Total net revenue 4Q25: $46,767M (reconciled on Slide 8)",
-      "explanation": "Reconciled to Slide 8 bridge (GAAP 45,798,000,000.00 + adjustments +969,000,000.00 = 46,767,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 8 bridge: GAAP $45,798.0M + Fully taxable-equivalent (FTE) adjustments ($969.0M) = $46,767.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "JPM-4Q25-03",
@@ -168,33 +168,6 @@
       "reg_g_adjustments": [],
       "source_quote": "Full Year 2025 Reported Basis Total net revenue: $182,447M",
       "explanation": "Exact match to live SEC EDGAR XBRL (Revenues, accn 0001628280-26-008131)."
-    },
-    {
-      "claim_id": "JPM-SECTOR-01",
-      "slide_number": 5,
-      "ticker": "JPM",
-      "metric": "gross_margin_pct",
-      "fiscal_year": 2025,
-      "fiscal_period": "FY",
-      "basis": "GAAP",
-      "verdict": "NOT_APPLICABLE_FOR_SECTOR",
-      "claimed_raw": "0.0%",
-      "claimed_value": 0.0,
-      "claimed_unit": "pct",
-      "xbrl_value": null,
-      "xbrl_unit": "N/A",
-      "delta_abs": null,
-      "delta_pct": null,
-      "xbrl_status": "NOT_APPLICABLE_FOR_SECTOR",
-      "xbrl_tag": null,
-      "xbrl_accn": null,
-      "xbrl_sec_url": null,
-      "xbrl_formula": null,
-      "reg_g_bridge_slide": null,
-      "reg_g_gaap_prominent": null,
-      "reg_g_adjustments": [],
-      "source_quote": "Sector guard check: corporate gross margin not applicable to banks",
-      "explanation": "Metric 'gross_margin_pct' is not applicable to bank/financial issuer JPMORGAN CHASE & CO (banks report Net Interest Income + Noninterest Income rather than Cost of Goods Sold / Gross Margin)."
     }
   ],
   "chart_audits": []

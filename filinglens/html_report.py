@@ -1,11 +1,14 @@
-"""Visual Side-by-Side HTML Evidence Diff UI & Content-Addressed JSON Report Builder."""
+"""Visual Side-by-Side HTML Evidence Diff UI, CSV Exporter & Content-Addressed JSON Report Builder."""
 
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import html
+import io
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -14,18 +17,69 @@ from filinglens.chart_geometry import LieFactorAudit
 from filinglens.reg_g_auditor import AuditedClaimResult
 
 
-def _fmt_val(val: Optional[float], unit: str) -> str:
+METRIC_LABELS: Dict[str, str] = {
+    "revenue": "Revenue",
+    "net_interest_income": "Net Interest Income",
+    "noninterest_income": "Noninterest Income",
+    "gross_profit": "Gross Profit",
+    "gross_margin_pct": "Gross Margin",
+    "cost_of_revenue": "Cost of Revenue",
+    "operating_income": "Operating Income",
+    "operating_margin_pct": "Operating Margin",
+    "pretax_income": "Pre-Tax Income",
+    "net_income": "Net Income",
+    "eps_diluted": "Diluted EPS",
+    "eps_basic": "Basic EPS",
+    "adjusted_ebitda": "Adjusted EBITDA",
+    "operating_cash_flow": "Operating Cash Flow",
+    "capex": "Capital Expenditures",
+    "free_cash_flow": "Free Cash Flow",
+    "share_repurchases": "Share Repurchases",
+    "dividends_paid": "Dividends Paid",
+    "assets": "Total Assets",
+    "stockholders_equity": "Stockholders' Equity",
+    "cash_and_equivalents": "Cash & Equivalents",
+}
+
+
+def humanize_metric(metric: str) -> str:
+    if not metric:
+        return ""
+    if metric in METRIC_LABELS:
+        return METRIC_LABELS[metric]
+    return metric.replace("_", " ").title()
+
+
+def _detect_claimed_scale(claimed_raw: Any, unit: str) -> Optional[str]:
+    if unit in {"pct", "USD/shares"}:
+        return unit
+    s = str(claimed_raw or "").strip()
+    if re.search(r"\b[Bb]\b|[Bb](?:illion|\.?)(?:\)|$)|\d[Bb]\)?$", s):
+        return "billions"
+    if re.search(r"\b[Mm]\b|[Mm](?:illion|\.?)(?:\)|$)|\d[Mm]\)?$", s):
+        return "millions"
+    return None
+
+
+def _fmt_val(val: Optional[float], unit: str, align_scale: Optional[str] = None) -> str:
     if val is None:
         return "N/A"
     if unit == "pct":
         return f"{val:.2f}%"
     if unit == "USD/shares":
         return f"${val:,.2f}"
-    if abs(val) >= 1e9:
-        return f"${val / 1e9:,.3f}B"
-    if abs(val) >= 1e6:
-        return f"${val / 1e6:,.1f}M"
-    return f"${val:,.0f}"
+    neg = val < 0
+    a = abs(val)
+    sign = "-" if neg else ""
+    if align_scale == "millions":
+        return f"{sign}${a / 1e6:,.1f}M"
+    if align_scale == "billions":
+        return f"{sign}${a / 1e9:,.2f}B"
+    if a >= 1e9:
+        return f"{sign}${a / 1e9:,.3f}B"
+    if a >= 1e6:
+        return f"{sign}${a / 1e6:,.1f}M"
+    return f"{sign}${a:,.0f}"
 
 
 def _img_to_data_uri(path: str | Path) -> str:
@@ -44,6 +98,7 @@ def _verdict_badge(verdict: str) -> str:
         "VERIFIED_NON_GAAP_RECONCILED": ("#1e40af", "#dbeafe", "RECONCILED NON-GAAP"),
         "NON_GAAP_UNRECONCILED_GAP": ("#9a3412", "#ffedd5", "UNRECONCILED NON-GAAP"),
         "DISCREPANCY": ("#991b1b", "#fee2e2", "DISCREPANCY"),
+        "SEGMENT_OR_SCOPE_UNMAPPED": ("#854d0e", "#fef9c3", "SEGMENT / SCOPE REVIEW"),
         "NOT_APPLICABLE_FOR_SECTOR": ("#475569", "#f1f5f9", "N/A FOR SECTOR"),
         "UNVERIFIABLE": ("#6b7280", "#f3f4f6", "UNVERIFIABLE"),
     }
@@ -52,6 +107,151 @@ def _verdict_badge(verdict: str) -> str:
         f'<span class="badge" style="color:{fg};background:{bg};border:1px solid {fg}33;">'
         f"{html.escape(label)}</span>"
     )
+
+
+def _chart_status_label(status: str) -> tuple[str, str]:
+    mapping = {
+        "HONEST_SCALE": ("HONEST SCALE", "pill-green"),
+        "MILD_VISUAL_DISTORTION": ("MILD DISTORTION", "pill-amber"),
+        "COMPRESSED_UNDERSTATED_SCALE": ("COMPRESSED / UNDERSTATED SCALE", "pill-amber"),
+        "TRUNCATED_AXIS_DISTORTION": ("TRUNCATED-AXIS DISTORTION", "pill-red"),
+    }
+    return mapping.get(status, (status.replace("_", " "), "badge-neutral"))
+
+
+def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
+    """Build 3 analyst-facing executive bullets highlighting red flags, Reg G bridges, and GAAP tie-outs."""
+    summ = report.get("summary", {})
+    claims = report.get("claims", [])
+    charts = report.get("chart_audits", [])
+    bullets: List[Dict[str, str]] = []
+
+    # 1. Chart scale / red flags bullet
+    trunc = [c for c in charts if c.get("status") == "TRUNCATED_AXIS_DISTORTION"]
+    mild = [c for c in charts if c.get("status") in {"MILD_VISUAL_DISTORTION", "COMPRESSED_UNDERSTATED_SCALE"}]
+    if trunc:
+        max_lf = max((c.get("lie_factor") or 0.0) for c in trunc)
+        titles = ", ".join(c["chart_title"].split("—")[-1].strip() for c in trunc[:3])
+        bullets.append({
+            "kind": "red",
+            "title": "Chart Distortion Alert",
+            "text": f"{len(trunc)} truncated-axis chart{'s' if len(trunc) != 1 else ''} flagged (up to {max_lf:.2f}x Lie Factor): {titles}.",
+        })
+    elif mild:
+        max_lf = max((c.get("lie_factor") or 0.0) for c in mild)
+        bullets.append({
+            "kind": "amber",
+            "title": "Chart Scale Check",
+            "text": f"{len(mild)} of {len(charts)} audited chart{'s' if len(charts) != 1 else ''} show mild scale variance ({max_lf:.2f}x Lie Factor); no severe truncated-axis distortion.",
+        })
+    elif charts:
+        lfs = [f"{c['lie_factor']:.2f}x" for c in charts if c.get("lie_factor") is not None]
+        bullets.append({
+            "kind": "green",
+            "title": "Chart Scale Integrity",
+            "text": f"All {len(charts)} audited bar chart{'s' if len(charts) != 1 else ''} pass Honest Scale verification ({', '.join(lfs[:4])}); zero truncated-axis alerts.",
+        })
+    else:
+        bullets.append({
+            "kind": "neutral",
+            "title": "Filing Scope",
+            "text": "Tabular financial disclosure audit — no bar charts present in this release.",
+        })
+
+    # 2. Discrepancies & GAAP tie-out bullet
+    gaap_ok = int(summ.get("verified_gaap", 0))
+    disc = int(summ.get("discrepancies", 0))
+    total_claims = int(summ.get("total_claims", len(claims)))
+    if disc > 0:
+        bullets.append({
+            "kind": "red",
+            "title": "Filing Discrepancy",
+            "text": f"{disc} of {total_claims} extracted claims show a material variance vs. SEC EDGAR XBRL filings.",
+        })
+    elif total_claims > 0:
+        derived_q4 = sum(1 for c in claims if c.get("xbrl_status") == "DERIVED_Q4")
+        derived_ytd = sum(1 for c in claims if str(c.get("xbrl_status", "")).startswith("DERIVED_") and c.get("xbrl_status") != "DERIVED_Q4")
+        extra = ""
+        if derived_q4:
+            extra = f" (includes {derived_q4} standalone Q4 FY−9M derivation{'s' if derived_q4 != 1 else ''})"
+        elif derived_ytd:
+            extra = f" (includes {derived_ytd} YTD-differenced quarterly cash-flow derivation{'s' if derived_ytd != 1 else ''})"
+        bullets.append({
+            "kind": "green",
+            "title": "SEC XBRL Tie-Out",
+            "text": f"{gaap_ok} GAAP claim{'s' if gaap_ok != 1 else ''} tie cleanly to live SEC EDGAR XBRL with 0 discrepancies{extra}.",
+        })
+    else:
+        bullets.append({
+            "kind": "neutral",
+            "title": "Synthetic Calibration Benchmark",
+            "text": "Standalone chart-scale calibration test verifying truncated-axis detection (not an SEC filer).",
+        })
+
+    # 3. Non-GAAP Reg G reconciliation bullet
+    ng_ok = int(summ.get("verified_non_gaap_reconciled", 0))
+    ng_claims = [c for c in claims if c.get("basis", "").lower() == "non-gaap"]
+    if ng_ok > 0:
+        ng_names = sorted({humanize_metric(c["metric"]) for c in ng_claims})
+        prom_ok = all(c.get("reg_g_gaap_prominent", True) for c in ng_claims)
+        prom_txt = "GAAP presented with equal or greater prominence (Reg G compliant)." if prom_ok else "Reg G prominence warning flagged on one or more slides."
+        bullets.append({
+            "kind": "blue" if prom_ok else "amber",
+            "title": "Reg G Non-GAAP Bridges",
+            "text": f"{ng_ok} Non-GAAP claim{'s' if ng_ok != 1 else ''} ({', '.join(ng_names[:3])}) reconciled to appendix GAAP bridges. {prom_txt}",
+        })
+    elif total_claims > 0:
+        bullets.append({
+            "kind": "neutral",
+            "title": "Reporting Basis",
+            "text": "All audited claims in this deck are reported on a GAAP basis; no Non-GAAP Reg G adjustments required.",
+        })
+    else:
+        bullets.append({
+            "kind": "amber",
+            "title": "Calibration Reference",
+            "text": "Isolated outside real company scorecards to keep issuer audit counts 100% free of synthetic fixtures.",
+        })
+
+    return bullets[:3]
+
+
+def build_report_csv(report: Dict[str, Any]) -> str:
+    """Serialize audited claims from a report dict to analyst-ready CSV."""
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "Claim ID",
+        "Slide",
+        "Metric",
+        "Period",
+        "Basis",
+        "Claimed",
+        "SEC XBRL",
+        "Delta",
+        "Status",
+        "XBRL Tag",
+        "Accession",
+        "SEC URL",
+    ])
+    for c in report.get("claims", []):
+        scale = _detect_claimed_scale(c.get("claimed_raw"), c.get("xbrl_unit", "USD"))
+        delta_str = f"{c['delta_pct']:+.2f}%" if c.get("delta_pct") is not None else ""
+        writer.writerow([
+            c.get("claim_id", ""),
+            c.get("slide_number", ""),
+            humanize_metric(c.get("metric", "")),
+            f"FY{str(c.get('fiscal_year', ''))[-2:]} {c.get('fiscal_period', '')}".strip(),
+            c.get("basis", ""),
+            c.get("claimed_raw", ""),
+            _fmt_val(c.get("xbrl_value"), c.get("xbrl_unit", "USD"), align_scale=scale),
+            delta_str,
+            c.get("verdict", ""),
+            c.get("xbrl_tag") or "",
+            c.get("xbrl_accn") or "",
+            c.get("xbrl_sec_url") or "",
+        ])
+    return buf.getvalue()
 
 
 def build_json_evidence_report(
@@ -121,6 +321,12 @@ def render_html_report(
     digest = report["evidence_sha256"]
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
+    findings = build_key_findings(report)
+    findings_html = "".join(
+        f'<li class="finding finding-{html.escape(f["kind"])}"><strong>{html.escape(f["title"])}:</strong> {html.escape(f["text"])}</li>'
+        for f in findings
+    )
+
     slide_cards_html: List[str] = []
     for sp in slide_previews:
         data_uri = _img_to_data_uri(sp["image_path"])
@@ -135,8 +341,9 @@ def render_html_report(
                 <span class="slide-title">{title}</span>
                 {f'<span class="mini-pill {badge_cls}">{tag_text}</span>' if tag_text else ''}
               </div>
-              <div class="slide-img-wrap">
+              <div class="slide-img-wrap" onclick="openLightbox(this.querySelector('img'), '{title}')">
                 <img src="{data_uri}" alt="{title}" />
+                <div class="zoom-hint">Click to zoom</div>
               </div>
               {f'<p class="slide-caption">{caption}</p>' if caption else ''}
             </div>
@@ -148,6 +355,8 @@ def render_html_report(
         period_str = f"FY{str(c['fiscal_year'])[-2:]} {c['fiscal_period']}"
         if c.get("xbrl_status") == "DERIVED_Q4":
             period_str += ' <span class="derived-tag">FY-9M</span>'
+        elif str(c.get("xbrl_status", "")).startswith("DERIVED_"):
+            period_str += ' <span class="derived-tag">YTD-Diff</span>'
         sec_cell = "—"
         if c.get("xbrl_accn") and c.get("xbrl_sec_url"):
             sec_cell = (
@@ -163,13 +372,16 @@ def render_html_report(
             prom = "GAAP Prominent" if c.get("reg_g_gaap_prominent") else "Prominence Warn"
             regg_str += f'<br/><span class="regg-sub">Slide {c["reg_g_bridge_slide"]} Bridge · {prom}</span>'
 
+        scale = _detect_claimed_scale(c.get("claimed_raw"), c.get("xbrl_unit", "USD"))
+        metric_display = humanize_metric(c["metric"])
+
         claim_rows_html.append(
             f"""
             <tr>
               <td><strong>{html.escape(c['claim_id'])}</strong><br/><span class="muted">Slide {c['slide_number']}</span></td>
-              <td><strong>{html.escape(c['metric'])}</strong><br/><span class="muted">{period_str}</span></td>
+              <td><strong>{html.escape(metric_display)}</strong><br/><span class="muted">{period_str}</span></td>
               <td class="num">{html.escape(str(c['claimed_raw']))}</td>
-              <td class="num">{_fmt_val(c.get('xbrl_value'), c.get('xbrl_unit', 'USD'))}</td>
+              <td class="num">{_fmt_val(c.get('xbrl_value'), c.get('xbrl_unit', 'USD'), align_scale=scale)}</td>
               <td class="num">{delta_str}</td>
               <td>{regg_str}</td>
               <td>{sec_cell}</td>
@@ -180,18 +392,20 @@ def render_html_report(
 
     chart_cards_html: List[str] = []
     for a in report["chart_audits"]:
+        lbl, pill_cls = _chart_status_label(a["status"])
         is_alert = a["status"] == "TRUNCATED_AXIS_DISTORTION"
-        pill_cls = "pill-red" if is_alert else "pill-green"
+        is_warn = a["status"] in {"MILD_VISUAL_DISTORTION", "COMPRESSED_UNDERSTATED_SCALE"}
+        row_cls = "chart-alert" if is_alert else ("chart-warn" if is_warn else "chart-ok")
         lf_val = f"{a['lie_factor']:.2f}x" if a.get("lie_factor") is not None else "N/A"
         bars_summary = ", ".join(
             f"{b['label']} ({b['data_value']:g} -> {b['pixel_height']}px)" for b in a.get("bars", [])
         )
         chart_cards_html.append(
             f"""
-            <div class="chart-audit-row {'chart-alert' if is_alert else 'chart-ok'}">
+            <div class="chart-audit-row {row_cls}">
               <div class="chart-audit-top">
                 <strong>{html.escape(a['chart_title'])}</strong>
-                <span class="mini-pill {pill_cls}">Lie Factor {lf_val} · {html.escape(a['status'].replace('_', ' '))}</span>
+                <span class="mini-pill {pill_cls}">Lie Factor {lf_val} · {html.escape(lbl)}</span>
               </div>
               <div class="chart-audit-note">{html.escape(a.get('note', ''))}</div>
               <div class="chart-audit-bars"><span class="muted">Measured Bars:</span> {html.escape(bars_summary)}</div>
@@ -199,12 +413,18 @@ def render_html_report(
             """
         )
 
+    csv_payload_json = json.dumps(build_report_csv(report))
+    csv_filename_json = json.dumps(f"filinglens_{ent['ticker'].lower()}_audit.csv")
+    sector_display = ent["sector"].replace("_", " ").title()
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>FL</text></svg>" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>FilingLens Evidence Audit — {html.escape(ent['ticker'])} ({html.escape(ent['entity_name'])})</title>
+<meta name="evidence-sha256" content="{html.escape(digest)}" />
+<title>FilingLens Audit — {html.escape(ent['ticker'])} ({html.escape(ent['entity_name'])})</title>
 <style>
   :root {{
     --bg: #0b1120;
@@ -227,28 +447,53 @@ def render_html_report(
     color: var(--text);
     line-height: 1.45;
   }}
-  .page {{ max-width: 1480px; margin: 0 auto; padding: 28px 32px 48px; }}
+  .top-nav {{
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 12px 32px; background: #0f172a; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }}
+  .top-nav a {{ color: var(--accent); text-decoration: none; font-weight: 600; }}
+  .top-nav a:hover {{ text-decoration: underline; }}
+  .top-nav .nav-links {{ display: flex; gap: 18px; align-items: center; }}
+  .page {{ max-width: 1480px; margin: 0 auto; padding: 24px 32px 48px; }}
   .header {{
     display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
-    border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 20px; flex-wrap: wrap;
   }}
-  .brand {{ font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }}
-  h1 {{ margin: 6px 0 8px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }}
+  .brand {{ font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }}
+  h1 {{ margin: 6px 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }}
   .meta-line {{ color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 14px; }}
-  .sha-box {{
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 16px; min-width: 310px; font-size: 12px;
+  .header-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
+  .btn {{
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
   }}
-  .sha-label {{ color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; font-weight: 700; }}
-  .sha-val {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #7dd3fc; word-break: break-all; margin-top: 4px; }}
+  .btn:hover {{ border-color: var(--accent); color: var(--accent); }}
+  .btn-primary {{ background: linear-gradient(135deg, #0ea5e9, #3b82f6); border-color: transparent; color: #fff; }}
+  .btn-primary:hover {{ color: #fff; filter: brightness(1.06); }}
+  .findings-box {{
+    background: linear-gradient(180deg, #111c33, #111827);
+    border: 1px solid #2b3b55; border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 22px;
+  }}
+  .findings-title {{
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent); font-weight: 800; margin-bottom: 10px;
+  }}
+  .findings-list {{ margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: #e2e8f0; }}
+  .finding-red strong {{ color: #fca5a5; }}
+  .finding-amber strong {{ color: #fcd34d; }}
+  .finding-green strong {{ color: #6ee7b7; }}
+  .finding-blue strong {{ color: #93c5fd; }}
   .kpi-grid {{
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 26px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px;
   }}
   .kpi {{
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
   }}
-  .kpi-label {{ color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }}
-  .kpi-num {{ font-size: 28px; font-weight: 700; margin-top: 6px; }}
+  .kpi-label {{ color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }}
+  .kpi-num {{ font-size: 26px; font-weight: 700; margin-top: 5px; }}
   .kpi-green {{ color: var(--green); }}
   .kpi-blue {{ color: #60a5fa; }}
   .kpi-red {{ color: #f87171; }}
@@ -259,7 +504,8 @@ def render_html_report(
   .panel {{
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
   }}
-  .panel h2 {{ margin: 0 0 14px; font-size: 16px; font-weight: 700; color: #e2e8f0; }}
+  .panel-head {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }}
+  .panel h2 {{ margin: 0; font-size: 16px; font-weight: 700; color: #e2e8f0; }}
   .slide-card {{
     background: var(--card); border: 1px solid var(--border); border-radius: 10px;
     padding: 12px; margin-bottom: 16px;
@@ -267,7 +513,14 @@ def render_html_report(
   .slide-card:last-child {{ margin-bottom: 0; }}
   .slide-card-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }}
   .slide-title {{ font-size: 13px; font-weight: 700; }}
-  .slide-img-wrap img {{ width: 100%; height: auto; border-radius: 6px; display: block; border: 1px solid #475569; }}
+  .slide-img-wrap {{ position: relative; cursor: zoom-in; }}
+  .slide-img-wrap img {{ width: 100%; height: auto; border-radius: 6px; display: block; border: 1px solid #475569; transition: border-color .15s; }}
+  .slide-img-wrap:hover img {{ border-color: var(--accent); }}
+  .zoom-hint {{
+    position: absolute; right: 8px; bottom: 8px; background: rgba(11, 17, 32, 0.82);
+    color: #e2e8f0; font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.35); pointer-events: none;
+  }}
   .slide-caption {{ margin: 8px 0 0; font-size: 12px; color: var(--muted); }}
   .mini-pill {{
     font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
@@ -276,7 +529,8 @@ def render_html_report(
   .pill-red {{ background: #7f1d1d; color: #fca5a5; border: 1px solid #ef444455; }}
   .pill-amber {{ background: #78350f; color: #fcd34d; border: 1px solid #f59e0b55; }}
   .badge-neutral {{ background: #334155; color: #e2e8f0; }}
-  .table-wrap {{ overflow-x: auto; }} table {{ width: 100%; border-collapse: collapse; font-size: 12px; table-layout: auto; }}
+  .table-wrap {{ overflow-x: auto; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12px; table-layout: auto; }}
   th {{
     text-align: left; padding: 10px 10px; color: var(--muted); font-size: 11px;
     text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);
@@ -297,36 +551,59 @@ def render_html_report(
   .sec-link:hover {{ text-decoration: underline; }}
   .tag-mono {{ font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); word-break: break-all; display: inline-block; max-width: 155px; }}
   .regg-sub {{ font-size: 11px; color: #93c5fd; }}
-  .expl {{ font-size: 11px; color: #cbd5e1; margin-top: 5px; max-width: 240px; word-break: break-word; }}
+  .expl {{ font-size: 11px; color: #cbd5e1; margin-top: 5px; max-width: 260px; word-break: break-word; }}
   .chart-audit-row {{
     background: var(--card); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;
     border-left: 4px solid var(--green);
   }}
   .chart-audit-row.chart-alert {{ border-left-color: var(--red); }}
-  .chart-audit-top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }}
+  .chart-audit-row.chart-warn {{ border-left-color: var(--amber); }}
+  .chart-audit-top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }}
   .chart-audit-note {{ font-size: 12.5px; color: #e2e8f0; }}
   .chart-audit-bars {{ font-size: 11.5px; color: #cbd5e1; margin-top: 6px; font-family: ui-monospace, Menlo, monospace; }}
-  .footer {{ margin-top: 24px; color: var(--muted); font-size: 11.5px; text-align: center; }}
+  .footer {{ margin-top: 28px; padding-top: 14px; border-top: 1px solid #1e293b; color: var(--muted); font-size: 11.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }}
+  .footer .mono {{ font-family: ui-monospace, Menlo, monospace; color: #7dd3fc; }}
+  .lightbox {{
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(2, 6, 23, 0.92); padding: 28px; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+  }}
+  .lightbox.open {{ display: flex; }}
+  .lightbox-bar {{ width: 100%; max-width: 1360px; display: flex; justify-content: space-between; align-items: center; color: #f8fafc; font-size: 14px; font-weight: 600; }}
+  .lightbox-close {{ background: #1e293b; border: 1px solid #475569; color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600; }}
+  .lightbox-close:hover {{ border-color: var(--accent); }}
+  .lightbox img {{ max-width: 96vw; max-height: 84vh; border-radius: 8px; border: 1px solid #475569; background: #fff; object-fit: contain; }}
+  @media (max-width: 1040px) {{ .layout {{ grid-template-columns: 1fr; }} .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 </style>
 </head>
 <body>
+  <nav class="top-nav" id="topNav">
+    <div class="nav-links">
+      <a href="/">&larr; FilingLens Dashboard</a>
+      <a href="/scorecard">8-Filer Benchmark Scorecard</a>
+    </div>
+    <span class="muted">{html.escape(ent['ticker'])} &middot; Live SEC EDGAR Evidence</span>
+  </nav>
+
   <div class="page">
     <div class="header">
       <div>
-        <div class="brand">FilingLens v1 · Multimodal SEC EDGAR Evidence Auditor</div>
-        <h1>{html.escape(ent['entity_name'])} ({html.escape(ent['ticker'])}) — {html.escape(doc['title'])}</h1>
+        <div class="brand">FilingLens &middot; SEC EDGAR Evidence &amp; Chart Scale Audit</div>
+        <h1>{html.escape(ent['entity_name'])} ({html.escape(ent['ticker'])}) &mdash; {html.escape(doc['title'])}</h1>
         <div class="meta-line">
           <span><strong>CIK:</strong> {html.escape(ent['cik'])}</span>
-          <span><strong>Sector:</strong> {html.escape(ent['sector'])}</span>
-          <span><strong>VLM:</strong> {html.escape(report['engine']['vlm_model'])} ({html.escape(report['engine']['mode'])})</span>
-          <span><strong>Source PDF:</strong> {html.escape(doc['file_name'])}</span>
+          <span><strong>Sector:</strong> {html.escape(sector_display)}</span>
+          <span><strong>Source Filing Deck:</strong> {html.escape(doc['file_name'])}</span>
+          <span><strong>Audited:</strong> {generated_at}</span>
         </div>
       </div>
-      <div class="sha-box">
-        <div class="sha-label">Content-Addressed Evidence SHA-256</div>
-        <div class="sha-val">{html.escape(digest)}</div>
-        <div class="muted" style="margin-top:6px;">Generated {generated_at} · Live SEC EDGAR XBRL</div>
+      <div class="header-actions">
+        <button class="btn btn-primary" type="button" onclick="exportCsv()">Export CSV</button>
       </div>
+    </div>
+
+    <div class="findings-box">
+      <div class="findings-title">Key Findings &amp; Red Flags</div>
+      <ul class="findings-list">{findings_html}</ul>
     </div>
 
     <div class="kpi-grid">
@@ -340,10 +617,12 @@ def render_html_report(
       </div>
       <div class="kpi">
         <div class="kpi-label">Charts Honest Scale</div>
-        <div class="kpi-num kpi-green">{summ['chart_honest']} / {summ['charts_audited']}</div>
+        <div class="kpi-num {'kpi-green' if summ['chart_honest'] == summ['charts_audited'] else 'kpi-amber'}">
+          {summ['chart_honest']} / {summ['charts_audited']}
+        </div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Lie Factor Alerts</div>
+        <div class="kpi-label">Chart Scale Alerts</div>
         <div class="kpi-num {'kpi-red' if summ['chart_alerts'] else 'kpi-green'}">{summ['chart_alerts']}</div>
       </div>
       <div class="kpi">
@@ -354,13 +633,19 @@ def render_html_report(
 
     <div class="layout">
       <div class="panel">
-        <h2>Visual Slide &amp; CV Geometry Evidence</h2>
+        <div class="panel-head">
+          <h2>Slide &amp; Chart Evidence</h2>
+          <span class="muted">Click any slide to zoom</span>
+        </div>
         {''.join(slide_cards_html)}
       </div>
 
       <div style="display:flex;flex-direction:column;gap:20px;">
         <div class="panel">
-          <h2>Claim-by-Claim Live SEC EDGAR XBRL &amp; Reg G Audit</h2>
+          <div class="panel-head">
+            <h2>Claim-by-Claim SEC EDGAR XBRL &amp; Reg G Audit</h2>
+            <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
+          </div>
           <div class="table-wrap"><table>
             <thead>
               <tr>
@@ -375,22 +660,65 @@ def render_html_report(
               </tr>
             </thead>
             <tbody>
-              {''.join(claim_rows_html)}
+              {''.join(claim_rows_html) if claim_rows_html else '<tr><td colspan="8" class="muted">No issuer claims in this standalone chart-scale calibration report.</td></tr>'}
             </tbody>
           </table></div>
         </div>
 
         <div class="panel">
-          <h2>Deterministic CV Tufte Lie Factor Audits (VisDeception Guard)</h2>
+          <div class="panel-head">
+            <h2>Chart Scale Audit</h2>
+          </div>
           {''.join(chart_cards_html) if chart_cards_html else '<p class="muted">No bar charts audited in this deck.</p>'}
         </div>
       </div>
     </div>
 
     <div class="footer">
-      FilingLens v1 · Deterministic SEC EDGAR XBRL Reconciliation + OpenCV/NumPy Tufte Lie Factor Grounding + Cross-Slide Reg G Auditor
+      <span>FilingLens &middot; Live SEC EDGAR XBRL Reconciliation + Reg G Bridge Audit + Chart Scale Audit</span>
+      <span>Evidence SHA-256: <span class="mono">{html.escape(digest[:24])}&hellip;</span></span>
     </div>
   </div>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+    <div class="lightbox-bar">
+      <span id="lightboxTitle">Slide Preview</span>
+      <button class="lightbox-close" type="button" onclick="closeLightbox()">Close (Esc)</button>
+    </div>
+    <img id="lightboxImg" src="" alt="Full resolution slide" />
+  </div>
+
+<script>
+if (window.self !== window.top) {{
+  var nav = document.getElementById("topNav");
+  if (nav) nav.style.display = "none";
+}}
+function openLightbox(imgEl, title) {{
+  if (!imgEl || !imgEl.src) return;
+  document.getElementById("lightboxImg").src = imgEl.src;
+  document.getElementById("lightboxTitle").textContent = title || imgEl.alt || "Slide Preview";
+  document.getElementById("lightbox").classList.add("open");
+}}
+function closeLightbox() {{
+  document.getElementById("lightbox").classList.remove("open");
+}}
+document.addEventListener("keydown", function(ev) {{
+  if (ev.key === "Escape") closeLightbox();
+}});
+var REPORT_CSV = {csv_payload_json};
+var REPORT_CSV_NAME = {csv_filename_json};
+function exportCsv() {{
+  var blob = new Blob([REPORT_CSV], {{ type: "text/csv;charset=utf-8;" }});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = REPORT_CSV_NAME;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}}
+</script>
 </body>
 </html>
 """

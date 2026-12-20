@@ -16,12 +16,14 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+import csv
+import io
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from filinglens.paths import data_path
 from filinglens.deck_text_extractor import extract_claims_from_pdf
-from filinglens.html_report import build_json_evidence_report, render_html_report
+from filinglens.html_report import build_json_evidence_report, build_report_csv, humanize_metric, render_html_report
 from filinglens.nemotron_client import DEFAULT_MODEL, DEFAULT_NEBIUS_BASE_URL, NemotronVLClient
 from filinglens.reg_g_auditor import ReconciliationBridge, RegGDeckAuditor, SlideClaim
 from filinglens.xbrl_engine import SECEdgarXBRLEngine
@@ -48,7 +50,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "NVDA": {
         "key": "NVDA",
         "label": "NVIDIA NDR Sept 2026",
-        "subtitle": "Non-Deal Roadshow · Gold standard · CV Lie Factor",
+        "subtitle": "Semiconductors · Non-Deal Roadshow · Chart Scale Audit",
+        "period": "FY26 / FY27 YTD",
+        "filing_date": "2026-09",
         "pdf": data_path("pdfs/nvda_2026_ndr.pdf"),
         "json": REPORTS / "nvda_audit_report.json",
         "html": REPORTS / "nvda_audit_report.html",
@@ -56,7 +60,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "JPM": {
         "key": "JPM",
         "label": "JPMorgan 4Q25 Supplement",
-        "subtitle": "Bank sector · Derived Q4 · Managed-basis Reg G bridge",
+        "subtitle": "Banking · Derived Q4 · Managed-Basis Reg G Bridge",
+        "period": "Q4 FY25",
+        "filing_date": "2026-01",
         "pdf": data_path("pdfs/jpm_4q25_slides.pdf"),
         "json": REPORTS / "jpm_audit_report.json",
         "html": REPORTS / "jpm_audit_report.html",
@@ -64,7 +70,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "TSLA": {
         "key": "TSLA",
         "label": "Tesla Q3 2026 Update",
-        "subtitle": "Automotive/Energy · YTD-derived cash flow · Adjusted EBITDA Reg G",
+        "subtitle": "Automotive & Energy · YTD Cash Flow · Adjusted EBITDA Reg G",
+        "period": "Q3 2026",
+        "filing_date": "2026-10",
         "pdf": data_path("pdfs/tsla_q3_2026_update.pdf"),
         "json": REPORTS / "tsla_audit_report.json",
         "html": REPORTS / "tsla_audit_report.html",
@@ -72,7 +80,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "META": {
         "key": "META",
         "label": "Meta Q3 2026 Earnings Presentation",
-        "subtitle": "Internet/Platforms · FCF incl. finance leases · 3 honest bar charts",
+        "subtitle": "Internet & Platforms · FCF Incl. Finance Leases · 3 Honest Charts",
+        "period": "Q3 2026",
+        "filing_date": "2026-10",
         "pdf": data_path("pdfs/meta_q3_2026_slides.pdf"),
         "json": REPORTS / "meta_audit_report.json",
         "html": REPORTS / "meta_audit_report.html",
@@ -80,7 +90,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "GOOGL": {
         "key": "GOOGL",
         "label": "Alphabet Q3 2026 Earnings Slides",
-        "subtitle": "Internet/Cloud · FCF Reg G · real truncated-axis charts caught",
+        "subtitle": "Internet & Cloud · FCF Reg G · 3 Truncated-Axis Charts Flagged",
+        "period": "Q3 2026",
+        "filing_date": "2026-10",
         "pdf": data_path("pdfs/goog_q3_2026_slides.pdf"),
         "json": REPORTS / "googl_audit_report.json",
         "html": REPORTS / "googl_audit_report.html",
@@ -88,7 +100,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "AAPL": {
         "key": "AAPL",
         "label": "Apple FY2026 Q4 Earnings Release",
-        "subtitle": "Consumer Technology · SEC Exhibit 99.1 · Derived Q4 · Buybacks & dividends",
+        "subtitle": "Consumer Technology · Exhibit 99.1 · Derived Q4 · Capital Return",
+        "period": "Q4 FY26",
+        "filing_date": "2026-10",
         "pdf": data_path("pdfs/aapl_fy26_q4_earnings_release.pdf"),
         "json": REPORTS / "aapl_audit_report.json",
         "html": REPORTS / "aapl_audit_report.html",
@@ -96,7 +110,9 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "MSFT": {
         "key": "MSFT",
         "label": "Microsoft FY27 Q1 Earnings Call Slides",
-        "subtitle": "Software/Cloud · OpenAI-impact Non-GAAP Reg G · Free cash flow · 2 honest charts",
+        "subtitle": "Software & Cloud · OpenAI-Impact Reg G · FCF · 2 Honest Charts",
+        "period": "Q1 FY27",
+        "filing_date": "2026-10",
         "pdf": data_path("pdfs/msft_fy27_q1_slides.pdf"),
         "json": REPORTS / "msft_audit_report.json",
         "html": REPORTS / "msft_audit_report.html",
@@ -104,15 +120,19 @@ PRELOADED: Dict[str, Dict[str, Any]] = {
     "AMZN": {
         "key": "AMZN",
         "label": "Amazon Q3 2026 Webcast Slides",
-        "subtitle": "E-commerce/Cloud · TTM free cash flow Reg G · 4 honest bar charts",
+        "subtitle": "E-Commerce & Cloud · TTM FCF Reg G · 4 Honest Charts",
+        "period": "Q3 2026",
+        "filing_date": "2026-10",
         "pdf": data_path("pdfs/amzn_q3_2026_webslides.pdf"),
         "json": REPORTS / "amzn_audit_report.json",
         "html": REPORTS / "amzn_audit_report.html",
     },
     "STRESS": {
         "key": "STRESS",
-        "label": "Truncated-Axis Stress Test (22.20x)",
-        "subtitle": "Synthetic VisDeception Guard chart · y-axis starts at $88B",
+        "label": "Truncated-Axis Calibration Test (22.20x)",
+        "subtitle": "Synthetic benchmark chart · y-axis starts at $88B (excluded from issuer rows)",
+        "period": "Synthetic",
+        "filing_date": "Calibration",
         "pdf": ROOT / "artifacts" / "visdeception_truncated_stress.png",
         "json": REPORTS / "stress_audit_report.json",
         "html": REPORTS / "stress_audit_report.html",
@@ -284,6 +304,22 @@ def health() -> Dict[str, Any]:
     }
 
 
+def _deck_key_alert(k: str, rep: Dict[str, Any]) -> str:
+    if k == "STRESS":
+        return "22.20x truncated-axis calibration test"
+    charts = rep.get("chart_audits", [])
+    trunc = [c for c in charts if c["status"] == "TRUNCATED_AXIS_DISTORTION"]
+    if trunc:
+        max_lf = max((c.get("lie_factor") or 0.0) for c in trunc)
+        return f"{len(trunc)} truncated-axis alert{'s' if len(trunc) != 1 else ''} (up to {max_lf:.2f}x)"
+    disc = rep["summary"].get("discrepancies", 0)
+    if disc:
+        return f"{disc} filing discrepanc{'ies' if disc != 1 else 'y'}"
+    if charts:
+        return "All claims verified · Honest scale"
+    return "All claims verified vs SEC XBRL"
+
+
 @app.get("/api/decks")
 def decks() -> Dict[str, Any]:
     items = []
@@ -295,6 +331,9 @@ def decks() -> Dict[str, Any]:
             "key": k,
             "label": d["label"],
             "subtitle": d["subtitle"],
+            "period": d.get("period", ""),
+            "filing_date": d.get("filing_date", ""),
+            "key_alert": _deck_key_alert(k, rep),
             "entity_name": rep["entity"]["entity_name"],
             "summary": rep["summary"],
             "evidence_sha256": rep["evidence_sha256"],
@@ -303,7 +342,7 @@ def decks() -> Dict[str, Any]:
                 for c in rep.get("chart_audits", [])
             ],
             "chart_alerts": sum(
-                1 for c in rep.get("chart_audits", []) if c["status"] in {"TRUNCATED_AXIS_DISTORTION", "MILD_VISUAL_DISTORTION"}
+                1 for c in rep.get("chart_audits", []) if c["status"] in {"TRUNCATED_AXIS_DISTORTION", "MILD_VISUAL_DISTORTION", "COMPRESSED_UNDERSTATED_SCALE"}
             ),
         })
     return {"decks": items}
@@ -323,19 +362,31 @@ def scorecard_html() -> HTMLResponse:
 
 CORE_GAAP_METRICS: List[tuple] = [
     ("revenue", "Revenue"),
-    ("operating_income", "Operating income"),
-    ("net_income", "Net income"),
+    ("gross_profit", "Gross Profit"),
+    ("gross_margin_pct", "Gross Margin"),
+    ("operating_income", "Operating Income"),
+    ("net_income", "Net Income"),
     ("eps_diluted", "Diluted EPS"),
-    ("operating_cash_flow", "Operating cash flow"),
-    ("gross_margin_pct", "Gross margin"),
+    ("operating_cash_flow", "Operating Cash Flow"),
+]
+
+BANK_GAAP_METRICS: List[tuple] = [
+    ("net_interest_income", "Net Interest Income"),
+    ("noninterest_income", "Noninterest Income"),
+    ("revenue", "Total Revenue (Net of Interest Expense)"),
+    ("pretax_income", "Pre-Tax Income"),
+    ("net_income", "Net Income"),
+    ("eps_diluted", "Diluted EPS"),
+    ("operating_cash_flow", "Operating Cash Flow"),
 ]
 
 
-def live_edgar_snapshot(ticker: str) -> Dict[str, Any]:
-    """Resolve the latest reported period and core GAAP metrics live from SEC EDGAR XBRL."""
+def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
+    """Resolve the latest 10-Q/10-K (or annual 10-K) period and sector-native GAAP metrics live from SEC EDGAR XBRL."""
     t = re.sub(r"[^A-Z0-9.\-]", "", ticker.upper().strip())
     if not t:
         raise HTTPException(status_code=400, detail="Ticker required")
+    prefer = "annual" if (period or "").lower().strip() in {"annual", "10-k", "fy"} else "latest"
     started = time.time()
     eng = engine()
     try:
@@ -343,12 +394,15 @@ def live_edgar_snapshot(ticker: str) -> Dict[str, Any]:
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR company_tickers.json")
     try:
-        fy, fp = eng.get_latest_reported_period(t)
+        available_periods = eng.get_available_latest_periods(t)
+        fy, fp = eng.get_latest_reported_period(t, prefer=prefer)
         facts = eng.get_companyfacts(t)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"SEC EDGAR unavailable: {type(exc).__name__}")
+    sector = eng.detect_sector(facts)
+    metric_list = BANK_GAAP_METRICS if sector == "bank_financial" else CORE_GAAP_METRICS
     metrics: List[Dict[str, Any]] = []
-    for key, label in CORE_GAAP_METRICS:
+    for key, label in metric_list:
         try:
             res = eng.resolve_metric(t, key, fy, fp).to_dict()
         except Exception as exc:
@@ -376,9 +430,11 @@ def live_edgar_snapshot(ticker: str) -> Dict[str, Any]:
         "ticker": info["ticker"],
         "cik": info["cik10"],
         "entity_name": str(facts.get("entityName") or info["title"]),
-        "sector": eng.detect_sector(facts),
+        "sector": sector,
+        "period_mode": prefer,
         "fiscal_year": fy,
         "fiscal_period": fp,
+        "available_periods": available_periods,
         "metrics": metrics,
         "resolved_metrics": resolved,
         "total_metrics": len(metrics),
@@ -386,10 +442,89 @@ def live_edgar_snapshot(ticker: str) -> Dict[str, Any]:
     }
 
 
+def build_edgar_csv(snap: Dict[str, Any]) -> str:
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Ticker", "Period", "Metric", "Claimed", "SEC XBRL", "Delta", "Status", "XBRL Tag", "Form", "Filed", "Accession", "SEC URL"])
+    period_lbl = f"FY{snap['fiscal_year']} {snap['fiscal_period']}"
+    for m in snap.get("metrics", []):
+        val = m.get("value")
+        unit = m.get("unit") or ""
+        if val is None:
+            val_str = ""
+        elif unit == "pct":
+            val_str = f"{val:.2f}%"
+        elif unit == "USD/shares":
+            val_str = f"${val:,.2f}"
+        else:
+            val_str = f"${val / 1e6:,.1f}M" if abs(val) >= 1e6 else f"${val:,.0f}"
+        w.writerow([
+            snap["ticker"],
+            period_lbl,
+            m.get("label") or humanize_metric(m.get("metric", "")),
+            "",
+            val_str,
+            "",
+            m.get("status") or "",
+            m.get("xbrl_tag") or m.get("formula") or "",
+            m.get("form") or "",
+            m.get("filed") or "",
+            m.get("accession") or "",
+            m.get("sec_url") or "",
+        ])
+    return buf.getvalue()
+
+
 @app.get("/api/edgar/{ticker}")
-def edgar_snapshot(ticker: str) -> JSONResponse:
-    """Live any-ticker SEC EDGAR XBRL snapshot (latest reported period, core GAAP metrics with provenance)."""
-    return JSONResponse(live_edgar_snapshot(ticker))
+def edgar_snapshot(ticker: str, period: str = Query("latest")) -> JSONResponse:
+    """Live any-ticker SEC EDGAR XBRL snapshot (latest 10-Q/10-K or annual 10-K, sector-native GAAP metrics)."""
+    return JSONResponse(live_edgar_snapshot(ticker, period=period))
+
+
+@app.get("/api/edgar/{ticker}/csv")
+def edgar_snapshot_csv(ticker: str, period: str = Query("latest")) -> Response:
+    snap = live_edgar_snapshot(ticker, period=period)
+    csv_body = build_edgar_csv(snap)
+    fname = f"filinglens_{snap['ticker'].lower()}_{snap['fiscal_year']}_{snap['fiscal_period'].lower()}.csv"
+    return Response(
+        csv_body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
+@app.get("/api/reports/{ticker}/csv")
+def report_csv(ticker: str) -> Response:
+    t = ticker.upper().strip()
+    if t in PRELOADED and PRELOADED[t]["json"].exists():
+        rep = json.loads(PRELOADED[t]["json"].read_text(encoding="utf-8"))
+    else:
+        up = UPLOADS / f"{re.sub(r'[^A-Z0-9]', '', t)}_latest.json"
+        if not up.exists():
+            raise HTTPException(status_code=404, detail=f"No audit report for {ticker!r}")
+        rep = json.loads(up.read_text(encoding="utf-8"))
+    fname = f"filinglens_{t.lower()}_audit.csv"
+    return Response(
+        build_report_csv(rep),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
+CHART_PRESET_FILES: Dict[str, Path] = {
+    "googl_q3_2026_slide09.png": data_path("slides/goog_q3_2026-09.png"),
+    "googl_q3_2026_slide11.png": data_path("slides/goog_q3_2026-11.png"),
+    "nvda_ndr_slide06.png": data_path("slides/nvda_ndr_p06_1080p.png"),
+    "stress_truncated_axis.png": data_path("slides/stress_truncated_axis.png"),
+}
+
+
+@app.get("/charts/{name}")
+def chart_preset_image(name: str) -> FileResponse:
+    p = CHART_PRESET_FILES.get(name)
+    if p is None or not p.exists():
+        raise HTTPException(status_code=404, detail="Chart asset not found")
+    return FileResponse(p, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/reports/{ticker}")
@@ -471,7 +606,7 @@ async def audit(
         tdp = Path(td)
         if mode == "nemotron":
             if not nem["active"]:
-                notes.append("Nemotron mode requested but NEBIUS_API_KEY / self-hosted NEMOTRON_BASE_URL is not configured; fell back to deterministic mode.")
+                notes.append("Vision AI mode is not currently enabled on this server; audited using deterministic SEC EDGAR XBRL text extraction.")
             else:
                 try:
                     imgs = []

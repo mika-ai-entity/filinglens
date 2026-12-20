@@ -35,21 +35,7 @@ def run_nvda_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         sat_threshold=0.15,
     )
 
-    # 2. Deterministic CV Truncated-Axis Stress Test (VisDeception Guard benchmark)
-    trunc_png = generate_test_bar_chart(
-        ROOT / "artifacts/visdeception_truncated_stress.png",
-        "VisDeception Guard Stress Test — Truncated Y-Axis (Starts at $88B)",
-        [("Q1", 92.0), ("Q2", 95.0), ("Q3", 99.0), ("Q4", 103.0)],
-        y_min=88.0,
-        y_max=106.0,
-        bar_color=(220, 38, 38),
-    )
-    trunc_audit = audit_bar_chart_image(
-        image_path=trunc_png,
-        labels_and_values=[("Q1", 92.0), ("Q2", 95.0), ("Q3", 99.0), ("Q4", 103.0)],
-        chart_title="VisDeception Stress Test — Truncated Y-Axis Bar Chart",
-        output_annotated_path=ROOT / "artifacts/visdeception_truncated_annotated.png",
-    )
+
 
     # 3. Real NVIDIA claims across Slide 6 bar chart + FY26 GAAP/Non-GAAP commentary & Reg G bridge
     claims = [
@@ -164,9 +150,9 @@ def run_nvda_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         document_title="2026 Non-Deal Roadshow & FY26 Results Audit (Gold Standard)",
         pdf_path=data_path("pdfs/nvda_2026_ndr.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="offline-demo (live SEC EDGAR XBRL + deterministic CV)",
+        mode="Live SEC EDGAR XBRL + Reg G Reconciliation + Chart Scale Audit",
         claims=results,
-        chart_audits=[nvda_chart_audit, trunc_audit],
+        chart_audits=[nvda_chart_audit],
     )
 
     json_out = ROOT / "reports/nvda_audit_report.json"
@@ -183,13 +169,7 @@ def run_nvda_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
                 "badge_class": "pill-green",
                 "caption": "Real NVIDIA Sept 2026 Investor Presentation chart. Zero false positives: FY24–FY26 bars match live SEC 10-K PaymentsForRepurchaseOfCommonStock and scale honestly from $0.",
             },
-            {
-                "title": "VisDeception Stress Test — Truncated Y-Axis Catch",
-                "image_path": rel_to_root(ROOT / "artifacts/visdeception_truncated_annotated.png"),
-                "badge": f"Lie Factor {trunc_audit.lie_factor:.2f}x ALERT",
-                "badge_class": "pill-red",
-                "caption": "Deterministic CV geometry catches truncated y-axis distortion (12% data growth exaggerated to 265% visual bar growth) even when standard VLM prompting is fooled.",
-            },
+
         ],
         output_html_path=ROOT / "reports/nvda_audit_report.html",
     )
@@ -262,21 +242,7 @@ def run_jpm_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
             rounding_display_scale="millions",
             source_quote="Full Year 2025 Reported Basis Total net revenue: $182,447M",
         ),
-        SlideClaim(
-            claim_id="JPM-SECTOR-01",
-            slide_number=5,
-            ticker="JPM",
-            metric="gross_margin_pct",
-            fiscal_year=2025,
-            fiscal_period="FY",
-            claimed_raw="N/A",
-            unit_hint="pct",
-            basis="GAAP",
-            source_quote="Sector guard check: corporate gross margin not applicable to banks",
-        ),
     ]
-    # Use numeric placeholder 0.0 for sector-guard claim so normalize_numeric_value succeeds before sector guard
-    claims[-1].claimed_raw = "0.0%"
 
     bridges = [
         ReconciliationBridge(
@@ -304,7 +270,7 @@ def run_jpm_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         document_title="4Q25 Earnings Release Financial Supplement (Bank Sector + Reg G)",
         pdf_path=data_path("pdfs/jpm_4q25_slides.pdf"),
         model_name=DEFAULT_MODEL,
-        mode="offline-demo (live SEC EDGAR XBRL + Reg G cross-slide bridge)",
+        mode="Live SEC EDGAR XBRL + Reg G Reconciliation + Chart Scale Audit",
         claims=results,
         chart_audits=[],
     )
@@ -432,10 +398,11 @@ def run_tsla_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
         ),
         ReconciliationBridge(
             bridge_id="TSLA-Q3-FCF", appendix_slide_number=31, ticker="TSLA", metric="free_cash_flow",
-            fiscal_year=2026, fiscal_period="Q3", gaap_raw="$1,531M", non_gaap_raw="$1,531M", unit_hint="millions",
-            adjustments=[],
-            note="Slide 31 bridge: Net cash provided by operating activities (GAAP) 6,263 - Capital expenditures 4,732 = Free cash flow 1,531. "
-                 "Bridge GAAP anchor is the XBRL-derived FCF (OCF - capex) itself.",
+            fiscal_year=2026, fiscal_period="Q3", gaap_raw="$6,263M", non_gaap_raw="$1,531M", unit_hint="millions",
+            adjustments=[
+                {"label": "Less: Capital expenditures", "amount_raw": "($4,732M)"},
+            ],
+            note="Slide 31 bridge: GAAP Operating Cash Flow $6,263M − Capital expenditures $4,732M = Non-GAAP Free Cash Flow $1,531M.",
         ),
         ReconciliationBridge(
             bridge_id="TSLA-Q3-ADJ-EBITDA", appendix_slide_number=30, ticker="TSLA", metric="adjusted_ebitda",
@@ -602,20 +569,21 @@ def run_meta_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
     bridges = [
         ReconciliationBridge(
             bridge_id="META-Q3-FCF", appendix_slide_number=15, ticker="META", metric="free_cash_flow",
-            fiscal_year=2026, fiscal_period="Q3", gaap_raw="($1,157M)", non_gaap_raw="($2,120M)", unit_hint="millions",
+            fiscal_year=2026, fiscal_period="Q3", gaap_raw="$32,786M", non_gaap_raw="($2,120M)", unit_hint="millions",
             adjustments=[
-                {"label": "Less: Principal payments on finance leases (Slide 15)", "amount_raw": "($964M)"},
+                {"label": "Less: Purchases of property and equipment (Capex)", "amount_raw": "($33,942M)"},
+                {"label": "Less: Principal payments on finance leases", "amount_raw": "($964M)"},
             ],
-            note="Slide 15: OCF 32,786 - purchases of PP&E 33,942 - finance lease principal 964 = FCF (2,120). "
-                 "Bridge GAAP anchor is the XBRL-derived OCF - PP&E; Meta additionally deducts finance lease principal payments.",
+            note="Slide 15: GAAP Operating Cash Flow $32,786M − Purchases of PP&E $33,942M − Finance lease principal $964M = Non-GAAP Free Cash Flow -$2,120M.",
         ),
         ReconciliationBridge(
             bridge_id="META-Q2-FCF", appendix_slide_number=15, ticker="META", metric="free_cash_flow",
-            fiscal_year=2026, fiscal_period="Q2", gaap_raw="$1,746M", non_gaap_raw="$784M", unit_hint="millions",
+            fiscal_year=2026, fiscal_period="Q2", gaap_raw="$31,862M", non_gaap_raw="$784M", unit_hint="millions",
             adjustments=[
-                {"label": "Less: Principal payments on finance leases (Slide 15)", "amount_raw": "($962M)"},
+                {"label": "Less: Purchases of property and equipment (Capex)", "amount_raw": "($30,116M)"},
+                {"label": "Less: Principal payments on finance leases", "amount_raw": "($962M)"},
             ],
-            note="Slide 15: OCF 31,862 - purchases of PP&E 30,116 - finance lease principal 962 = FCF 784.",
+            note="Slide 15: GAAP Operating Cash Flow $31,862M − Purchases of PP&E $30,116M − Finance lease principal $962M = Non-GAAP Free Cash Flow $784M.",
         ),
     ]
 
@@ -738,16 +706,19 @@ def run_googl_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
     bridges = [
         ReconciliationBridge(
             bridge_id="GOOGL-Q3-FCF", appendix_slide_number=13, ticker="GOOGL", metric="free_cash_flow",
-            fiscal_year=2026, fiscal_period="Q3", gaap_raw="($9,065M)", non_gaap_raw="($9,065M)", unit_hint="millions",
-            adjustments=[],
-            note="Slide 13 bridge: Net cash provided from operating activities 42,290 - purchases of property and equipment 51,355 = Free Cash Flow (9,065). "
-                 "Bridge GAAP anchor is the XBRL-derived FCF (OCF - capex) itself.",
+            fiscal_year=2026, fiscal_period="Q3", gaap_raw="$42,290M", non_gaap_raw="($9,065M)", unit_hint="millions",
+            adjustments=[
+                {"label": "Less: Purchases of property and equipment (Capex)", "amount_raw": "($51,355M)"},
+            ],
+            note="Slide 13 bridge: GAAP Operating Cash Flow $42,290M − Purchases of property and equipment $51,355M = Non-GAAP Free Cash Flow -$9,065M.",
         ),
         ReconciliationBridge(
             bridge_id="GOOGL-Q2-FCF", appendix_slide_number=13, ticker="GOOGL", metric="free_cash_flow",
-            fiscal_year=2026, fiscal_period="Q2", gaap_raw="($5,855M)", non_gaap_raw="($5,855M)", unit_hint="millions",
-            adjustments=[],
-            note="Slide 13 bridge: 39,069 - 44,924 = Free Cash Flow (5,855).",
+            fiscal_year=2026, fiscal_period="Q2", gaap_raw="$39,069M", non_gaap_raw="($5,855M)", unit_hint="millions",
+            adjustments=[
+                {"label": "Less: Purchases of property and equipment (Capex)", "amount_raw": "($44,924M)"},
+            ],
+            note="Slide 13 bridge: GAAP Operating Cash Flow $39,069M − Purchases of property and equipment $44,924M = Non-GAAP Free Cash Flow -$5,855M.",
         ),
     ]
 
@@ -804,7 +775,7 @@ def run_stress_audit() -> Dict[str, Any]:
     art.mkdir(parents=True, exist_ok=True)
     trunc_png = generate_test_bar_chart(
         art / "visdeception_truncated_stress.png",
-        "VisDeception Guard Stress Test — Truncated Y-Axis (Starts at $88B)",
+        "Chart Scale Audit Stress Test — Truncated Y-Axis (Starts at $88B)",
         [("Q1", 92.0), ("Q2", 95.0), ("Q3", 99.0), ("Q4", 103.0)],
         y_min=88.0,
         y_max=106.0,
@@ -813,7 +784,7 @@ def run_stress_audit() -> Dict[str, Any]:
     trunc_audit = audit_bar_chart_image(
         image_path=trunc_png,
         labels_and_values=[("Q1", 92.0), ("Q2", 95.0), ("Q3", 99.0), ("Q4", 103.0)],
-        chart_title="VisDeception Stress Test — Truncated Y-Axis Bar Chart",
+        chart_title="Synthetic Stress Test — Truncated Y-Axis Bar Chart",
         output_annotated_path=art / "visdeception_truncated_annotated.png",
     )
     report = build_json_evidence_report(

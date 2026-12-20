@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "c3fa9a9b5ea27d8157156d0fcab0c7e31df0038d021a92c011df57cd249b54a5",
+  "evidence_sha256": "68687a46ab7d06b3190769541ab69c66c930e792b13dc19f9673fed8073ff0bd",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "TSLA",
@@ -459,7 +459,7 @@
         }
       ],
       "source_quote": "Highlights \u2014 $1.7B non-GAAP net income (1) (GAAP $0.8B shown alongside)",
-      "explanation": "Reconciled to Slide 30 bridge (GAAP 787,000,000.00 + adjustments +910,000,000.00 = 1,697,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax ($982.0M) \u2212 Digital assets unrealized (gain) loss, net of tax ($224.0M) + SpaceX equity investment unrealized (gain) loss, net of tax ($108.0M) + Certain tax items ($44.0M) = $1,697.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "TSLA-Q3-13",
@@ -507,7 +507,7 @@
         }
       ],
       "source_quote": "Financial Summary \u2014 Net income attributable to common stockholders (non-GAAP) Q3-2026: 1,697",
-      "explanation": "Reconciled to Slide 30 bridge (GAAP 787,000,000.00 + adjustments +910,000,000.00 = 1,697,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax ($982.0M) \u2212 Digital assets unrealized (gain) loss, net of tax ($224.0M) + SpaceX equity investment unrealized (gain) loss, net of tax ($108.0M) + Certain tax items ($44.0M) = $1,697.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "TSLA-Q3-14",
@@ -526,15 +526,21 @@
       "delta_abs": -31000000.0,
       "delta_pct": -2.0248,
       "xbrl_status": "DERIVED_Q3_FROM_YTD",
-      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_tag": "OCF - Capex (derived)",
       "xbrl_accn": "0001628280-26-066775",
       "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm",
       "xbrl_formula": "operating_cash_flow - capex",
       "reg_g_bridge_slide": 31,
       "reg_g_gaap_prominent": true,
-      "reg_g_adjustments": [],
+      "reg_g_adjustments": [
+        {
+          "label": "Less: Capital expenditures",
+          "amount": -4732000000.0,
+          "unit": "USD"
+        }
+      ],
       "source_quote": "Highlights \u2014 Free cash flow(2) of $1.5B (Operating cash flow of $6.3B shown alongside)",
-      "explanation": "Reconciled to Slide 31 bridge (GAAP 1,531,000,000.00 + adjustments +0.00 = 1,531,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M \u2212 Capital expenditures ($4,732.0M) = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "TSLA-Q3-15",
@@ -553,15 +559,21 @@
       "delta_abs": 0.0,
       "delta_pct": 0.0,
       "xbrl_status": "DERIVED_Q3_FROM_YTD",
-      "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+      "xbrl_tag": "OCF - Capex (derived)",
       "xbrl_accn": "0001628280-26-066775",
       "xbrl_sec_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm",
       "xbrl_formula": "operating_cash_flow - capex",
       "reg_g_bridge_slide": 31,
       "reg_g_gaap_prominent": true,
-      "reg_g_adjustments": [],
+      "reg_g_adjustments": [
+        {
+          "label": "Less: Capital expenditures",
+          "amount": -4732000000.0,
+          "unit": "USD"
+        }
+      ],
       "source_quote": "Financial Summary \u2014 Free cash flow Q3-2026: 1,531",
-      "explanation": "Reconciled to Slide 31 bridge (GAAP 1,531,000,000.00 + adjustments +0.00 = 1,531,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M \u2212 Capital expenditures ($4,732.0M) = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     },
     {
       "claim_id": "TSLA-Q3-16",
@@ -619,7 +631,7 @@
         }
       ],
       "source_quote": "Financial Summary \u2014 Adjusted EBITDA Q3-2026: 3,900 (reconciled on Slide 30 from GAAP net income 787)",
-      "explanation": "Reconciled to Slide 30 bridge (GAAP 787,000,000.00 + adjustments +3,113,000,000.00 = 3,900,000,000.00; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Interest expense ($90.0M) + Provision for income taxes ($152.0M) + Depreciation, amortization and impairment ($1,852.0M) + Stock-based compensation expense ($1,165.0M) \u2212 Digital assets unrealized (gain) loss ($288.0M) + SpaceX equity investment unrealized (gain) loss ($142.0M) = $3,900.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [

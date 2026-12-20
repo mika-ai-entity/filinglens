@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "8b9133b4d0716ba976f7fc0722201337fc75a8411410edf7cfe68f368b91e6fc",
+  "evidence_sha256": "b18f6df5ce75d247df73290346dda6044029148977878255c6d441f8846919d0",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "NVDA",
@@ -14,7 +14,7 @@
   },
   "engine": {
     "vlm_model": "nvidia/Nemotron-3.5-Super-VL",
-    "mode": "offline-demo (live SEC EDGAR XBRL + deterministic CV)",
+    "mode": "Live SEC EDGAR XBRL + Reg G Reconciliation + Chart Scale Audit",
     "xbrl_source": "https://data.sec.gov/api/xbrl/companyfacts/"
   },
   "summary": {
@@ -23,9 +23,9 @@
     "verified_non_gaap_reconciled": 1,
     "discrepancies": 0,
     "not_applicable_for_sector": 0,
-    "charts_audited": 2,
+    "charts_audited": 1,
     "chart_honest": 1,
-    "chart_alerts": 1
+    "chart_alerts": 0
   },
   "claims": [
     {
@@ -221,7 +221,7 @@
         }
       ],
       "source_quote": "FY26 Non-GAAP Gross Margin 71.3% (reconciled in appendix table)",
-      "explanation": "Reconciled to Slide 8 bridge (GAAP 71.10 + adjustments +0.20 = 71.30; GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 8 bridge: GAAP 71.10% + Stock-based compensation & acquisition-related intangibles (0.20%) = 71.30% (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
     }
   ],
   "chart_audits": [
@@ -322,104 +322,6 @@
       ],
       "annotated_image_path": "artifacts/nvda_slide06_annotated.png",
       "note": "Lie Factor 1.05x is within Tufte's honest range [0.95, 1.05]: visual bar heights accurately reflect data proportions (FY24=10 vs FY27 YTD=53)."
-    },
-    {
-      "chart_title": "VisDeception Stress Test \u2014 Truncated Y-Axis Bar Chart",
-      "status": "TRUNCATED_AXIS_DISTORTION",
-      "lie_factor": 22.1958,
-      "effect_size_graphic": 2.6538,
-      "effect_size_data": 0.1196,
-      "baseline_y": 421,
-      "bars": [
-        {
-          "label": "Q1",
-          "data_value": 92.0,
-          "bbox": [
-            132,
-            344,
-            86,
-            78
-          ],
-          "pixel_height": 78,
-          "baseline_y": 421
-        },
-        {
-          "label": "Q2",
-          "data_value": 95.0,
-          "bbox": [
-            307,
-            288,
-            83,
-            134
-          ],
-          "pixel_height": 134,
-          "baseline_y": 421
-        },
-        {
-          "label": "Q3",
-          "data_value": 99.0,
-          "bbox": [
-            480,
-            212,
-            83,
-            210
-          ],
-          "pixel_height": 210,
-          "baseline_y": 421
-        },
-        {
-          "label": "Q4",
-          "data_value": 103.0,
-          "bbox": [
-            652,
-            137,
-            83,
-            285
-          ],
-          "pixel_height": 285,
-          "baseline_y": 421
-        }
-      ],
-      "pairwise_factors": [
-        {
-          "pair": "Q1 -> Q2",
-          "data_ratio": 1.0326,
-          "pixel_ratio": 1.7179,
-          "lie_factor": 22.0171
-        },
-        {
-          "pair": "Q1 -> Q3",
-          "data_ratio": 1.0761,
-          "pixel_ratio": 2.6923,
-          "lie_factor": 22.2418
-        },
-        {
-          "pair": "Q1 -> Q4",
-          "data_ratio": 1.1196,
-          "pixel_ratio": 3.6538,
-          "lie_factor": 22.1958
-        },
-        {
-          "pair": "Q2 -> Q3",
-          "data_ratio": 1.0421,
-          "pixel_ratio": 1.5672,
-          "lie_factor": 13.4701
-        },
-        {
-          "pair": "Q2 -> Q4",
-          "data_ratio": 1.0842,
-          "pixel_ratio": 2.1269,
-          "lie_factor": 13.3815
-        },
-        {
-          "pair": "Q3 -> Q4",
-          "data_ratio": 1.0404,
-          "pixel_ratio": 1.3571,
-          "lie_factor": 8.8393
-        }
-      ],
-      "annotated_image_path": "artifacts/visdeception_truncated_annotated.png",
-      "note": "ALERT: Lie Factor 22.20x indicates severe visual distortion (likely truncated or non-linear y-axis). Data grows 12.0% (Q1->Q4) while bar height grows 265.4%."
     }
   ]
 }

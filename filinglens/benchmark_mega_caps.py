@@ -203,9 +203,11 @@ def run_msft_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
     bridges = [
         ReconciliationBridge(
             bridge_id="MSFT-Q1-FCF", appendix_slide_number=6, ticker="MSFT", metric="free_cash_flow",
-            fiscal_year=2027, fiscal_period="Q1", gaap_raw="$18,633M", non_gaap_raw="$18.6B", unit_hint="millions",
-            adjustments=[],
-            note="Operating cash flow 58,000 - cash paid for property and equipment 39,367 = free cash flow 18,633, displayed as $18.6B on Slide 6.",
+            fiscal_year=2027, fiscal_period="Q1", gaap_raw="$58,000M", non_gaap_raw="$18.6B", unit_hint="millions",
+            adjustments=[
+                {"label": "Less: Additions to property and equipment (Capex)", "amount_raw": "($39,367M)"},
+            ],
+            note="Slide 6 bridge: GAAP Operating Cash Flow $58,000M − Additions to property and equipment $39,367M = Non-GAAP Free Cash Flow $18,633M ($18.6B).",
         ),
         ReconciliationBridge(
             bridge_id="MSFT-Q1-NI-NONG", appendix_slide_number=4, ticker="MSFT", metric="net_income",
@@ -320,13 +322,12 @@ def run_amzn_audit(engine: SECEdgarXBRLEngine) -> Dict[str, Any]:
     bridges = [
         ReconciliationBridge(
             bridge_id="AMZN-TTM-FCF", appendix_slide_number=15, ticker="AMZN", metric="free_cash_flow",
-            fiscal_year=2026, fiscal_period="TTM_Q3", gaap_raw="($46,892M)", non_gaap_raw="($42,357M)", unit_hint="millions",
+            fiscal_year=2026, fiscal_period="TTM_Q3", gaap_raw="$168,300M", non_gaap_raw="($42,357M)", unit_hint="millions",
             adjustments=[
-                {"label": "Add back: proceeds from property and equipment sales and incentives, TTM (cash flow statement)", "amount_raw": "$4,535M"},
+                {"label": "Less: Purchases of property and equipment (gross Capex)", "amount_raw": "($215,192M)"},
+                {"label": "Add back: Proceeds from property and equipment sales and incentives", "amount_raw": "$4,535M"},
             ],
-            note="Slide 15: TTM operating cash flow 168,300 - purchases of property and equipment, net of proceeds from sales and incentives 210,657 = FCF (42,357). "
-                 "The GAAP anchor is XBRL TTM operating cash flow 168,300 - gross purchases of property and equipment 215,192 = (46,892); "
-                 "adding back proceeds and incentives 4,535 (215,192 - 210,657) ties to Amazon's disclosed TTM free cash flow.",
+            note="Slide 15 bridge: GAAP TTM Operating Cash Flow $168,300M − Gross Capex $215,192M + Sales & incentives proceeds $4,535M = Non-GAAP TTM Free Cash Flow -$42,357M.",
         ),
     ]
     results = auditor.audit_deck(claims, bridges)
