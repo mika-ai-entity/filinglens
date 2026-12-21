@@ -268,7 +268,7 @@ def test_adbe_newer_8k_freshness_and_preliminary_verdict(tmp_path: Path) -> None
 # ---------- P1-4, P1-5, P1-6, P1-7: Frontend & Chart Measurement Robustness ----------
 
 def test_frontend_ux_fixes_and_js_syntax() -> None:
-    html = Path("/workspace/filinglens/filinglens/static/index.html").read_text(encoding="utf-8")
+    html = (Path(__file__).resolve().parent.parent / "filinglens" / "static" / "index.html").read_text(encoding="utf-8")
     # P1-5: no blocking alert(), inline error banner, privacy notice
     assert "alert(" not in html
     assert 'id="runnerError"' in html
