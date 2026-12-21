@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "72a991ba8656ddd847f3d8072f2374eab79010949cd88596e87b610b5114eb8a",
+  "evidence_sha256": "0a26e401b178bf9f95e732779ab2cf8dae1f15578d02436643cc26c77231ce25",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "AMZN",
@@ -344,7 +344,7 @@
       "basis": "GAAP",
       "verdict": "VERIFIED_GAAP",
       "claimed_raw": "$134.8B",
-      "claimed_value": 134800000000.00002,
+      "claimed_value": 134800000000.0,
       "claimed_unit": "USD",
       "xbrl_value": 134779000000.0,
       "xbrl_unit": "USD",

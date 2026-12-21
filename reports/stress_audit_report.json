@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "4ac2c96fddda2a2d1a8258d5a26b0fc018528f34acb434d81086b4568a205890",
+  "evidence_sha256": "9cafa6d3b61219a7af6482064a2724c5a42d55b0a5e1d8d8767d629685181cc4",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "STRESS",
@@ -30,7 +30,7 @@
   "claims": [],
   "chart_audits": [
     {
-      "chart_title": "Synthetic Stress Test \u2014 Truncated Y-Axis Bar Chart",
+      "chart_title": "Synthetic Calibration Test \u2014 Truncated Y-Axis Bar Chart",
       "status": "TRUNCATED_AXIS_DISTORTION",
       "lie_factor": 22.1958,
       "effect_size_graphic": 2.6538,

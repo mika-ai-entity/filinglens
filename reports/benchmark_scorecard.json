@@ -190,7 +190,7 @@
           "lie_factor": 0.9981
         }
       ],
-      "evidence_sha256": "72a991ba8656ddd847f3d8072f2374eab79010949cd88596e87b610b5114eb8a"
+      "evidence_sha256": "0a26e401b178bf9f95e732779ab2cf8dae1f15578d02436643cc26c77231ce25"
     }
   ],
   "totals": {
@@ -205,7 +205,7 @@
     "real_charts_truncated_axis": 3
   },
   "stress_test": {
-    "title": "Synthetic Stress Test \u2014 Truncated Y-Axis Bar Chart",
+    "title": "Synthetic Calibration Test \u2014 Truncated Y-Axis Bar Chart",
     "status": "TRUNCATED_AXIS_DISTORTION",
     "lie_factor": 22.1958
   }

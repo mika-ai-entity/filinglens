@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -386,6 +387,17 @@ BANK_GAAP_METRICS: List[tuple] = [
     ("operating_cash_flow", "Operating Cash Flow"),
 ]
 
+INSURANCE_GAAP_METRICS: List[tuple] = [
+    ("revenue", "Revenue"),
+    ("operating_income", "Operating Income"),
+    ("operating_margin_pct", "Operating Margin"),
+    ("net_income", "Net Income"),
+    ("eps_diluted", "Diluted EPS"),
+    ("operating_cash_flow", "Operating Cash Flow"),
+    ("capex", "Capital Expenditures"),
+    ("free_cash_flow", "Free Cash Flow"),
+]
+
 
 def _unique_tags(facts: List[Dict[str, Any]]) -> List[str]:
     out: List[str] = []
@@ -427,8 +439,11 @@ def xbrl_attribution(res: Dict[str, Any]) -> Dict[str, Any]:
         if ocf_tags and capex_tags:
             derived = True
             display = f"Derived (Non-GAAP): {ocf_tags[0]} \u2212 {capex_tags[0]}"
-    if not derived and formula and primary_tag and ("YTD" in formula or formula.startswith("FY")):
-        display = f"{primary_tag} ({formula.replace('_', ' ')})"
+    status_str = str(res.get("status") or "")
+    if not derived and (status_str.startswith("DERIVED") or (formula and ("YTD" in formula or formula.startswith("FY")))):
+        derived = True
+        if formula and primary_tag:
+            display = f"{primary_tag} ({formula.replace('_', ' ')})"
     if not display and formula:
         display = formula
     return {
@@ -481,8 +496,18 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
         facts = eng.get_companyfacts(t)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"SEC EDGAR unavailable: {type(exc).__name__}")
-    sector = eng.detect_sector(facts)
-    metric_list = BANK_GAAP_METRICS if sector == "bank_financial" else CORE_GAAP_METRICS
+    try:
+        sub = eng._get_submissions(info["cik10"])
+    except Exception:
+        sub = None
+    sector = eng.detect_sector(facts, submissions=sub)
+    metric_list = (
+        BANK_GAAP_METRICS
+        if sector == "bank_financial"
+        else INSURANCE_GAAP_METRICS
+        if sector == "insurance_financial"
+        else CORE_GAAP_METRICS
+    )
     prior_fy = fy - 1
     metrics: List[Dict[str, Any]] = []
     for key, label in metric_list:
@@ -558,11 +583,22 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
     }
 
 
+def _csv_unit(unit: str) -> str:
+    u = str(unit or "").strip()
+    if u in {"pct", "%", "percent"}:
+        return "%"
+    if u in {"USD/shares", "USD/share", "per_share"}:
+        return "USD/share"
+    if u in {"N/A", ""}:
+        return ""
+    return u
+
+
 def _csv_num(v: Any) -> str:
     if v is None:
         return ""
     f = float(v)
-    return str(int(round(f))) if abs(f - round(f)) < 1e-9 else repr(f)
+    return str(int(round(f))) if math.isclose(f, round(f), rel_tol=1e-12, abs_tol=1e-6) else repr(round(f, 6))
 
 
 def _fmt_snapshot_value(val: Any, unit: str) -> str:
@@ -580,11 +616,12 @@ def build_edgar_csv(snap: Dict[str, Any]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow([
-        "Ticker", "Period", "Metric", "Claimed", "SEC XBRL", "Delta", "Status", "XBRL Tag", "Form", "Filed",
-        "Accession", "SEC URL", "sec_xbrl_usd", "Prior-Year Period", "Prior-Year SEC XBRL", "prior_year_usd",
+        "Ticker", "Period", "Metric", "Unit", "Claimed", "SEC XBRL", "Delta", "Status", "XBRL Tag", "Form", "Filed",
+        "Accession", "SEC URL", "sec_xbrl_raw", "Prior-Year Period", "Prior-Year SEC XBRL", "prior_year_raw",
         "YoY %", "YoY pp", "Prior-Year Accession",
     ])
-    period_lbl = f"FY{snap['fiscal_year']} {snap['fiscal_period']}"
+    fp = snap["fiscal_period"]
+    period_lbl = f"FY{snap['fiscal_year']}" if fp == "FY" else f"FY{snap['fiscal_year']} {fp}"
     for m in snap.get("metrics", []):
         unit = m.get("unit") or ""
         py = m.get("prior_year") or {}
@@ -592,6 +629,7 @@ def build_edgar_csv(snap: Dict[str, Any]) -> str:
             snap["ticker"],
             period_lbl,
             m.get("label") or humanize_metric(m.get("metric", "")),
+            _csv_unit(unit),
             "",
             _fmt_snapshot_value(m.get("value"), unit),
             "",
@@ -771,7 +809,7 @@ async def audit(
             ticker=t,
             entity_name=info["title"],
             cik=info["cik10"],
-            sector=engine().detect_sector(engine().get_companyfacts(t)),
+            sector=engine().detect_sector(engine().get_companyfacts(t), submissions=engine()._get_submissions(info["cik10"])),
             document_title=f"Uploaded deck: {file.filename}",
             pdf_path=pdf_path,
             model_name=nem["model"],

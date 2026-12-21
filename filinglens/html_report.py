@@ -8,6 +8,7 @@ import hashlib
 import html
 import io
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,33 @@ def _detect_claimed_scale(claimed_raw: Any, unit: str) -> Optional[str]:
     if re.search(r"\b[Mm]\b|[Mm](?:illion|\.?)(?:\)|$)|\d[Mm]\)?$", s):
         return "millions"
     return None
+
+
+def normalize_negative_display(raw: Any) -> str:
+    """Standardize accounting-parentheses negatives like ($9,065M) or $(42.4B) to leading-minus (-$9,065M)."""
+    s = str(raw if raw is not None else "").strip()
+    if not s:
+        return s
+    m = re.match(r"^\(\s*\$?\s*([0-9][0-9.,]*\s*[a-zA-Z%]*)\s*\)$", s)
+    if m:
+        has_dollar = "$" in s
+        inner = m.group(1).strip()
+        return f"-{'$' if has_dollar else ''}{inner}"
+    m2 = re.match(r"^\$\(\s*([0-9][0-9.,]*\s*[a-zA-Z%]*)\s*\)$", s)
+    if m2:
+        return "-" + "$" + m2.group(1).strip()
+    return s
+
+
+def _csv_unit(unit: str) -> str:
+    u = str(unit or "").strip()
+    if u in {"pct", "%", "percent"}:
+        return "%"
+    if u in {"USD/shares", "USD/share", "per_share"}:
+        return "USD/share"
+    if u in {"N/A", ""}:
+        return ""
+    return u
 
 
 def _fmt_val(val: Optional[float], unit: str, align_scale: Optional[str] = None) -> str:
@@ -244,7 +272,7 @@ def _csv_raw_number(v: Any) -> str:
         f = float(v)
     except (TypeError, ValueError):
         return ""
-    return str(int(round(f))) if abs(f - round(f)) < 1e-6 else repr(round(f, 6))
+    return str(int(round(f))) if math.isclose(f, round(f), rel_tol=1e-12, abs_tol=1e-6) else repr(round(f, 6))
 
 
 def build_report_csv(report: Dict[str, Any]) -> str:
@@ -257,6 +285,7 @@ def build_report_csv(report: Dict[str, Any]) -> str:
         "Metric",
         "Period",
         "Basis",
+        "Unit",
         "Claimed",
         "SEC XBRL",
         "Delta",
@@ -264,11 +293,12 @@ def build_report_csv(report: Dict[str, Any]) -> str:
         "XBRL Tag",
         "Accession",
         "SEC URL",
-        "claimed_usd",
-        "sec_xbrl_usd",
+        "claimed_raw",
+        "sec_xbrl_raw",
     ])
     for c in report.get("claims", []):
-        scale = _detect_claimed_scale(c.get("claimed_raw"), c.get("xbrl_unit", "USD"))
+        unit = c.get("xbrl_unit", "USD")
+        scale = _detect_claimed_scale(c.get("claimed_raw"), unit)
         delta_str = f"{c['delta_pct']:+.2f}%" if c.get("delta_pct") is not None else ""
         writer.writerow([
             c.get("claim_id", ""),
@@ -276,8 +306,9 @@ def build_report_csv(report: Dict[str, Any]) -> str:
             humanize_metric(c.get("metric", "")),
             f"FY{str(c.get('fiscal_year', ''))[-2:]} {c.get('fiscal_period', '')}".strip(),
             c.get("basis", ""),
-            c.get("claimed_raw", ""),
-            _fmt_val(c.get("xbrl_value"), c.get("xbrl_unit", "USD"), align_scale=scale),
+            _csv_unit(unit),
+            normalize_negative_display(c.get("claimed_raw", "")),
+            _fmt_val(c.get("xbrl_value"), unit, align_scale=scale),
             delta_str,
             c.get("verdict", ""),
             c.get("xbrl_tag") or "",
@@ -397,7 +428,7 @@ def render_html_report(
             sec_cell = (
                 f'<a class="sec-link" href="{html.escape(c["xbrl_sec_url"])}" target="_blank" rel="noopener">'
                 f'{html.escape(c["xbrl_accn"])}</a><br/>'
-                f'<span class="tag-mono">{html.escape(str(c.get("xbrl_tag") or ""))}</span>'
+                f'<span class="tag-mono" title="{html.escape(str(c.get("xbrl_tag") or ""))}">{html.escape(str(c.get("xbrl_tag") or ""))}</span>'
             )
         delta_str = "—"
         if c.get("delta_pct") is not None:
@@ -415,7 +446,7 @@ def render_html_report(
             <tr>
               <td><strong>{html.escape(c['claim_id'])}</strong><br/><span class="muted">Slide {c['slide_number']}</span></td>
               <td><strong>{html.escape(metric_display)}</strong><br/><span class="muted">{period_str}</span></td>
-              <td class="num">{html.escape(str(c['claimed_raw']))}</td>
+              <td class="num">{html.escape(normalize_negative_display(c['claimed_raw']))}</td>
               <td class="num">{_fmt_val(c.get('xbrl_value'), c.get('xbrl_unit', 'USD'), align_scale=scale)}</td>
               <td class="num">{delta_str}</td>
               <td>{regg_str}</td>
@@ -450,7 +481,12 @@ def render_html_report(
 
     csv_payload_json = json.dumps(build_report_csv(report))
     csv_filename_json = json.dumps(f"filinglens_{ent['ticker'].lower()}_audit.csv")
-    sector_display = ent["sector"].replace("_", " ").title()
+    sector_map = {
+        "bank_financial": "Bank / Financial",
+        "insurance_financial": "Insurance / Managed Care",
+        "corporate": "Corporate",
+    }
+    sector_display = sector_map.get(ent["sector"], ent["sector"].replace("_", " ").title())
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -584,7 +620,7 @@ def render_html_report(
   }}
   .sec-link {{ color: #38bdf8; text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }}
   .sec-link:hover {{ text-decoration: underline; }}
-  .tag-mono {{ font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); word-break: break-all; display: inline-block; max-width: 155px; }}
+  .tag-mono {{ font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; max-width: 220px; vertical-align: bottom; }}
   .regg-sub {{ font-size: 11px; color: #93c5fd; }}
   .expl {{ font-size: 11px; color: #cbd5e1; margin-top: 5px; max-width: 260px; word-break: break-word; }}
   .chart-audit-row {{

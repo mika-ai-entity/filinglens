@@ -23,6 +23,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
+from decimal import Decimal
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -138,6 +139,26 @@ BANK_NON_APPLICABLE_METRICS = {
     "operating_income",
     "operating_margin_pct",
 }
+INSURANCE_SIC_CODES = {
+    "6311",  # Life Insurance
+    "6321",  # Accident & Health Insurance
+    "6324",  # Hospital & Medical Service Plans (UNH, ELV, CI, HUM)
+    "6331",  # Fire, Marine & Casualty Insurance (PGR, CB, TRV)
+    "6351",  # Surety Insurance
+    "6361",  # Title Insurance
+    "6399",  # Insurance Carriers, NEC
+}
+INSURANCE_CLAIMS_TAGS = {
+    "PolicyholderBenefitsAndClaimsIncurredNet",
+    "PolicyholderBenefitsAndClaimsIncurredHealthCare",
+    "BenefitsLossesAndExpenses",
+    "HealthCareOrganizationMedicalCosts",
+    "MedicalCosts",
+}
+INSURANCE_NON_APPLICABLE_METRICS = {
+    "gross_profit",
+    "gross_margin_pct",
+}
 
 
 class TokenBucketRateLimiter:
@@ -236,15 +257,16 @@ def normalize_numeric_value(raw: Any, unit_hint: Optional[str] = None) -> Tuple[
         "($1,250M)" -> (-1_250_000_000.0, "USD")
     """
     if isinstance(raw, (int, float)):
+        dval = Decimal(str(raw))
         val = float(raw)
         hint = (unit_hint or "USD").strip()
         hint_l = hint.lower()
         if hint_l in {"b", "bn", "billion", "billions", "usd_billions"}:
-            return val * 1e9, "USD"
+            return float(dval * Decimal(1_000_000_000)), "USD"
         if hint_l in {"m", "mm", "million", "millions", "usd_millions"}:
-            return val * 1e6, "USD"
+            return float(dval * Decimal(1_000_000)), "USD"
         if hint_l in {"k", "thousand", "thousands", "usd_thousands"}:
-            return val * 1e3, "USD"
+            return float(dval * Decimal(1_000)), "USD"
         if hint_l in {"%", "pct", "percent", "percentage"}:
             return val, "pct"
         if hint_l in {"usd/shares", "per_share", "eps"}:
@@ -266,39 +288,39 @@ def normalize_numeric_value(raw: Any, unit_hint: Optional[str] = None) -> Tuple[
     m = re.match(r"^([0-9]+(?:.[0-9]+)?)s*([a-zA-Z]*)$", text_clean)
     if not m:
         raise ValueError(f"Cannot parse numeric value: {raw!r}")
-    num = float(m.group(1))
+    num_dec = Decimal(m.group(1))
     suffix = m.group(2).lower()
 
-    mult = 1.0
+    mult_dec = Decimal(1)
     unit = unit_hint or ("pct" if is_pct else "USD")
     if is_pct or suffix in {"pct", "percent"}:
         unit = "pct"
     elif suffix in {"b", "bn", "billion", "billions"}:
-        mult = 1e9
+        mult_dec = Decimal(1_000_000_000)
         unit = "USD"
     elif suffix in {"m", "mm", "million", "millions"}:
-        mult = 1e6
+        mult_dec = Decimal(1_000_000)
         unit = "USD"
     elif suffix in {"k", "thousand", "thousands"}:
-        mult = 1e3
+        mult_dec = Decimal(1_000)
         unit = "USD"
     elif unit_hint:
         hl = unit_hint.lower()
         if hl in {"b", "bn", "billion", "billions", "usd_billions"}:
-            mult = 1e9
+            mult_dec = Decimal(1_000_000_000)
             unit = "USD"
         elif hl in {"m", "mm", "million", "millions", "usd_millions"}:
-            mult = 1e6
+            mult_dec = Decimal(1_000_000)
             unit = "USD"
         elif hl in {"k", "thousand", "thousands", "usd_thousands"}:
-            mult = 1e3
+            mult_dec = Decimal(1_000)
             unit = "USD"
         elif hl in {"usd/shares", "per_share", "eps"}:
             unit = "USD/shares"
         elif hl in {"%", "pct", "percent"}:
             unit = "pct"
 
-    val = num * mult
+    val = float(num_dec * mult_dec)
     if negative:
         val = -val
     return val, unit
@@ -768,14 +790,30 @@ class SECEdgarXBRLEngine:
         return date.today().year - 1, "FY"
 
     @staticmethod
-    def detect_sector(companyfacts: Dict[str, Any]) -> str:
-        """Detect whether issuer is a bank/financial institution vs standard corporate."""
+    def has_insurance_claims_tags(companyfacts: Dict[str, Any]) -> bool:
+        """Return True if companyfacts contains insurance/managed-care medical claims or policyholder benefit tags."""
+        us_gaap = companyfacts.get("facts", {}).get("us-gaap", {})
+        return any(tag in us_gaap for tag in INSURANCE_CLAIMS_TAGS)
+
+    @staticmethod
+    def detect_sector(
+        companyfacts: Dict[str, Any],
+        submissions: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Detect whether issuer is a bank, insurance/managed-care carrier, or standard corporate."""
+        sic = str((submissions or {}).get("sic") or "").strip()
+        if sic in INSURANCE_SIC_CODES:
+            return "insurance_financial"
         us_gaap = companyfacts.get("facts", {}).get("us-gaap", {})
         has_nii = "InterestIncomeExpenseNet" in us_gaap
         has_noninterest = "NoninterestIncome" in us_gaap
         has_gross_profit = "GrossProfit" in us_gaap
         if has_nii and has_noninterest and not has_gross_profit:
             return "bank_financial"
+        has_claims = any(tag in us_gaap for tag in INSURANCE_CLAIMS_TAGS)
+        has_premiums = "PremiumsEarnedNet" in us_gaap
+        if has_claims and has_premiums and not has_gross_profit:
+            return "insurance_financial"
         return "corporate"
 
     @staticmethod
@@ -1053,7 +1091,31 @@ class SECEdgarXBRLEngine:
         cik10 = info["cik10"]
         facts = self.get_companyfacts(ticker)
         entity_name = str(facts.get("entityName") or info["title"])
-        sector = self.detect_sector(facts)
+        try:
+            sub = self._get_submissions(cik10)
+        except Exception:
+            sub = None
+        sector = self.detect_sector(facts, submissions=sub)
+
+        if sector == "insurance_financial" and metric in INSURANCE_NON_APPLICABLE_METRICS:
+            return XBRLResolution(
+                status="NOT_APPLICABLE_FOR_SECTOR",
+                ticker=info["ticker"],
+                cik=cik10,
+                entity_name=entity_name,
+                sector=sector,
+                metric=metric,
+                fiscal_year=fiscal_year,
+                fiscal_period=period,
+                value=None,
+                unit="N/A",
+                note=(
+                    f"Metric {metric!r} is not applicable to insurance/managed-care issuer "
+                    f"{entity_name} (medical claims and policyholder benefits are not reported as "
+                    "corporate Cost of Goods Sold; deriving Gross Profit from partial product COGS "
+                    "would materially overstate Gross Margin)."
+                ),
+            )
 
         if sector == "bank_financial" and metric in BANK_NON_APPLICABLE_METRICS:
             if metric in {"operating_income", "operating_margin_pct"}:
@@ -1263,7 +1325,7 @@ class SECEdgarXBRLEngine:
                     ),
                 )
 
-        if metric == "gross_profit":
+        if metric == "gross_profit" and sector != "insurance_financial" and not self.has_insurance_claims_tags(facts):
             rev_rows = self._extract_rows_for_metric(facts, "revenue")
             cogs_rows = self._extract_rows_for_metric(facts, "cost_of_revenue")
             rev_fact = self._select_duration_fact(cik10, rev_rows, fy_start, fy_end, period)
@@ -1453,7 +1515,7 @@ class SECEdgarXBRLEngine:
             )
 
         num_fact = self._select_duration_fact(cik10, num_rows, fy_start, fy_end, period)
-        if not num_fact and num_metric == "gross_profit":
+        if not num_fact and num_metric == "gross_profit" and sector != "insurance_financial" and not self.has_insurance_claims_tags(facts):
             den_fact_fb = self._select_duration_fact(cik10, den_rows, fy_start, fy_end, period)
             if den_fact_fb and den_fact_fb.value != 0:
                 cogs_rows = self._extract_rows_for_metric(facts, "cost_of_revenue")

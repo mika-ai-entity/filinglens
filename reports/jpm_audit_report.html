@@ -130,7 +130,7 @@
   }
   .sec-link { color: #38bdf8; text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
   .sec-link:hover { text-decoration: underline; }
-  .tag-mono { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); word-break: break-all; display: inline-block; max-width: 155px; }
+  .tag-mono { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; max-width: 220px; vertical-align: bottom; }
   .regg-sub { font-size: 11px; color: #93c5fd; }
   .expl { font-size: 11px; color: #cbd5e1; margin-top: 5px; max-width: 260px; word-break: break-word; }
   .chart-audit-row {
@@ -172,9 +172,9 @@
         <h1>JPMORGAN CHASE &amp; CO (JPM) &mdash; 4Q25 Earnings Release Financial Supplement (Bank Sector + Reg G)</h1>
         <div class="meta-line">
           <span><strong>CIK:</strong> 0000019617</span>
-          <span><strong>Sector:</strong> Bank Financial</span>
+          <span><strong>Sector:</strong> Bank / Financial</span>
           <span><strong>Source Filing Deck:</strong> jpm_4q25_slides.pdf</span>
-          <span><strong>Audited:</strong> 2026-12-20 19:39 UTC</span>
+          <span><strong>Audited:</strong> 2026-12-21 01:05 UTC</span>
         </div>
       </div>
       <div class="header-actions">
@@ -272,7 +272,7 @@
               <td class="num">$45,798.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono">Revenues</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono" title="Revenues">Revenues</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (Revenues, accn 0001628280-26-008131).</div></td>
             </tr>
             
@@ -283,7 +283,7 @@
               <td class="num">$45,798.0M</td>
               <td class="num">+2.12%</td>
               <td>Non-GAAP<br/><span class="regg-sub">Slide 8 Bridge · GAAP Prominent</span></td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono">Revenues</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono" title="Revenues">Revenues</span></td>
               <td><span class="badge" style="color:#1e40af;background:#dbeafe;border:1px solid #1e40af33;">RECONCILED NON-GAAP</span><div class="expl">Reconciled to Slide 8 bridge: GAAP $45,798.0M + Fully taxable-equivalent (FTE) adjustments $969.0M = $46,767.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant).</div></td>
             </tr>
             
@@ -294,7 +294,7 @@
               <td class="num">$24,995.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono">InterestIncomeExpenseNet</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono" title="InterestIncomeExpenseNet">InterestIncomeExpenseNet</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (InterestIncomeExpenseNet, accn 0001628280-26-008131).</div></td>
             </tr>
             
@@ -305,7 +305,7 @@
               <td class="num">$13,025.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-008131).</div></td>
             </tr>
             
@@ -316,7 +316,7 @@
               <td class="num">$182,447.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono">Revenues</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm" target="_blank" rel="noopener">0001628280-26-008131</a><br/><span class="tag-mono" title="Revenues">Revenues</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (Revenues, accn 0001628280-26-008131).</div></td>
             </tr>
             
@@ -364,7 +364,7 @@ function closeLightbox() {
 document.addEventListener("keydown", function(ev) {
   if (ev.key === "Escape") closeLightbox();
 });
-var REPORT_CSV = "Claim ID,Slide,Metric,Period,Basis,Claimed,SEC XBRL,Delta,Status,XBRL Tag,Accession,SEC URL,claimed_usd,sec_xbrl_usd\r\nJPM-4Q25-01,3,Revenue,FY25 Q4,GAAP,\"$45,798M\",\"$45,798.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,45798000000,45798000000\r\nJPM-4Q25-02,3,Revenue,FY25 Q4,Non-GAAP,\"$46,767M\",\"$45,798.0M\",+2.12%,VERIFIED_NON_GAAP_RECONCILED,Revenues,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,46767000000,45798000000\r\nJPM-4Q25-03,5,Net Interest Income,FY25 Q4,GAAP,\"$24,995M\",\"$24,995.0M\",+0.00%,VERIFIED_GAAP,InterestIncomeExpenseNet,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,24995000000,24995000000\r\nJPM-4Q25-04,5,Net Income,FY25 Q4,GAAP,\"$13,025M\",\"$13,025.0M\",+0.00%,VERIFIED_GAAP,NetIncomeLoss,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,13025000000,13025000000\r\nJPM-FY25-01,3,Revenue,FY25 FY,GAAP,\"$182,447M\",\"$182,447.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,182447000000,182447000000\r\n";
+var REPORT_CSV = "Claim ID,Slide,Metric,Period,Basis,Unit,Claimed,SEC XBRL,Delta,Status,XBRL Tag,Accession,SEC URL,claimed_raw,sec_xbrl_raw\r\nJPM-4Q25-01,3,Revenue,FY25 Q4,GAAP,USD,\"$45,798M\",\"$45,798.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,45798000000,45798000000\r\nJPM-4Q25-02,3,Revenue,FY25 Q4,Non-GAAP,USD,\"$46,767M\",\"$45,798.0M\",+2.12%,VERIFIED_NON_GAAP_RECONCILED,Revenues,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,46767000000,45798000000\r\nJPM-4Q25-03,5,Net Interest Income,FY25 Q4,GAAP,USD,\"$24,995M\",\"$24,995.0M\",+0.00%,VERIFIED_GAAP,InterestIncomeExpenseNet,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,24995000000,24995000000\r\nJPM-4Q25-04,5,Net Income,FY25 Q4,GAAP,USD,\"$13,025M\",\"$13,025.0M\",+0.00%,VERIFIED_GAAP,NetIncomeLoss,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,13025000000,13025000000\r\nJPM-FY25-01,3,Revenue,FY25 FY,GAAP,USD,\"$182,447M\",\"$182,447.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm,182447000000,182447000000\r\n";
 var REPORT_CSV_NAME = "filinglens_jpm_audit.csv";
 function exportCsv() {
   var blob = new Blob([REPORT_CSV], { type: "text/csv;charset=utf-8;" });

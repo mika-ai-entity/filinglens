@@ -71,8 +71,22 @@
   .viewer-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .viewer-actions a { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
   .viewer-actions a:hover { text-decoration: underline; }
-  .frame-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .frame-wrap { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; min-height: 520px; }
   iframe#viewer { width: 100%; height: 920px; border: 0; background: #0b1120; display: block; }
+  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  .skel { background: linear-gradient(90deg, #111827 25%, #1e293b 50%, #111827 75%); background-size: 800px 100%; animation: shimmer 1.4s ease-in-out infinite; border-radius: 6px; }
+  .skel-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-height: 124px; display: flex; flex-direction: column; gap: 10px; }
+  .skel-line { height: 12px; }
+  .skel-line.w40 { width: 42%; height: 10px; }
+  .skel-line.w80 { width: 82%; height: 15px; }
+  .skel-line.w65 { width: 66%; }
+  .skel-pills { display: flex; gap: 6px; margin-top: auto; }
+  .skel-pill { width: 58px; height: 18px; border-radius: 999px; }
+  .frame-loading { position: absolute; inset: 0; z-index: 5; background: #0b1120; padding: 28px; display: flex; flex-direction: column; gap: 16px; transition: opacity .2s ease; }
+  .frame-loading.hidden { opacity: 0; pointer-events: none; }
+  .frame-loading-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .frame-loading-box { height: 74px; border-radius: 10px; }
+  .frame-loading-body { flex: 1; border-radius: 10px; min-height: 280px; }
   .live { margin-top: 18px; }
   .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
   .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
@@ -142,7 +156,7 @@
     <span>Pre-audited S&amp;P 500 earnings decks (8 filers)</span>
     <span class="score-link"><a href="/scorecard">Open 8-filer benchmark scorecard &#8599;</a></span>
   </h2>
-  <div class="decks" id="decks"></div>
+  <div class="decks" id="decks" aria-busy="true"><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div></div>
 
   <h2 class="sec">Live ticker lookup &amp; earnings PDF auditor</h2>
   <div class="panel">
@@ -177,7 +191,16 @@
         <a id="openJson" href="#" target="_blank" rel="noopener">JSON evidence &#8599;</a>
       </div>
     </div>
-    <div class="frame-wrap"><iframe id="viewer" title="FilingLens audit report"></iframe></div>
+    <div class="frame-wrap">
+      <div class="frame-loading" id="frameLoading" aria-live="polite">
+        <div class="muted" style="font-size:12px">Loading SEC EDGAR audit report…</div>
+        <div class="skel skel-line w40" style="height:14px"></div>
+        <div class="skel skel-line w80" style="height:24px"></div>
+        <div class="frame-loading-kpis"><div class="skel frame-loading-box"></div><div class="skel frame-loading-box"></div><div class="skel frame-loading-box"></div><div class="skel frame-loading-box"></div></div>
+        <div class="skel frame-loading-body"></div>
+      </div>
+      <iframe id="viewer" title="FilingLens audit report"></iframe>
+    </div>
   </div>
 
   <h2 class="sec">Chart Scale Audit — Measure any chart screenshot (Canvas Tool)</h2>
@@ -190,7 +213,7 @@
       <button type="button" data-insp-preset="googl_cloud">Alphabet Slide 9 Cloud (9.33x)</button>
       <button type="button" data-insp-preset="googl_capex">Alphabet Slide 11 Capex (8.46x)</button>
       <button type="button" data-insp-preset="nvda">NVIDIA Slide 6 Buybacks (1.05x)</button>
-      <button type="button" data-insp-preset="stress">Synthetic Stress Test (22.20x)</button>
+      <button type="button" data-insp-preset="stress">Synthetic Calibration Test (22.20x)</button>
     </div>
     <div class="insp-grid">
       <div>
@@ -321,6 +344,7 @@ function chartLf(x) {
 
 async function loadDecks() {
   const d = await (await fetch("/api/decks")).json();
+  $("decks").removeAttribute("aria-busy");
   $("decks").innerHTML = d.decks.map(x => {
     const s = x.summary;
     const isAlert = (x.chart_alerts || 0) > 0 || (s.discrepancies || 0) > 0 || x.key === "STRESS";
@@ -342,10 +366,20 @@ async function loadDecks() {
   }).join("");
 }
 
+const viewerEl = $("viewer");
+if (viewerEl) {
+  viewerEl.addEventListener("load", () => {
+    const fl = $("frameLoading");
+    if (fl) fl.classList.add("hidden");
+  });
+}
+
 function selectDeck(key) {
   document.querySelectorAll(".deck").forEach(b => b.classList.toggle("active", b.dataset.key === key));
   $("live").style.display = "none";
   $("viewerSection").style.display = "block";
+  const fl = $("frameLoading");
+  if (fl) fl.classList.remove("hidden");
   $("viewer").src = "/decks/" + key;
   $("openHtml").href = "/decks/" + key;
   $("openJson").href = "/api/reports/" + key;
@@ -461,8 +495,8 @@ function renderEdgar(res) {
   $("live").style.display = "block";
   $("live").innerHTML = '<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
     '<div class="kpi"><div class="l">Metrics Resolved</div><div class="v">' + esc(res.resolved_metrics) + ' / ' + esc(res.total_metrics) + '</div></div>' +
-    '<div class="kpi"><div class="l">Reporting Period</div><div class="v">FY' + esc(res.fiscal_year) + ' ' + esc(res.fiscal_period) + '</div></div>' +
-    '<div class="kpi"><div class="l">Sector Template</div><div class="v" style="font-size:18px">' + esc(String(res.sector).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())) + '</div></div>' +
+    '<div class="kpi"><div class="l">Reporting Period</div><div class="v">' + esc(res.fiscal_period === "FY" ? "FY" + res.fiscal_year : "FY" + res.fiscal_year + " " + res.fiscal_period) + '</div></div>' +
+    '<div class="kpi"><div class="l">Sector Template</div><div class="v" style="font-size:18px">' + esc(({ bank_financial: "Bank / Financial", insurance_financial: "Insurance / Managed Care", corporate: "Corporate" })[res.sector] || String(res.sector).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())) + '</div></div>' +
     '<div class="kpi"><div class="l">Latency</div><div class="v" style="font-size:20px">' + esc(res.elapsed_sec ?? "—") + 's</div></div>' +
     '</div>' +
     '<div class="panel">' +

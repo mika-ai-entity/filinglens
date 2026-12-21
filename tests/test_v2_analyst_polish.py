@@ -173,19 +173,21 @@ def test_nvda_single_chart_grammar() -> None:
 def test_csv_exports_include_raw_numeric_usd_columns() -> None:
     rep_csv = client.get("/api/reports/GOOGL/csv").text
     rows = list(csv.DictReader(io.StringIO(rep_csv)))
-    assert "claimed_usd" in rows[0] and "sec_xbrl_usd" in rows[0]
-    fcf = next(r for r in rows if r["Claimed"].startswith("($9,065"))
-    assert fcf["claimed_usd"] == "-9065000000"
-    assert fcf["sec_xbrl_usd"] == "-9065000000"
+    assert "claimed_raw" in rows[0] and "sec_xbrl_raw" in rows[0] and "Unit" in rows[0]
+    fcf = next(r for r in rows if r["Claimed"].startswith("-$9,065"))
+    assert fcf["claimed_raw"] == "-9065000000"
+    assert fcf["sec_xbrl_raw"] == "-9065000000"
+    assert fcf["Unit"] == "USD"
     for r in rows:
-        if r["sec_xbrl_usd"]:
-            float(r["sec_xbrl_usd"])
+        if r["sec_xbrl_raw"]:
+            float(r["sec_xbrl_raw"])
 
     live_csv = client.get("/api/edgar/COST/csv").text
     lrows = list(csv.DictReader(io.StringIO(live_csv)))
-    assert "sec_xbrl_usd" in lrows[0] and "prior_year_usd" in lrows[0]
+    assert "sec_xbrl_raw" in lrows[0] and "prior_year_raw" in lrows[0] and "Unit" in lrows[0]
     gp = next(r for r in lrows if r["Metric"] == "Gross Profit")
     assert gp["XBRL Tag"].startswith("Derived: RevenueFromContractWithCustomerExcludingAssessedTax \u2212 CostOfGoodsAndServicesSold")
-    assert float(gp["sec_xbrl_usd"]) > 0
+    assert float(gp["sec_xbrl_raw"]) > 0
+    assert gp["Unit"] == "USD"
     assert any(r["Metric"] == "Free Cash Flow" for r in lrows)
     assert any(r["Metric"] == "Capital Expenditures" for r in lrows)

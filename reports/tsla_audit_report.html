@@ -130,7 +130,7 @@
   }
   .sec-link { color: #38bdf8; text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
   .sec-link:hover { text-decoration: underline; }
-  .tag-mono { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); word-break: break-all; display: inline-block; max-width: 155px; }
+  .tag-mono { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; max-width: 220px; vertical-align: bottom; }
   .regg-sub { font-size: 11px; color: #93c5fd; }
   .expl { font-size: 11px; color: #cbd5e1; margin-top: 5px; max-width: 260px; word-break: break-word; }
   .chart-audit-row {
@@ -174,7 +174,7 @@
           <span><strong>CIK:</strong> 0001318605</span>
           <span><strong>Sector:</strong> Corporate</span>
           <span><strong>Source Filing Deck:</strong> tsla_q3_2026_update.pdf</span>
-          <span><strong>Audited:</strong> 2026-12-20 19:40 UTC</span>
+          <span><strong>Audited:</strong> 2026-12-21 01:05 UTC</span>
         </div>
       </div>
       <div class="header-actions">
@@ -284,7 +284,7 @@
               <td class="num">$28,046.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">Revenues</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="Revenues">Revenues</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (Revenues, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -295,7 +295,7 @@
               <td class="num">$5,494.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">GrossProfit</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="GrossProfit">GrossProfit</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (GrossProfit, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -306,7 +306,7 @@
               <td class="num">19.59%</td>
               <td class="num">+0.06%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">GrossProfit</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="GrossProfit">GrossProfit</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (GrossProfit, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -317,7 +317,7 @@
               <td class="num">$0.72B</td>
               <td class="num">-2.51%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">OperatingIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="OperatingIncomeLoss">OperatingIncomeLoss</span></td>
               <td><span class="badge" style="color:#047857;background:#ecfdf5;border:1px solid #04785733;">VERIFIED GAAP (ROUNDED)</span><div class="expl">Matches live SEC EDGAR XBRL within display rounding (-2.507%, OperatingIncomeLoss, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -328,7 +328,7 @@
               <td class="num">$718.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">OperatingIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="OperatingIncomeLoss">OperatingIncomeLoss</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -339,7 +339,7 @@
               <td class="num">2.56%</td>
               <td class="num">+1.56%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">OperatingIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="OperatingIncomeLoss">OperatingIncomeLoss</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (OperatingIncomeLoss, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -350,7 +350,7 @@
               <td class="num">$0.79B</td>
               <td class="num">+1.65%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#047857;background:#ecfdf5;border:1px solid #04785733;">VERIFIED GAAP (ROUNDED)</span><div class="expl">Matches live SEC EDGAR XBRL within display rounding (+1.652%, NetIncomeLoss, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -361,7 +361,7 @@
               <td class="num">$787.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -372,7 +372,7 @@
               <td class="num">$0.22</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">EarningsPerShareDiluted</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="EarningsPerShareDiluted">EarningsPerShareDiluted</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (EarningsPerShareDiluted, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -383,7 +383,7 @@
               <td class="num">$6,263.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">NetCashProvidedByUsedInOperatingActivities</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="NetCashProvidedByUsedInOperatingActivities">NetCashProvidedByUsedInOperatingActivities</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (NetCashProvidedByUsedInOperatingActivities, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -394,7 +394,7 @@
               <td class="num">$4,732.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">PaymentsToAcquirePropertyPlantAndEquipment</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="PaymentsToAcquirePropertyPlantAndEquipment">PaymentsToAcquirePropertyPlantAndEquipment</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (PaymentsToAcquirePropertyPlantAndEquipment, accn 0001628280-26-066775).</div></td>
             </tr>
             
@@ -405,7 +405,7 @@
               <td class="num">$28,236.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026049270/0001628280-26-049270-index.htm" target="_blank" rel="noopener">0001628280-26-049270</a><br/><span class="tag-mono">Revenues</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026049270/0001628280-26-049270-index.htm" target="_blank" rel="noopener">0001628280-26-049270</a><br/><span class="tag-mono" title="Revenues">Revenues</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (Revenues, accn 0001628280-26-049270).</div></td>
             </tr>
             
@@ -416,7 +416,7 @@
               <td class="num">$24,901.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm" target="_blank" rel="noopener">0001628280-26-003952</a><br/><span class="tag-mono">Revenues</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm" target="_blank" rel="noopener">0001628280-26-003952</a><br/><span class="tag-mono" title="Revenues">Revenues</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (Revenues, accn 0001628280-26-003952).</div></td>
             </tr>
             
@@ -427,7 +427,7 @@
               <td class="num">$840.0M</td>
               <td class="num">+0.00%</td>
               <td>GAAP</td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm" target="_blank" rel="noopener">0001628280-26-003952</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm" target="_blank" rel="noopener">0001628280-26-003952</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#065f46;background:#d1fae5;border:1px solid #065f4633;">VERIFIED GAAP</span><div class="expl">Exact match to live SEC EDGAR XBRL (NetIncomeLoss, accn 0001628280-26-003952).</div></td>
             </tr>
             
@@ -438,7 +438,7 @@
               <td class="num">$0.79B</td>
               <td class="num">+116.01%</td>
               <td>Non-GAAP<br/><span class="regg-sub">Slide 30 Bridge · GAAP Prominent</span></td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#1e40af;background:#dbeafe;border:1px solid #1e40af33;">RECONCILED NON-GAAP</span><div class="expl">Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax $982.0M − Digital assets unrealized (gain) loss, net of tax $224.0M + SpaceX equity investment unrealized (gain) loss, net of tax $108.0M + Certain tax items $44.0M = $1,697.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant).</div></td>
             </tr>
             
@@ -449,7 +449,7 @@
               <td class="num">$787.0M</td>
               <td class="num">+115.63%</td>
               <td>Non-GAAP<br/><span class="regg-sub">Slide 30 Bridge · GAAP Prominent</span></td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#1e40af;background:#dbeafe;border:1px solid #1e40af33;">RECONCILED NON-GAAP</span><div class="expl">Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax $982.0M − Digital assets unrealized (gain) loss, net of tax $224.0M + SpaceX equity investment unrealized (gain) loss, net of tax $108.0M + Certain tax items $44.0M = $1,697.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant).</div></td>
             </tr>
             
@@ -460,7 +460,7 @@
               <td class="num">$1.53B</td>
               <td class="num">-2.02%</td>
               <td>Non-GAAP<br/><span class="regg-sub">Slide 31 Bridge · GAAP Prominent</span></td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">OCF - Capex (derived)</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="OCF - Capex (derived)">OCF - Capex (derived)</span></td>
               <td><span class="badge" style="color:#1e40af;background:#dbeafe;border:1px solid #1e40af33;">RECONCILED NON-GAAP</span><div class="expl">Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M − Capital expenditures $4,732.0M = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant).</div></td>
             </tr>
             
@@ -471,7 +471,7 @@
               <td class="num">$1,531.0M</td>
               <td class="num">+0.00%</td>
               <td>Non-GAAP<br/><span class="regg-sub">Slide 31 Bridge · GAAP Prominent</span></td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">OCF - Capex (derived)</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="OCF - Capex (derived)">OCF - Capex (derived)</span></td>
               <td><span class="badge" style="color:#1e40af;background:#dbeafe;border:1px solid #1e40af33;">RECONCILED NON-GAAP</span><div class="expl">Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M − Capital expenditures $4,732.0M = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant).</div></td>
             </tr>
             
@@ -482,7 +482,7 @@
               <td class="num">$787.0M</td>
               <td class="num">+395.55%</td>
               <td>Non-GAAP<br/><span class="regg-sub">Slide 30 Bridge · GAAP Prominent</span></td>
-              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono">NetIncomeLoss</span></td>
+              <td><a class="sec-link" href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm" target="_blank" rel="noopener">0001628280-26-066775</a><br/><span class="tag-mono" title="NetIncomeLoss">NetIncomeLoss</span></td>
               <td><span class="badge" style="color:#1e40af;background:#dbeafe;border:1px solid #1e40af33;">RECONCILED NON-GAAP</span><div class="expl">Reconciled to Slide 30 bridge: GAAP $787.0M + Interest expense $90.0M + Provision for income taxes $152.0M + Depreciation, amortization and impairment $1,852.0M + Stock-based compensation expense $1,165.0M − Digital assets unrealized (gain) loss $288.0M + SpaceX equity investment unrealized (gain) loss $142.0M = $3,900.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant).</div></td>
             </tr>
             
@@ -539,7 +539,7 @@ function closeLightbox() {
 document.addEventListener("keydown", function(ev) {
   if (ev.key === "Escape") closeLightbox();
 });
-var REPORT_CSV = "Claim ID,Slide,Metric,Period,Basis,Claimed,SEC XBRL,Delta,Status,XBRL Tag,Accession,SEC URL,claimed_usd,sec_xbrl_usd\r\nTSLA-Q3-01,4,Revenue,FY26 Q3,GAAP,\"$28,046M\",\"$28,046.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,28046000000,28046000000\r\nTSLA-Q3-02,4,Gross Profit,FY26 Q3,GAAP,\"$5,494M\",\"$5,494.0M\",+0.00%,VERIFIED_GAAP,GrossProfit,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,5494000000,5494000000\r\nTSLA-Q3-03,4,Gross Margin,FY26 Q3,GAAP,19.6%,19.59%,+0.06%,VERIFIED_GAAP,GrossProfit,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,19.6,19.5892\r\nTSLA-Q3-04,3,Operating Income,FY26 Q3,GAAP,$0.7B,$0.72B,-2.51%,VERIFIED_GAAP_ROUNDED,OperatingIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,700000000,718000000\r\nTSLA-Q3-05,4,Operating Income,FY26 Q3,GAAP,$718M,$718.0M,+0.00%,VERIFIED_GAAP,OperatingIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,718000000,718000000\r\nTSLA-Q3-06,4,Operating Margin,FY26 Q3,GAAP,2.6%,2.56%,+1.56%,VERIFIED_GAAP,OperatingIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,2.6,2.5601\r\nTSLA-Q3-07,3,Net Income,FY26 Q3,GAAP,$0.8B,$0.79B,+1.65%,VERIFIED_GAAP_ROUNDED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,800000000,787000000\r\nTSLA-Q3-08,27,Net Income,FY26 Q3,GAAP,$787M,$787.0M,+0.00%,VERIFIED_GAAP,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,787000000,787000000\r\nTSLA-Q3-09,27,Diluted EPS,FY26 Q3,GAAP,$0.22,$0.22,+0.00%,VERIFIED_GAAP,EarningsPerShareDiluted,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,0.22,0.22\r\nTSLA-Q3-10,4,Operating Cash Flow,FY26 Q3,GAAP,\"$6,263M\",\"$6,263.0M\",+0.00%,VERIFIED_GAAP,NetCashProvidedByUsedInOperatingActivities,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,6263000000,6263000000\r\nTSLA-Q3-11,4,Capital Expenditures,FY26 Q3,GAAP,\"$4,732M\",\"$4,732.0M\",+0.00%,VERIFIED_GAAP,PaymentsToAcquirePropertyPlantAndEquipment,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,4732000000,4732000000\r\nTSLA-Q2-01,4,Revenue,FY26 Q2,GAAP,\"$28,236M\",\"$28,236.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-049270,https://www.sec.gov/Archives/edgar/data/1318605/000162828026049270/0001628280-26-049270-index.htm,28236000000,28236000000\r\nTSLA-Q4-01,4,Revenue,FY25 Q4,GAAP,\"$24,901M\",\"$24,901.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-003952,https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm,24901000000,24901000000\r\nTSLA-Q4-02,4,Net Income,FY25 Q4,GAAP,$840M,$840.0M,+0.00%,VERIFIED_GAAP,NetIncomeLoss,0001628280-26-003952,https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm,840000000,840000000\r\nTSLA-Q3-12,3,Net Income,FY26 Q3,Non-GAAP,$1.7B,$0.79B,+116.01%,VERIFIED_NON_GAAP_RECONCILED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1700000000,787000000\r\nTSLA-Q3-13,4,Net Income,FY26 Q3,Non-GAAP,\"$1,697M\",$787.0M,+115.63%,VERIFIED_NON_GAAP_RECONCILED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1697000000,787000000\r\nTSLA-Q3-14,3,Free Cash Flow,FY26 Q3,Non-GAAP,$1.5B,$1.53B,-2.02%,VERIFIED_NON_GAAP_RECONCILED,OCF - Capex (derived),0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1500000000,1531000000\r\nTSLA-Q3-15,4,Free Cash Flow,FY26 Q3,Non-GAAP,\"$1,531M\",\"$1,531.0M\",+0.00%,VERIFIED_NON_GAAP_RECONCILED,OCF - Capex (derived),0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1531000000,1531000000\r\nTSLA-Q3-16,4,Adjusted EBITDA,FY26 Q3,Non-GAAP,\"$3,900M\",$787.0M,+395.55%,VERIFIED_NON_GAAP_RECONCILED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,3900000000,787000000\r\n";
+var REPORT_CSV = "Claim ID,Slide,Metric,Period,Basis,Unit,Claimed,SEC XBRL,Delta,Status,XBRL Tag,Accession,SEC URL,claimed_raw,sec_xbrl_raw\r\nTSLA-Q3-01,4,Revenue,FY26 Q3,GAAP,USD,\"$28,046M\",\"$28,046.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,28046000000,28046000000\r\nTSLA-Q3-02,4,Gross Profit,FY26 Q3,GAAP,USD,\"$5,494M\",\"$5,494.0M\",+0.00%,VERIFIED_GAAP,GrossProfit,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,5494000000,5494000000\r\nTSLA-Q3-03,4,Gross Margin,FY26 Q3,GAAP,%,19.6%,19.59%,+0.06%,VERIFIED_GAAP,GrossProfit,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,19.6,19.5892\r\nTSLA-Q3-04,3,Operating Income,FY26 Q3,GAAP,USD,$0.7B,$0.72B,-2.51%,VERIFIED_GAAP_ROUNDED,OperatingIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,700000000,718000000\r\nTSLA-Q3-05,4,Operating Income,FY26 Q3,GAAP,USD,$718M,$718.0M,+0.00%,VERIFIED_GAAP,OperatingIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,718000000,718000000\r\nTSLA-Q3-06,4,Operating Margin,FY26 Q3,GAAP,%,2.6%,2.56%,+1.56%,VERIFIED_GAAP,OperatingIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,2.6,2.5601\r\nTSLA-Q3-07,3,Net Income,FY26 Q3,GAAP,USD,$0.8B,$0.79B,+1.65%,VERIFIED_GAAP_ROUNDED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,800000000,787000000\r\nTSLA-Q3-08,27,Net Income,FY26 Q3,GAAP,USD,$787M,$787.0M,+0.00%,VERIFIED_GAAP,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,787000000,787000000\r\nTSLA-Q3-09,27,Diluted EPS,FY26 Q3,GAAP,USD/share,$0.22,$0.22,+0.00%,VERIFIED_GAAP,EarningsPerShareDiluted,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,0.22,0.22\r\nTSLA-Q3-10,4,Operating Cash Flow,FY26 Q3,GAAP,USD,\"$6,263M\",\"$6,263.0M\",+0.00%,VERIFIED_GAAP,NetCashProvidedByUsedInOperatingActivities,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,6263000000,6263000000\r\nTSLA-Q3-11,4,Capital Expenditures,FY26 Q3,GAAP,USD,\"$4,732M\",\"$4,732.0M\",+0.00%,VERIFIED_GAAP,PaymentsToAcquirePropertyPlantAndEquipment,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,4732000000,4732000000\r\nTSLA-Q2-01,4,Revenue,FY26 Q2,GAAP,USD,\"$28,236M\",\"$28,236.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-049270,https://www.sec.gov/Archives/edgar/data/1318605/000162828026049270/0001628280-26-049270-index.htm,28236000000,28236000000\r\nTSLA-Q4-01,4,Revenue,FY25 Q4,GAAP,USD,\"$24,901M\",\"$24,901.0M\",+0.00%,VERIFIED_GAAP,Revenues,0001628280-26-003952,https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm,24901000000,24901000000\r\nTSLA-Q4-02,4,Net Income,FY25 Q4,GAAP,USD,$840M,$840.0M,+0.00%,VERIFIED_GAAP,NetIncomeLoss,0001628280-26-003952,https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm,840000000,840000000\r\nTSLA-Q3-12,3,Net Income,FY26 Q3,Non-GAAP,USD,$1.7B,$0.79B,+116.01%,VERIFIED_NON_GAAP_RECONCILED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1700000000,787000000\r\nTSLA-Q3-13,4,Net Income,FY26 Q3,Non-GAAP,USD,\"$1,697M\",$787.0M,+115.63%,VERIFIED_NON_GAAP_RECONCILED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1697000000,787000000\r\nTSLA-Q3-14,3,Free Cash Flow,FY26 Q3,Non-GAAP,USD,$1.5B,$1.53B,-2.02%,VERIFIED_NON_GAAP_RECONCILED,OCF - Capex (derived),0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1500000000,1531000000\r\nTSLA-Q3-15,4,Free Cash Flow,FY26 Q3,Non-GAAP,USD,\"$1,531M\",\"$1,531.0M\",+0.00%,VERIFIED_NON_GAAP_RECONCILED,OCF - Capex (derived),0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,1531000000,1531000000\r\nTSLA-Q3-16,4,Adjusted EBITDA,FY26 Q3,Non-GAAP,USD,\"$3,900M\",$787.0M,+395.55%,VERIFIED_NON_GAAP_RECONCILED,NetIncomeLoss,0001628280-26-066775,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm,3900000000,787000000\r\n";
 var REPORT_CSV_NAME = "filinglens_tsla_audit.csv";
 function exportCsv() {
   var blob = new Blob([REPORT_CSV], { type: "text/csv;charset=utf-8;" });

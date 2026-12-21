@@ -784,7 +784,7 @@ def run_stress_audit() -> Dict[str, Any]:
     trunc_audit = audit_bar_chart_image(
         image_path=trunc_png,
         labels_and_values=[("Q1", 92.0), ("Q2", 95.0), ("Q3", 99.0), ("Q4", 103.0)],
-        chart_title="Synthetic Stress Test — Truncated Y-Axis Bar Chart",
+        chart_title="Synthetic Calibration Test — Truncated Y-Axis Bar Chart",
         output_annotated_path=art / "visdeception_truncated_annotated.png",
     )
     report = build_json_evidence_report(
@@ -805,7 +805,7 @@ def run_stress_audit() -> Dict[str, Any]:
         report,
         slide_previews=[
             {
-                "title": "Synthetic Stress Test — Truncated Y-Axis Catch",
+                "title": "Synthetic Calibration Test — Truncated Y-Axis Catch",
                 "image_path": trunc_audit.annotated_image_path,
                 "badge": f"Lie Factor {lf:.2f}x · TRUNCATED AXIS",
                 "badge_class": "pill-red",
