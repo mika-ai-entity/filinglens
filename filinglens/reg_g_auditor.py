@@ -76,6 +76,12 @@ class AuditedClaimResult:
         return asdict(self)
 
 
+
+def _period_rank(fy: int, fp: str) -> tuple[int, int]:
+    order = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4, "FY": 4}
+    return (int(fy), order.get(str(fp).upper(), 4))
+
+
 class RegGDeckAuditor:
     """Audits multi-slide claims against live SEC EDGAR XBRL and cross-slide Reg G bridges."""
 
@@ -183,6 +189,32 @@ class RegGDeckAuditor:
                 continue
 
             if res.value is None:
+                # Check whether the claimed period is newer than the issuer's latest filed 10-Q/10-K XBRL
+                verdict_missing = "UNVERIFIABLE"
+                expl_missing = res.note
+                sec_url_missing = sec_url
+                accn_missing = accn
+                try:
+                    latest_fy, latest_fp = self.xbrl.get_latest_reported_period(c.ticker, prefer="latest")
+                    if _period_rank(c.fiscal_year, c.fiscal_period) > _period_rank(latest_fy, latest_fp):
+                        verdict_missing = "PRELIMINARY_AWAITING_FILING"
+                        newer_8k = self.xbrl.get_newer_8k_release(c.ticker)
+                        await_form = "10-K" if str(c.fiscal_period).upper() in {"Q4", "FY"} else "10-Q"
+                        if newer_8k:
+                            expl_missing = (
+                                f"Preliminary — claimed FY{str(c.fiscal_year)[-2:]} {c.fiscal_period} is newer than latest filed "
+                                f"SEC XBRL period (FY{str(latest_fy)[-2:]} {latest_fp}). Form {newer_8k['form']} (Item 2.02) "
+                                f"filed {newer_8k['filing_date']}; awaiting {await_form} XBRL filing for tie-out."
+                            )
+                            sec_url_missing = newer_8k.get("url") or sec_url
+                            accn_missing = newer_8k.get("accession_number") or accn
+                        else:
+                            expl_missing = (
+                                f"Preliminary — claimed FY{str(c.fiscal_year)[-2:]} {c.fiscal_period} is newer than latest filed "
+                                f"SEC XBRL period (FY{str(latest_fy)[-2:]} {latest_fp}); awaiting {await_form} XBRL filing."
+                            )
+                except Exception:
+                    pass
                 results.append(
                     AuditedClaimResult(
                         claim_id=c.claim_id,
@@ -192,7 +224,7 @@ class RegGDeckAuditor:
                         fiscal_year=c.fiscal_year,
                         fiscal_period=c.fiscal_period,
                         basis=c.basis,
-                        verdict="UNVERIFIABLE",
+                        verdict=verdict_missing,
                         claimed_raw=c.claimed_raw,
                         claimed_value=claimed_val,
                         claimed_unit=claimed_unit,
@@ -202,11 +234,11 @@ class RegGDeckAuditor:
                         delta_pct=None,
                         xbrl_status=res.status,
                         xbrl_tag=tag,
-                        xbrl_accn=accn,
-                        xbrl_sec_url=sec_url,
+                        xbrl_accn=accn_missing,
+                        xbrl_sec_url=sec_url_missing,
                         xbrl_formula=res.formula,
                         source_quote=c.source_quote,
-                        explanation=res.note,
+                        explanation=expl_missing,
                     )
                 )
                 continue
@@ -307,7 +339,7 @@ class RegGDeckAuditor:
 
                 if gaap_ties_xbrl and bridge_ties_nongaap and claim_ties_bridge:
                     prom_note = (
-                        "GAAP presented with equal/greater prominence (Reg G compliant)."
+                        "Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
                         if c.gaap_prominent_on_slide
                         else "WARNING: Non-GAAP headline lacks equal-prominence GAAP figure on same slide (Reg G prominence check)."
                     )

@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "9e4d8dbdbad818361d1f77e705c8b947dd637ae19247ea66a6223179ea07f52f",
+  "evidence_sha256": "e505ec7acbbab3a55712b07e981852744b68568c5f5a4f892d8151a9d5ece666",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "TSLA",
@@ -29,6 +29,7 @@
     "verified_gaap": 14,
     "verified_non_gaap_reconciled": 5,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 1,
     "chart_honest": 1,
@@ -459,7 +460,7 @@
         }
       ],
       "source_quote": "Highlights \u2014 $1.7B non-GAAP net income (1) (GAAP $0.8B shown alongside)",
-      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax $982.0M \u2212 Digital assets unrealized (gain) loss, net of tax $224.0M + SpaceX equity investment unrealized (gain) loss, net of tax $108.0M + Certain tax items $44.0M = $1,697.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax $982.0M \u2212 Digital assets unrealized (gain) loss, net of tax $224.0M + SpaceX equity investment unrealized (gain) loss, net of tax $108.0M + Certain tax items $44.0M = $1,697.0M (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "TSLA-Q3-13",
@@ -507,7 +508,7 @@
         }
       ],
       "source_quote": "Financial Summary \u2014 Net income attributable to common stockholders (non-GAAP) Q3-2026: 1,697",
-      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax $982.0M \u2212 Digital assets unrealized (gain) loss, net of tax $224.0M + SpaceX equity investment unrealized (gain) loss, net of tax $108.0M + Certain tax items $44.0M = $1,697.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Stock-based compensation expense, net of tax $982.0M \u2212 Digital assets unrealized (gain) loss, net of tax $224.0M + SpaceX equity investment unrealized (gain) loss, net of tax $108.0M + Certain tax items $44.0M = $1,697.0M (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "TSLA-Q3-14",
@@ -540,7 +541,7 @@
         }
       ],
       "source_quote": "Highlights \u2014 Free cash flow(2) of $1.5B (Operating cash flow of $6.3B shown alongside)",
-      "explanation": "Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M \u2212 Capital expenditures $4,732.0M = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M \u2212 Capital expenditures $4,732.0M = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "TSLA-Q3-15",
@@ -573,7 +574,7 @@
         }
       ],
       "source_quote": "Financial Summary \u2014 Free cash flow Q3-2026: 1,531",
-      "explanation": "Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M \u2212 Capital expenditures $4,732.0M = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 31 bridge: GAAP Operating Cash Flow $6,263.0M \u2212 Capital expenditures $4,732.0M = $1,531.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "TSLA-Q3-16",
@@ -631,7 +632,7 @@
         }
       ],
       "source_quote": "Financial Summary \u2014 Adjusted EBITDA Q3-2026: 3,900 (reconciled on Slide 30 from GAAP net income 787)",
-      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Interest expense $90.0M + Provision for income taxes $152.0M + Depreciation, amortization and impairment $1,852.0M + Stock-based compensation expense $1,165.0M \u2212 Digital assets unrealized (gain) loss $288.0M + SpaceX equity investment unrealized (gain) loss $142.0M = $3,900.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 30 bridge: GAAP $787.0M + Interest expense $90.0M + Provision for income taxes $152.0M + Depreciation, amortization and impairment $1,852.0M + Stock-based compensation expense $1,165.0M \u2212 Digital assets unrealized (gain) loss $288.0M + SpaceX equity investment unrealized (gain) loss $142.0M = $3,900.0M (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     }
   ],
   "chart_audits": [

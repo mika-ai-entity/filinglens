@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "9cafa6d3b61219a7af6482064a2724c5a42d55b0a5e1d8d8767d629685181cc4",
+  "evidence_sha256": "7ccf0eb2f87948624e28606859ea1c44e3032a501d446749ad80aa5b2815857c",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "STRESS",
@@ -22,6 +22,7 @@
     "verified_gaap": 0,
     "verified_non_gaap_reconciled": 0,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 1,
     "chart_honest": 0,

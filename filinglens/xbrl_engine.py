@@ -698,6 +698,83 @@ class SECEdgarXBRLEngine:
                     )
         return None
 
+
+    def get_newer_8k_release(
+        self,
+        ticker: str,
+        latest_filing_date: Optional[str] = None,
+        resolve_exhibit_99_1: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        """Detect any recent Form 8-K (Item 2.02: Results of Operations) filed AFTER the latest 10-Q/10-K.
+
+        Returns metadata dict with form, filing_date, accession_number, primary_document, url,
+        exhibit_99_1_url (if resolvable), and items; or None if no newer Item 2.02 8-K exists.
+        """
+        info = self.resolve_ticker(ticker)
+        cik10 = info["cik10"]
+        try:
+            sub = self._get_submissions(cik10)
+        except Exception:
+            return None
+        recent = (sub or {}).get("filings", {}).get("recent", {})
+        forms = recent.get("form", []) or []
+        dates = recent.get("filingDate", []) or []
+        items_col = recent.get("items", []) or []
+        accns = recent.get("accessionNumber", []) or []
+        docs = recent.get("primaryDocument", []) or []
+
+        latest_10 = latest_filing_date or ""
+        for f, d in zip(forms, dates):
+            if f in {"10-K", "10-Q", "10-K/A", "10-Q/A"} and d and d > latest_10:
+                latest_10 = d
+
+        best: Optional[Dict[str, Any]] = None
+        for f, d, it, accn, doc in zip(forms, dates, items_col, accns, docs):
+            if f not in {"8-K", "8-K/A"} or not d:
+                continue
+            if latest_10 and d <= latest_10:
+                continue
+            if isinstance(it, list):
+                items_list = [str(x).strip() for x in it if str(x).strip()]
+            else:
+                items_list = [x.strip() for x in str(it or "").split(",") if x.strip()]
+            if "2.02" not in items_list:
+                continue
+            if best is None or d > best["filing_date"]:
+                cik_int = int(cik10)
+                accn_nodash = str(accn).replace("-", "")
+                primary_doc = str(doc or "").strip()
+                if primary_doc:
+                    url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{accn_nodash}/{primary_doc}"
+                else:
+                    url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{accn_nodash}/{accn}-index.htm"
+                ex99_url: Optional[str] = None
+                if resolve_exhibit_99_1:
+                    try:
+                        idx_url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{accn_nodash}/index.json"
+                        idx_data = self._sec_get_json(idx_url)
+                        for entry in (idx_data.get("directory", {}).get("item", []) or []):
+                            nm = str(entry.get("name") or "")
+                            low = nm.lower()
+                            if low.endswith((".htm", ".html")) and any(
+                                tok in low for tok in ("ex99-1", "ex99_1", "ex-99", "99-1", "99_1", "ex991", "earnings")
+                            ):
+                                ex99_url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{accn_nodash}/{nm}"
+                                break
+                    except Exception:
+                        ex99_url = None
+                best = {
+                    "form": f,
+                    "filing_date": d,
+                    "accession_number": accn,
+                    "primary_document": primary_doc,
+                    "url": url,
+                    "exhibit_99_1_url": ex99_url,
+                    "items": items_list,
+                    "latest_10q_10k_date": latest_10 or None,
+                }
+        return best
+
     def get_available_latest_periods(self, ticker: str) -> Dict[str, Optional[Dict[str, Any]]]:
         """Return both the latest filed period (10-Q or 10-K) and latest annual 10-K period."""
         facts = self.get_companyfacts(ticker)

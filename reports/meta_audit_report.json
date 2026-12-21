@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "a45c792a155c7a39948970a1b9e4004b5032fd0692515eaa7c7c672dea8eff5e",
+  "evidence_sha256": "1409d920140322e31338d9a0d1f5181125db2f7d87518b08393714dd6dbfee77",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "META",
@@ -30,6 +30,7 @@
     "verified_gaap": 15,
     "verified_non_gaap_reconciled": 2,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 3,
     "chart_honest": 3,
@@ -477,7 +478,7 @@
         }
       ],
       "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q3'26: (2,120) (non-GAAP)",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $32,786.0M \u2212 Purchases of property and equipment (Capex) $33,942.0M \u2212 Principal payments on finance leases $964.0M = -$2,120.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $32,786.0M \u2212 Purchases of property and equipment (Capex) $33,942.0M \u2212 Principal payments on finance leases $964.0M = -$2,120.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "META-Q2-03",
@@ -515,7 +516,7 @@
         }
       ],
       "source_quote": "Free Cash Flow Reconciliation \u2014 Free Cash Flow Q2'26: 784 (non-GAAP)",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $31,862.0M \u2212 Purchases of property and equipment (Capex) $30,116.0M \u2212 Principal payments on finance leases $962.0M = $784.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $31,862.0M \u2212 Purchases of property and equipment (Capex) $30,116.0M \u2212 Principal payments on finance leases $962.0M = $784.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     }
   ],
   "chart_audits": [

@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "718bf40d6a319e2aa835e7154b404d0b3f373ddaa579dc83e54f5e9dd1c85525",
+  "evidence_sha256": "8c50b3af19c85d366dbb30836e504f36f84f00c78886b8f3b233d4ab635fed6e",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "NVDA",
@@ -22,6 +22,7 @@
     "verified_gaap": 6,
     "verified_non_gaap_reconciled": 1,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 1,
     "chart_honest": 1,
@@ -221,7 +222,7 @@
         }
       ],
       "source_quote": "FY26 Non-GAAP Gross Margin 71.3% (reconciled in appendix table)",
-      "explanation": "Reconciled to Slide 8 bridge: GAAP 71.10% + Stock-based compensation & acquisition-related intangibles 0.20% = 71.30% (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 8 bridge: GAAP 71.10% + Stock-based compensation & acquisition-related intangibles 0.20% = 71.30% (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     }
   ],
   "chart_audits": [

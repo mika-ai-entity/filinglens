@@ -371,17 +371,54 @@ function inspCompute() {
   const a = { px: insp.A.px, v: parseFloat($("inspAVal").value) };
   const b = { px: insp.B.px, v: parseFloat($("inspBVal").value) };
   if ([a.px, a.v, b.px, b.v].some(n => !isFinite(n) || n <= 0)) { fail("Enter positive stated values for Bar A and Bar B"); return; }
-  if (a.v === b.v) { fail("Stated values are identical; effect size in data is zero"); return; }
+  const maxPxEq = Math.max(a.px, b.px);
+  const drawBars = () => {
+    const h = (p) => Math.max(2, Math.round(100 * p / maxPxEq));
+    $("inspBars").innerHTML = '<div class="lf-bar" style="height:' + h(a.px) + 'px;background:linear-gradient(180deg,#67e8f9,#0891b2)"><span>' + a.px.toFixed(0) + 'px</span></div><div class="lf-bar" style="height:' + h(b.px) + 'px;background:linear-gradient(180deg,#f9a8d4,#db2777)"><span>' + b.px.toFixed(0) + 'px</span></div>';
+    $("inspBarLbl").innerHTML = '<div>A = ' + esc(a.v) + '</div><div>B = ' + esc(b.v) + '</div>';
+  };
+  if (a.v === b.v) {
+    const relDiff = Math.abs(a.px - b.px) / maxPxEq;
+    drawBars();
+    if (relDiff > 0.05) {
+      $("inspLF").textContent = "∞";
+      verdict.textContent = "VISUAL DISCREPANCY (Equal Values, Unequal Bars)";
+      verdict.style.color = "#991b1b"; verdict.style.background = "#fee2e2";
+      $("inspFormula").textContent = "data change = 0.0% (" + a.v + " vs " + b.v + ")   ·   bar height diff = " + (relDiff * 100).toFixed(1) + "% (" + a.px.toFixed(0) + "px vs " + b.px.toFixed(0) + "px)";
+      $("inspNote").textContent = "Stated values are equal (" + a.v + "), yet measured bar heights differ by " + (relDiff * 100).toFixed(1) + "% (> 5% threshold).";
+    } else {
+      $("inspLF").textContent = "1.00x";
+      verdict.textContent = "HONEST SCALE (Equal Values, Equal Bars)";
+      verdict.style.color = "#065f46"; verdict.style.background = "#d1fae5";
+      $("inspFormula").textContent = "data change = 0.0% (" + a.v + " vs " + b.v + ")   ·   bar height diff = " + (relDiff * 100).toFixed(1) + "%";
+      $("inspNote").textContent = "Stated values are equal and measured bar heights match within 5%.";
+    }
+    return;
+  }
   const [lo, hi] = a.v < b.v ? [a, b] : [b, a];
   const effData = (hi.v - lo.v) / lo.v;
   const effGfx = (hi.px - lo.px) / lo.px;
   const lf = effGfx / effData;
+  const band = [];
+  for (const dl of [-1, 1]) {
+    for (const dh of [-1, 1]) {
+      const lpx = Math.max(1, lo.px + dl);
+      const hpx = Math.max(1, hi.px + dh);
+      band.push(((hpx - lpx) / lpx) / effData);
+    }
+  }
+  const lfMin = Math.min(...band), lfMax = Math.max(...band);
+  const crossesHonest = (lfMin < 0.95 && lfMax >= 0.95) || (lfMin <= 1.05 && lfMax > 1.05);
   $("inspLF").textContent = lf.toFixed(2) + "x";
-  const [label, fg, bg] = classify(lf);
+  let [label, fg, bg] = classify(lf);
+  if (crossesHonest) {
+    label = "INDETERMINATE (±1px tolerance)";
+    fg = "#854d0e"; bg = "#fef9c3";
+  }
   verdict.textContent = label; verdict.style.color = fg; verdict.style.background = bg;
   const pct = (x) => (x * 100).toFixed(1) + "%";
-  $("inspFormula").textContent = "graphic: (" + hi.px.toFixed(0) + " − " + lo.px.toFixed(0) + ") / " + lo.px.toFixed(0) + " = " + pct(effGfx) + "   ÷   data: (" + hi.v + " − " + lo.v + ") / " + lo.v + " = " + pct(effData) + "   =   " + lf.toFixed(4);
-  $("inspNote").textContent = "Stated values change by " + pct(effData) + " while measured bar heights change by " + pct(effGfx) + ".";
+  $("inspFormula").textContent = "graphic: (" + hi.px.toFixed(0) + " − " + lo.px.toFixed(0) + ") / " + lo.px.toFixed(0) + " = " + pct(effGfx) + "   ÷   data: (" + hi.v + " − " + lo.v + ") / " + lo.v + " = " + pct(effData) + "   =   " + lf.toFixed(4) + "   (±1px band: " + lfMin.toFixed(2) + "x – " + lfMax.toFixed(2) + "x)";
+  $("inspNote").textContent = "Stated values change by " + pct(effData) + " while measured bar heights change by " + pct(effGfx) + ". ±1px drag sensitivity: " + lfMin.toFixed(2) + "x to " + lfMax.toFixed(2) + "x.";
   const maxPx = Math.max(a.px, b.px);
   const h = (p) => Math.max(2, Math.round(100 * p / maxPx));
   $("inspBars").innerHTML = '<div class="lf-bar" style="height:' + h(a.px) + 'px;background:linear-gradient(180deg,#67e8f9,#0891b2)"><span>' + a.px.toFixed(0) + 'px</span></div><div class="lf-bar" style="height:' + h(b.px) + 'px;background:linear-gradient(180deg,#f9a8d4,#db2777)"><span>' + b.px.toFixed(0) + 'px</span></div>';
@@ -419,7 +456,7 @@ function inspCompute() {
   cv.addEventListener("pointercancel", finish);
   $("inspTargetA").addEventListener("click", () => inspSetTarget("A"));
   $("inspTargetB").addEventListener("click", () => inspSetTarget("B"));
-  $("inspReset").addEventListener("click", () => { insp.A = null; insp.B = null; insp.drag = null; inspSetTarget("A"); inspRedraw(); inspCompute(); });
+  $("inspReset").addEventListener("click", () => { insp.A = null; insp.B = null; insp.drag = null; $("inspAVal").value = ""; $("inspBVal").value = ""; inspSetTarget("A"); inspRedraw(); inspCompute(); });
   $("inspAVal").addEventListener("input", inspCompute);
   $("inspBVal").addEventListener("input", inspCompute);
   $("inspFile").addEventListener("change", (ev) => inspLoadFile(ev.target.files && ev.target.files[0]));

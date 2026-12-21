@@ -137,6 +137,28 @@
 
   footer { margin-top: 28px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid #1f2a3d; }
   @media (max-width: 980px) { .decks, .kpis, .previews, .insp-grid { grid-template-columns: 1fr; } form.runner { grid-template-columns: 1fr; } }
+  .err-banner { display: none; background: rgba(153,27,27,0.22); border: 1px solid #ef4444; border-left: 4px solid #ef4444; padding: 12px 16px; border-radius: 8px; color: #fecaca; font-size: 13px; margin-top: 12px; }
+  .err-banner.open { display: block; }
+  .err-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .fresh-banner { background: rgba(180,83,9,0.22); border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; padding: 11px 15px; border-radius: 8px; color: #fde68a; font-size: 13px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .fresh-banner a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+  .fresh-banner a:hover { text-decoration: underline; }
+  .incomplete-banner { background: rgba(153,27,27,0.22); border: 1px solid #f87171; border-left: 4px solid #ef4444; padding: 14px 16px; border-radius: 8px; color: #fecaca; font-size: 13px; margin-bottom: 14px; }
+  .incomplete-banner strong { color: #fff; }
+  .cov-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .cov-chip { font-size: 11.5px; background: rgba(15,23,42,0.75); border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; color: #e2e8f0; }
+  .file-chip { display: none; align-items: center; gap: 8px; margin-top: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: #bae6fd; font-size: 12px; width: fit-content; max-width: 100%; }
+  .file-chip.open { display: inline-flex; }
+  .file-chip button { background: none; border: none; color: #fca5a5; cursor: pointer; font-weight: 700; font-size: 14px; line-height: 1; padding: 0 2px; }
+  .runner-split { display: grid; grid-template-columns: 1fr 1.35fr auto; gap: 14px; align-items: end; }
+  .runner-box { background: rgba(2,6,23,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .runner-box.active-mode { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.25); }
+  .runner-box-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; }
+  .privacy-note { font-size: 11.5px; color: #94a3b8; margin-top: 6px; line-height: 1.4; }
+  .src-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+  .src-reported { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .src-derived { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  @media (max-width: 900px) { .runner-split { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -158,27 +180,36 @@
   </h2>
   <div class="decks" id="decks" aria-busy="true"><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div></div>
 
-  <h2 class="sec">Live ticker lookup &amp; earnings PDF auditor</h2>
+  <h2 class="sec">Live SEC ticker lookup &amp; earnings PDF auditor</h2>
   <div class="panel">
-    <form class="runner" id="runner">
-      <div>
-        <label for="pdf">Earnings presentation PDF (optional — leave blank for live SEC EDGAR snapshot)</label>
-        <input type="file" id="pdf" name="file" accept="application/pdf" />
+    <form id="runner">
+      <div class="runner-split">
+        <div class="runner-box active-mode" id="lookupBox">
+          <div class="runner-box-title">1. Live SEC Ticker Lookup</div>
+          <label for="ticker">US Public Ticker</label>
+          <input type="text" id="ticker" name="ticker" placeholder="e.g. COST, ADBE, GS, AMD" value="COST" />
+        </div>
+        <div class="runner-box" id="uploadBox">
+          <div class="runner-box-title">2. Upload &amp; Audit PDF Deck (Optional)</div>
+          <label for="pdf">Attach issuer earnings PDF (auto-clears when ticker changes)</label>
+          <input type="file" id="pdf" name="file" accept="application/pdf" />
+          <div class="file-chip" id="pdfChip"><span id="pdfChipLabel"></span><button type="button" id="pdfRemoveBtn" title="Remove selected PDF" aria-label="Remove selected PDF">&times;</button></div>
+          <div class="privacy-note">Chart screenshot tool runs 100% locally in your browser. Uploaded PDFs are processed ephemerally on the server for this report; do not upload confidential material.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch">
+          <div id="modeWrap" style="display:none">
+            <label for="mode">Extraction Engine</label>
+            <select id="mode" name="mode">
+              <option value="deterministic">SEC EDGAR XBRL + Text Extraction</option>
+              <option value="nemotron" id="vlmOption">Vision AI Slide Extraction</option>
+            </select>
+          </div>
+          <button class="primary" id="runBtn" type="submit">Run Live SEC Lookup</button>
+        </div>
       </div>
-      <div>
-        <label for="ticker">US Ticker</label>
-        <input type="text" id="ticker" name="ticker" placeholder="e.g. COST, GS, NFLX, AMD" value="COST" />
-      </div>
-      <div id="modeWrap" style="display:none">
-        <label for="mode">Extraction Engine</label>
-        <select id="mode" name="mode">
-          <option value="deterministic">SEC EDGAR XBRL + Text Extraction</option>
-          <option value="nemotron" id="vlmOption">Vision AI Slide Extraction</option>
-        </select>
-      </div>
-      <button class="primary" id="runBtn" type="submit">Run Audit</button>
     </form>
-    <div class="hint" id="modeHint">Enter any US public ticker to pull the latest 10-Q or 10-K financials live from SEC EDGAR, or attach an earnings PDF to reconcile slide claims against XBRL filings.</div>
+    <div class="err-banner" id="runnerError" role="alert"></div>
+    <div class="hint" id="modeHint">Enter any US public ticker for a live SEC EDGAR 10-Q/10-K snapshot, or attach an earnings PDF to reconcile slide claims against XBRL filings.</div>
   </div>
 
   <div id="live" class="live" style="display:none"></div>
@@ -299,6 +330,7 @@ const VERDICTS = {
   DISCREPANCY: ["#991b1b","#fee2e2","DISCREPANCY"],
   SEGMENT_OR_SCOPE_UNMAPPED: ["#854d0e","#fef9c3","SEGMENT / SCOPE REVIEW"],
   NOT_APPLICABLE_FOR_SECTOR: ["#475569","#f1f5f9","N/A FOR SECTOR"],
+  PRELIMINARY_AWAITING_FILING: ["#1d4ed8","#dbeafe","PRELIMINARY (8-K / AWAITING 10-K)"],
   UNVERIFIABLE: ["#6b7280","#f3f4f6","UNVERIFIABLE"],
 };
 function badge(v) { const [fg,bg,l] = VERDICTS[v] || ["#334155","#f1f5f9",v]; return '<span class="badge" style="color:' + fg + ';background:' + bg + '">' + esc(l) + '</span>'; }
@@ -388,40 +420,73 @@ function selectDeck(key) {
 }
 
 function renderLive(res) {
-  const r = res.report, s = r.summary;
+  const r = res.report, s = r.summary, ext = r.extraction || {};
   const rows = r.claims.map(c => '<tr>' +
       '<td><strong>' + esc(c.claim_id) + '</strong><br/><span class="muted">Page ' + esc(c.slide_number) + '</span></td>' +
       '<td><strong>' + esc(humanMetric(c.metric)) + '</strong><br/><span class="muted">FY' + String(c.fiscal_year).slice(-2) + ' ' + esc(c.fiscal_period) + ' · ' + esc(c.basis) + '</span></td>' +
       '<td class="num">' + esc(c.claimed_raw) + '</td>' +
       '<td class="num">' + fmt(c.xbrl_value, c.xbrl_unit) + '</td>' +
       '<td class="num">' + (c.delta_pct === null || c.delta_pct === undefined ? "—" : (c.delta_pct > 0 ? "+" : "") + c.delta_pct.toFixed(2) + "%") + '</td>' +
-      '<td>' + badge(c.verdict) + '<br/><span class="muted" style="font-size:11px">' + esc((c.explanation || "").slice(0, 160)) + '</span></td>' +
-      '<td>' + (c.xbrl_sec_url ? '<a class="sec-link" href="' + esc(c.xbrl_sec_url) + '" target="_blank" rel="noopener">' + esc(c.xbrl_accn) + '</a>' : "—") + '</td>' +
+      '<td>' + badge(c.verdict) + '<br/><span class="muted" style="font-size:11px">' + esc((c.explanation || "").slice(0, 180)) + '</span></td>' +
+      '<td>' + (c.xbrl_sec_url ? '<a class="sec-link" href="' + esc(c.xbrl_sec_url) + '" target="_blank" rel="noopener">' + esc(c.xbrl_accn || "SEC filing") + '</a>' : "—") + '</td>' +
     '</tr>').join("");
   const notes = (res.notes || []).map(n => '<div class="note">' + esc(n) + '</div>').join("");
+  const zeroBanner = s.total_claims === 0 ? (
+    '<div class="incomplete-banner">' +
+      '<strong>INCOMPLETE / NOT AUDITED — 0 Claims Extracted</strong><br/>' +
+      'No verifiable financial claims were extracted from this PDF. Do not interpret 0 discrepancies as clean verification.' +
+      '<div class="cov-chips">' +
+        '<span class="cov-chip">Pages: ' + esc(ext.pages_total ?? ext.pages ?? 0) + '</span>' +
+        '<span class="cov-chip">Pages with text: ' + esc(ext.pages_with_text ?? 0) + '</span>' +
+        '<span class="cov-chip">Candidate metrics found: ' + esc(ext.candidate_metrics_found ?? 0) + '</span>' +
+        '<span class="cov-chip">Claims verified: ' + esc(ext.claims_verified ?? 0) + '</span>' +
+        '<span class="cov-chip">Needs review: ' + esc(ext.claims_needs_review ?? 0) + '</span>' +
+      '</div>' +
+    '</div>'
+  ) : "";
+  const n8k = r.newer_8k_release;
+  const freshBanner = n8k ? (
+    '<div class="fresh-banner">' +
+      '<span><strong>Newer 8-K earnings release filed ' + esc(n8k.filing_date) + '</strong> (preliminary — 10-K/10-Q XBRL not yet filed)</span>' +
+      '<a href="' + esc(n8k.url) + '" target="_blank" rel="noopener">Open SEC Form ' + esc(n8k.form) + ' (' + esc(n8k.accession_number) + ') &#8599;</a>' +
+    '</div>'
+  ) : "";
   const prev = (res.page_previews || []).map(p => '<div><img src="' + p.data_uri + '" alt="Page ' + p.page + '"/><div class="muted" style="font-size:12px;margin-top:4px">Page ' + p.page + '</div></div>').join("");
+  const csvUrl = res.csv_url || ("/api/reports/" + encodeURIComponent(r.entity.ticker) + "/csv");
+  const jsonUrl = res.json_url || ("/api/reports/" + encodeURIComponent(r.entity.ticker));
+  const discColor = s.total_claims === 0 ? "var(--amber)" : (s.discrepancies ? "var(--red)" : "var(--green)");
+  const discVal = s.total_claims === 0 ? "N/A" : s.discrepancies;
+  const thirdKpi = (s.preliminary || 0) > 0
+    ? '<div class="kpi"><div class="l">Preliminary (8-K)</div><div class="v" style="color:#60a5fa">' + s.preliminary + '</div></div>'
+    : '<div class="kpi"><div class="l">Non-GAAP Reconciled</div><div class="v" style="color:#60a5fa">' + s.verified_non_gaap_reconciled + '</div></div>';
   $("live").style.display = "block";
   $("live").innerHTML =
+    zeroBanner +
+    freshBanner +
     notes +
     '<div class="kpis">' +
       '<div class="kpi"><div class="l">Claims Extracted</div><div class="v">' + s.total_claims + '</div></div>' +
       '<div class="kpi"><div class="l">Verified GAAP</div><div class="v" style="color:var(--green)">' + s.verified_gaap + '</div></div>' +
-      '<div class="kpi"><div class="l">Non-GAAP Reconciled</div><div class="v" style="color:#60a5fa">' + s.verified_non_gaap_reconciled + '</div></div>' +
-      '<div class="kpi"><div class="l">Discrepancies</div><div class="v" style="color:' + (s.discrepancies ? "var(--red)" : "var(--green)") + '">' + s.discrepancies + '</div></div>' +
+      thirdKpi +
+      '<div class="kpi"><div class="l">Discrepancies</div><div class="v" style="color:' + discColor + '">' + discVal + '</div></div>' +
       '<div class="kpi"><div class="l">Scope Review</div><div class="v" style="color:var(--amber)">' + (s.scope_review ?? 0) + '</div></div>' +
     '</div>' +
     '<div class="panel">' +
       '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center">' +
         '<div><strong>' + esc(r.entity.entity_name) + ' (' + esc(r.entity.ticker) + ')</strong> · <span class="muted">' + esc(r.document.title) + '</span><br/>' +
         '<span class="muted" style="font-size:12px">CIK ' + esc(r.entity.cik) + (res.elapsed_sec !== undefined ? ' · ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<a class="btn-sm" href="' + esc(csvUrl) + '" download>Export CSV &#8595;</a>' +
+          '<a class="btn-sm" href="' + esc(jsonUrl) + '" target="_blank" rel="noopener">JSON &#8599;</a>' +
+        '</div>' +
       '</div>' +
-      (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted.</div>') +
+      (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted — see coverage banner above.</div>') +
       (prev ? '<div class="previews">' + prev + '</div>' : '') +
     '</div>';
   $("viewerSection").style.display = "block";
   $("viewerTitle").textContent = "Live Audit Report — " + r.entity.ticker;
   $("openHtml").href = res.html_url;
-  $("openJson").href = "/api/reports/" + r.entity.ticker;
+  $("openJson").href = jsonUrl;
   $("viewer").src = res.html_url;
 }
 
@@ -435,11 +500,28 @@ function fmtEdgar(m) {
   return s + "$" + a.toLocaleString();
 }
 
+function clearRunnerError() {
+  const el = $("runnerError");
+  if (el) { el.classList.remove("open"); el.innerHTML = ""; }
+}
+function showRunnerError(htmlMsg) {
+  const el = $("runnerError");
+  if (el) { el.innerHTML = htmlMsg; el.classList.add("open"); }
+  $("live").style.display = "none";
+  $("live").innerHTML = "";
+  $("viewerSection").style.display = "none";
+}
+
 async function fetchEdgarPeriod(ticker, periodMode) {
-  const resp = await fetch("/api/edgar/" + encodeURIComponent(ticker) + "?period=" + encodeURIComponent(periodMode));
-  const res = await resp.json();
-  if (!resp.ok) { alert(res.detail || "Lookup failed"); return; }
-  renderEdgar(res);
+  clearRunnerError();
+  try {
+    const resp = await fetch("/api/edgar/" + encodeURIComponent(ticker) + "?period=" + encodeURIComponent(periodMode));
+    const res = await resp.json();
+    if (!resp.ok) { showRunnerError("<strong>Lookup failed:</strong> " + esc(res.detail || "Ticker not found")); return; }
+    renderEdgar(res);
+  } catch (e) {
+    showRunnerError("<strong>Lookup failed:</strong> " + esc(String(e)));
+  }
 }
 
 function renderEdgar(res) {
@@ -482,7 +564,11 @@ function renderEdgar(res) {
     const py = m.prior_year || {};
     const pyLink = (py.value !== null && py.value !== undefined && py.sec_url && py.accession !== m.accession)
       ? '<br/><a class="sec-link" style="font-size:11px" href="' + esc(py.sec_url) + '" target="_blank" rel="noopener">PY ' + esc(py.accession) + '</a>' : '';
-    return '<tr><td><strong>' + esc(m.label || humanMetric(m.metric)) + '</strong>' + noteHtml + '</td>' +
+    const isDer = !!(m.derived || String(m.status || "").startsWith("DERIVED_"));
+    const srcBadge = (m.value !== null && m.value !== undefined)
+      ? '<span class="src-badge ' + (isDer ? 'src-derived' : 'src-reported') + '">' + (isDer ? 'Derived' : 'Reported') + '</span>'
+      : '';
+    return '<tr><td><strong>' + esc(m.label || humanMetric(m.metric)) + '</strong>' + srcBadge + noteHtml + '</td>' +
     '<td class="mono" style="font-size:12px;' + (m.derived ? 'color:#93c5fd' : '') + '">' + esc(tagTxt) + '</td>' +
     '<td class="num"><strong>' + esc(fmtEdgar(m)) + '</strong></td>' +
     '<td class="num">' + fmtPrior(m) + '</td>' +
@@ -492,9 +578,18 @@ function renderEdgar(res) {
     '<td>' + (m.sec_url ? '<a class="sec-link" href="' + esc(m.sec_url) + '" target="_blank" rel="noopener">' + esc(m.accession || "SEC filing") + '</a>' : '<span class="muted">' + esc(m.note || "") + '</span>') + pyLink + '</td></tr>';
   }).join("");
 
+  const n8k = res.newer_8k_release;
+  const freshBanner = n8k ? (
+    '<div class="fresh-banner">' +
+      '<span><strong>Newer 8-K earnings release filed ' + esc(n8k.filing_date) + '</strong> (preliminary — 10-K/10-Q XBRL not yet filed)</span>' +
+      '<span><a href="' + esc(n8k.url) + '" target="_blank" rel="noopener">Open SEC Form ' + esc(n8k.form) + ' (' + esc(n8k.accession_number) + ') &#8599;</a>' +
+      (n8k.exhibit_99_1_url ? ' &middot; <a href="' + esc(n8k.exhibit_99_1_url) + '" target="_blank" rel="noopener">Exhibit 99.1 &#8599;</a>' : '') +
+      '</span>' +
+    '</div>'
+  ) : "";
   $("live").style.display = "block";
-  $("live").innerHTML = '<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
-    '<div class="kpi"><div class="l">Metrics Resolved</div><div class="v">' + esc(res.resolved_metrics) + ' / ' + esc(res.total_metrics) + '</div></div>' +
+  $("live").innerHTML = freshBanner + '<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+    '<div class="kpi"><div class="l">Core Template Metrics Resolved</div><div class="v">' + esc(res.resolved_metrics) + ' / ' + esc(res.total_metrics) + '</div></div>' +
     '<div class="kpi"><div class="l">Reporting Period</div><div class="v">' + esc(res.fiscal_period === "FY" ? "FY" + res.fiscal_year : "FY" + res.fiscal_year + " " + res.fiscal_period) + '</div></div>' +
     '<div class="kpi"><div class="l">Sector Template</div><div class="v" style="font-size:18px">' + esc(({ bank_financial: "Bank / Financial", insurance_financial: "Insurance / Managed Care", corporate: "Corporate" })[res.sector] || String(res.sector).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())) + '</div></div>' +
     '<div class="kpi"><div class="l">Latency</div><div class="v" style="font-size:20px">' + esc(res.elapsed_sec ?? "—") + 's</div></div>' +
@@ -521,8 +616,45 @@ function scrollToResults() {
   if (el && el.style.display !== "none") el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-$("runner").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
+function fmtBytes(n) {
+  if (!n && n !== 0) return "";
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+function syncPdfUi() {
+  const f = $("pdf").files && $("pdf").files[0];
+  const chip = $("pdfChip");
+  const btn = $("runBtn");
+  const lookupBox = $("lookupBox");
+  const uploadBox = $("uploadBox");
+  if (f) {
+    $("pdfChipLabel").textContent = f.name + " · " + fmtBytes(f.size);
+    chip.classList.add("open");
+    btn.textContent = "Upload & Audit PDF Deck";
+    if (uploadBox) uploadBox.classList.add("active-mode");
+    if (lookupBox) lookupBox.classList.remove("active-mode");
+  } else {
+    $("pdfChipLabel").textContent = "";
+    chip.classList.remove("open");
+    btn.textContent = "Run Live SEC Lookup";
+    if (lookupBox) lookupBox.classList.add("active-mode");
+    if (uploadBox) uploadBox.classList.remove("active-mode");
+  }
+}
+function clearSelectedPdf() {
+  $("pdf").value = "";
+  syncPdfUi();
+}
+$("pdf").addEventListener("change", () => { clearRunnerError(); syncPdfUi(); });
+$("pdfRemoveBtn").addEventListener("click", () => { clearSelectedPdf(); clearRunnerError(); });
+$("ticker").addEventListener("input", () => {
+  if ($("pdf").files && $("pdf").files.length) clearSelectedPdf();
+  clearRunnerError();
+});
+
+async function runAuditSubmit(confirmMismatch) {
+  clearRunnerError();
   const btn = $("runBtn"); btn.disabled = true; btn.textContent = "Auditing…";
   try {
     const fd = new FormData();
@@ -530,15 +662,39 @@ $("runner").addEventListener("submit", async (ev) => {
     if (f) fd.append("file", f);
     fd.append("ticker", $("ticker").value.trim());
     fd.append("mode", $("mode").value);
+    if (confirmMismatch) fd.append("confirm_mismatch", "true");
     const resp = await fetch("/api/audit", { method: "POST", body: fd });
     const res = await resp.json();
-    if (!resp.ok) { alert(res.detail || "Audit failed"); return; }
+    if (!resp.ok) {
+      if (resp.status === 422 && res.error === "ISSUER_MISMATCH_DETECTED") {
+        const det = esc(res.detected_ticker || "");
+        showRunnerError(
+          '<strong>ISSUER MISMATCH DETECTED:</strong> ' + esc(res.detail || "Uploaded PDF belongs to a different issuer.") +
+          '<div class="err-actions">' +
+            (det ? '<button type="button" class="btn-sm active" id="switchTickerBtn">Switch ticker to ' + det + ' &amp; Audit</button>' : '') +
+            '<button type="button" class="btn-sm" id="overrideMismatchBtn">Override &amp; Audit Anyway</button>' +
+          '</div>'
+        );
+        const sw = $("switchTickerBtn");
+        if (sw) sw.addEventListener("click", () => { $("ticker").value = res.detected_ticker; runAuditSubmit(false); });
+        const ov = $("overrideMismatchBtn");
+        if (ov) ov.addEventListener("click", () => runAuditSubmit(true));
+      } else {
+        showRunnerError("<strong>Audit failed:</strong> " + esc(res.detail || "Request failed"));
+      }
+      return;
+    }
     if (res.kind === "preloaded") { selectDeck(res.ticker); }
     else if (res.kind === "live_edgar") { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderEdgar(res); scrollToResults(); }
     else { document.querySelectorAll(".deck").forEach(b => b.classList.remove("active")); renderLive(res); scrollToResults(); }
-  } catch (e) { alert("Audit failed: " + e); }
-  finally { btn.disabled = false; btn.textContent = "Run Audit"; }
-});
+  } catch (e) {
+    showRunnerError("<strong>Audit failed:</strong> " + esc(String(e)));
+  } finally {
+    btn.disabled = false;
+    syncPdfUi();
+  }
+}
+$("runner").addEventListener("submit", (ev) => { ev.preventDefault(); runAuditSubmit(false); });
 
 // ---- Canvas Chart Measurement Tool (client-side) ----
 const INSP_PRESETS = {
@@ -622,17 +778,54 @@ function inspCompute() {
   const a = { px: insp.A.px, v: parseFloat($("inspAVal").value) };
   const b = { px: insp.B.px, v: parseFloat($("inspBVal").value) };
   if ([a.px, a.v, b.px, b.v].some(n => !isFinite(n) || n <= 0)) { fail("Enter positive stated values for Bar A and Bar B"); return; }
-  if (a.v === b.v) { fail("Stated values are identical; effect size in data is zero"); return; }
+  const maxPxEq = Math.max(a.px, b.px);
+  const drawBars = () => {
+    const h = (p) => Math.max(2, Math.round(100 * p / maxPxEq));
+    $("inspBars").innerHTML = '<div class="lf-bar" style="height:' + h(a.px) + 'px;background:linear-gradient(180deg,#67e8f9,#0891b2)"><span>' + a.px.toFixed(0) + 'px</span></div><div class="lf-bar" style="height:' + h(b.px) + 'px;background:linear-gradient(180deg,#f9a8d4,#db2777)"><span>' + b.px.toFixed(0) + 'px</span></div>';
+    $("inspBarLbl").innerHTML = '<div>A = ' + esc(a.v) + '</div><div>B = ' + esc(b.v) + '</div>';
+  };
+  if (a.v === b.v) {
+    const relDiff = Math.abs(a.px - b.px) / maxPxEq;
+    drawBars();
+    if (relDiff > 0.05) {
+      $("inspLF").textContent = "∞";
+      verdict.textContent = "VISUAL DISCREPANCY (Equal Values, Unequal Bars)";
+      verdict.style.color = "#991b1b"; verdict.style.background = "#fee2e2";
+      $("inspFormula").textContent = "data change = 0.0% (" + a.v + " vs " + b.v + ")   ·   bar height diff = " + (relDiff * 100).toFixed(1) + "% (" + a.px.toFixed(0) + "px vs " + b.px.toFixed(0) + "px)";
+      $("inspNote").textContent = "Stated values are equal (" + a.v + "), yet measured bar heights differ by " + (relDiff * 100).toFixed(1) + "% (> 5% threshold).";
+    } else {
+      $("inspLF").textContent = "1.00x";
+      verdict.textContent = "HONEST SCALE (Equal Values, Equal Bars)";
+      verdict.style.color = "#065f46"; verdict.style.background = "#d1fae5";
+      $("inspFormula").textContent = "data change = 0.0% (" + a.v + " vs " + b.v + ")   ·   bar height diff = " + (relDiff * 100).toFixed(1) + "%";
+      $("inspNote").textContent = "Stated values are equal and measured bar heights match within 5%.";
+    }
+    return;
+  }
   const [lo, hi] = a.v < b.v ? [a, b] : [b, a];
   const effData = (hi.v - lo.v) / lo.v;
   const effGfx = (hi.px - lo.px) / lo.px;
   const lf = effGfx / effData;
+  const band = [];
+  for (const dl of [-1, 1]) {
+    for (const dh of [-1, 1]) {
+      const lpx = Math.max(1, lo.px + dl);
+      const hpx = Math.max(1, hi.px + dh);
+      band.push(((hpx - lpx) / lpx) / effData);
+    }
+  }
+  const lfMin = Math.min(...band), lfMax = Math.max(...band);
+  const crossesHonest = (lfMin < 0.95 && lfMax >= 0.95) || (lfMin <= 1.05 && lfMax > 1.05);
   $("inspLF").textContent = lf.toFixed(2) + "x";
-  const [label, fg, bg] = classifyLF(lf);
+  let [label, fg, bg] = classifyLF(lf);
+  if (crossesHonest) {
+    label = "INDETERMINATE (±1px tolerance)";
+    fg = "#854d0e"; bg = "#fef9c3";
+  }
   verdict.textContent = label; verdict.style.color = fg; verdict.style.background = bg;
   const pct = (x) => (x * 100).toFixed(1) + "%";
-  $("inspFormula").textContent = "graphic: (" + hi.px.toFixed(0) + " − " + lo.px.toFixed(0) + ") / " + lo.px.toFixed(0) + " = " + pct(effGfx) + "   ÷   data: (" + hi.v + " − " + lo.v + ") / " + lo.v + " = " + pct(effData) + "   =   " + lf.toFixed(4);
-  $("inspNote").textContent = "Stated values change by " + pct(effData) + " while measured bar heights change by " + pct(effGfx) + ".";
+  $("inspFormula").textContent = "graphic: (" + hi.px.toFixed(0) + " − " + lo.px.toFixed(0) + ") / " + lo.px.toFixed(0) + " = " + pct(effGfx) + "   ÷   data: (" + hi.v + " − " + lo.v + ") / " + lo.v + " = " + pct(effData) + "   =   " + lf.toFixed(4) + "   (±1px band: " + lfMin.toFixed(2) + "x – " + lfMax.toFixed(2) + "x)";
+  $("inspNote").textContent = "Stated values change by " + pct(effData) + " while measured bar heights change by " + pct(effGfx) + ". ±1px drag sensitivity: " + lfMin.toFixed(2) + "x to " + lfMax.toFixed(2) + "x.";
   const maxPx = Math.max(a.px, b.px);
   const h = (p) => Math.max(2, Math.round(100 * p / maxPx));
   $("inspBars").innerHTML = '<div class="lf-bar" style="height:' + h(a.px) + 'px;background:linear-gradient(180deg,#67e8f9,#0891b2)"><span>' + a.px.toFixed(0) + 'px</span></div><div class="lf-bar" style="height:' + h(b.px) + 'px;background:linear-gradient(180deg,#f9a8d4,#db2777)"><span>' + b.px.toFixed(0) + 'px</span></div>';
@@ -670,7 +863,7 @@ function inspCompute() {
   cv.addEventListener("pointercancel", finish);
   $("inspTargetA").addEventListener("click", () => inspSetTarget("A"));
   $("inspTargetB").addEventListener("click", () => inspSetTarget("B"));
-  $("inspReset").addEventListener("click", () => { insp.A = null; insp.B = null; insp.drag = null; inspSetTarget("A"); inspRedraw(); inspCompute(); });
+  $("inspReset").addEventListener("click", () => { insp.A = null; insp.B = null; insp.drag = null; $("inspAVal").value = ""; $("inspBVal").value = ""; inspSetTarget("A"); inspRedraw(); inspCompute(); });
   $("inspAVal").addEventListener("input", inspCompute);
   $("inspBVal").addEventListener("input", inspCompute);
   $("inspFile").addEventListener("change", (ev) => inspLoadFile(ev.target.files && ev.target.files[0]));

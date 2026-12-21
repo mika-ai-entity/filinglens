@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "fc3c3537d80010f3377f5b9be4e20864e6fde9c0416468054689f871ae3d8261",
+  "evidence_sha256": "5975227de6697c894a85cc81a0172fd91ef9b6e5d3ec52412097ada43058dd92",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "JPM",
@@ -22,6 +22,7 @@
     "verified_gaap": 4,
     "verified_non_gaap_reconciled": 1,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 0,
     "chart_honest": 0,
@@ -86,7 +87,7 @@
         }
       ],
       "source_quote": "Managed Basis \u2014 Total net revenue 4Q25: $46,767M (reconciled on Slide 8)",
-      "explanation": "Reconciled to Slide 8 bridge: GAAP $45,798.0M + Fully taxable-equivalent (FTE) adjustments $969.0M = $46,767.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 8 bridge: GAAP $45,798.0M + Fully taxable-equivalent (FTE) adjustments $969.0M = $46,767.0M (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "JPM-4Q25-03",

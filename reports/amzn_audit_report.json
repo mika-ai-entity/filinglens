@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "0a26e401b178bf9f95e732779ab2cf8dae1f15578d02436643cc26c77231ce25",
+  "evidence_sha256": "a5062086207c92825b918387a12857c195116fb983739472d81cecefc404d106",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "AMZN",
@@ -31,6 +31,7 @@
     "verified_gaap": 15,
     "verified_non_gaap_reconciled": 2,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 4,
     "chart_honest": 4,
@@ -478,7 +479,7 @@
         }
       ],
       "source_quote": "Slide 12 Free Cash Flow - TTM - Q3 2026: $(42.4); Slide 15 reconciliation from operating cash flow $168.3B",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) $215,192.0M + Proceeds from property and equipment sales and incentives $4,535.0M = -$42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) $215,192.0M + Proceeds from property and equipment sales and incentives $4,535.0M = -$42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "AMZN-TTM-05",
@@ -516,7 +517,7 @@
         }
       ],
       "source_quote": "Supplemental Financial Information - Free cash flow -- TTM Q3 2026: (42,357)",
-      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) $215,192.0M + Proceeds from property and equipment sales and incentives $4,535.0M = -$42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 15 bridge: GAAP Operating Cash Flow $168,300.0M \u2212 Purchases of property and equipment (gross Capex) $215,192.0M + Proceeds from property and equipment sales and incentives $4,535.0M = -$42,357.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     }
   ],
   "chart_audits": [

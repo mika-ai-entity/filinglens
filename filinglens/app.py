@@ -23,7 +23,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from filinglens.paths import data_path
-from filinglens.deck_text_extractor import extract_claims_from_pdf
+from filinglens.deck_text_extractor import check_issuer_mismatch, extract_claims_from_pdf
 from filinglens.html_report import build_json_evidence_report, build_report_csv, humanize_metric, render_html_report
 from filinglens.nemotron_client import DEFAULT_MODEL, DEFAULT_NEBIUS_BASE_URL, NemotronVLClient
 from filinglens.reg_g_auditor import ReconciliationBridge, RegGDeckAuditor, SlideClaim
@@ -206,6 +206,7 @@ def _scope_filter(results: List[Any]) -> List[Dict[str, Any]]:
     out = []
     for r in results:
         d = r.to_dict()
+        quote_low = str(d.get("source_quote") or "").lower()
         if (
             d["verdict"] in {"DISCREPANCY", "NON_GAAP_UNRECONCILED_GAP"}
             and d.get("xbrl_value")
@@ -218,6 +219,19 @@ def _scope_filter(results: List[Any]) -> List[Dict[str, Any]]:
                 "Row value is far below the consolidated SEC XBRL figure; likely a segment/memo line rather "
                 "than a consolidated claim. Flagged for review instead of DISCREPANCY. " + d.get("explanation", "")
             )
+        elif (
+            d["verdict"] == "DISCREPANCY"
+            and str(d.get("ticker", "")).upper() == "COST"
+            and d.get("metric") in {"revenue", "gross_margin_pct"}
+            and ("net sales" in quote_low or "gross margin" in quote_low)
+        ):
+            d["original_verdict"] = d["verdict"]
+            d["verdict"] = "SEGMENT_OR_SCOPE_UNMAPPED"
+            d["explanation"] = (
+                "Scope difference: Costco's slide reports merchandise Net Sales / merchandise Gross Margin "
+                "(excluding membership fees), whereas SEC XBRL consolidated RevenueFromContractWithCustomerExcludingAssessedTax "
+                "includes membership fees. Flagged for scope review rather than a filing discrepancy. " + d.get("explanation", "")
+            )
         out.append(d)
     return out
 
@@ -229,6 +243,7 @@ def _summary_from_dicts(claims: List[Dict[str, Any]]) -> Dict[str, int]:
         "verified_non_gaap_reconciled": sum(1 for c in claims if c["verdict"] == "VERIFIED_NON_GAAP_RECONCILED"),
         "discrepancies": sum(1 for c in claims if c["verdict"] in {"DISCREPANCY", "NON_GAAP_UNRECONCILED_GAP"}),
         "scope_review": sum(1 for c in claims if c["verdict"] == "SEGMENT_OR_SCOPE_UNMAPPED"),
+        "preliminary": sum(1 for c in claims if c["verdict"] == "PRELIMINARY_AWAITING_FILING"),
         "unverifiable": sum(1 for c in claims if c["verdict"] in {"UNVERIFIABLE", "NOT_APPLICABLE_FOR_SECTOR"}),
     }
 
@@ -562,7 +577,9 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
         metrics.append(row)
     resolved = sum(1 for m in metrics if m["value"] is not None)
     prior_resolved = sum(1 for m in metrics if m["prior_year"]["value"] is not None)
+    newer_8k = eng.get_newer_8k_release(t)
     return {
+        "newer_8k_release": newer_8k,
         "kind": "live_edgar",
         "source": "SEC EDGAR XBRL companyfacts (data.sec.gov)",
         "ticker": info["ticker"],
@@ -730,10 +747,35 @@ def uploaded_report(name: str) -> FileResponse:
     return FileResponse(p, media_type="text/html")
 
 
+@app.get("/api/reports/upload/{report_id}/json")
+def uploaded_report_json(report_id: str) -> JSONResponse:
+    safe = re.sub(r"[^A-Za-z0-9_.\-]", "", report_id)
+    p = UPLOADS / f"{safe}.json"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail=f"No uploaded audit report for {report_id!r}")
+    return JSONResponse(json.loads(p.read_text(encoding="utf-8")))
+
+
+@app.get("/api/reports/upload/{report_id}/csv")
+def uploaded_report_csv(report_id: str) -> Response:
+    safe = re.sub(r"[^A-Za-z0-9_.\-]", "", report_id)
+    p = UPLOADS / f"{safe}.json"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail=f"No uploaded audit report for {report_id!r}")
+    rep = json.loads(p.read_text(encoding="utf-8"))
+    fname = f"filinglens_{safe.lower()}_audit.csv"
+    return Response(
+        build_report_csv(rep),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
 @app.post("/api/audit")
 async def audit(
     ticker: str = Form(...),
     mode: str = Form("deterministic"),
+    confirm_mismatch: bool = Form(False),
     file: Optional[UploadFile] = File(None),
 ) -> JSONResponse:
     t = re.sub(r"[^A-Z0-9.\-]", "", ticker.upper().strip())
@@ -769,6 +811,17 @@ async def audit(
             "kind": "preloaded", "ticker": t, "report": rep, "html_url": f"/decks/{known}",
             "note": "Uploaded PDF SHA-256 matches a pre-loaded curated audited deck.",
         })
+
+    # P0-2: Deterministic issuer identity mismatch check before publishing any report
+    if not confirm_mismatch:
+        mismatch = check_issuer_mismatch(
+            pdf_path,
+            requested_ticker=t,
+            requested_entity=info["title"],
+            ticker_map=engine()._load_ticker_map(),
+        )
+        if mismatch is not None:
+            return JSONResponse(status_code=422, content=mismatch)
 
     nem = nemotron_status()
     notes: List[str] = []
@@ -822,9 +875,20 @@ async def audit(
         body = {k: v for k, v in report.items() if k != "evidence_sha256"}
         report["evidence_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         report["document"]["uploaded_file_name"] = file.filename
+        report_id = f"{t}_{digest[:12]}"
+        claims_verified = int(report["summary"].get("verified_gaap", 0)) + int(report["summary"].get("verified_non_gaap_reconciled", 0))
+        claims_needs_review = int(report["summary"].get("discrepancies", 0)) + int(report["summary"].get("scope_review", 0)) + int(report["summary"].get("unverifiable", 0))
+        report["upload_report_id"] = report_id
+        report["newer_8k_release"] = engine().get_newer_8k_release(t)
         report["extraction"] = {
             "mode": extraction_mode,
             "pages": n_pages,
+            "pages_total": ext.get("pages_total", n_pages),
+            "pages_with_text": ext.get("pages_with_text", 0),
+            "candidate_metrics_found": ext.get("candidate_metrics_found", 0),
+            "claims_verified": claims_verified,
+            "claims_needs_review": claims_needs_review,
+            "claims_preliminary": int(report["summary"].get("preliminary", 0)),
             "text_layer_chars": ext["text_chars"],
             "bridges_detected": len(bridges),
             "notes": notes,
@@ -832,7 +896,7 @@ async def audit(
 
         pages_of_interest = sorted({c["slide_number"] for c in claim_dicts if c.get("slide_number")})[:3] or [1]
         previews = _render_pages(pdf_path, tdp, [p for p in pages_of_interest if 1 <= p <= max(n_pages, 1)])
-        html_name = f"{t}_{digest[:12]}.html"
+        html_name = f"{report_id}.html"
         render_html_report(
             report,
             slide_previews=[
@@ -846,12 +910,16 @@ async def audit(
             html_txt = html_txt.replace('<img src="" ', f'<img src="{p["data_uri"]}" ', 1)
         (UPLOADS / html_name).write_text(html_txt, encoding="utf-8")
 
+    (UPLOADS / f"{report_id}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (UPLOADS / f"{t}_latest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return JSONResponse({
         "kind": "upload",
         "ticker": t,
+        "report_id": report_id,
         "report": report,
         "html_url": f"/uploads/{html_name}",
+        "json_url": f"/api/reports/upload/{report_id}/json",
+        "csv_url": f"/api/reports/upload/{report_id}/csv",
         "page_previews": previews,
         "notes": notes,
         "elapsed_sec": round(time.time() - started, 2),

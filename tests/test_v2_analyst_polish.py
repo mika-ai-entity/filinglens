@@ -136,7 +136,7 @@ def test_single_export_csv_button_per_report() -> None:
     for f in list(REPORTS.glob("*_audit_report.html")):
         assert f.read_text(encoding="utf-8").count(">Export CSV<") == 1, f.name
     dash = (ROOT / "filinglens" / "static" / "index.html").read_text(encoding="utf-8")
-    assert dash.count("Export CSV") == 1  # only the live ticker lookup view button
+    assert dash.count("Export CSV") == 2  # one in live ticker lookup, one in uploaded PDF report (mutually exclusive)
 
 
 def test_lightbox_image_has_no_placeholder_src() -> None:

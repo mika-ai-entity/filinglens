@@ -29,7 +29,7 @@ def test_index_dashboard() -> None:
     r = client.get("/")
     assert r.status_code == 200
     assert "FilingLens" in r.text
-    assert "Run Audit" in r.text
+    assert "Run Live SEC Lookup" in r.text and "Upload & Audit PDF Deck" in r.text
     assert "/api/audit" in r.text
 
 

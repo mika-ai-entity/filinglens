@@ -128,6 +128,7 @@ def _verdict_badge(verdict: str) -> str:
         "DISCREPANCY": ("#991b1b", "#fee2e2", "DISCREPANCY"),
         "SEGMENT_OR_SCOPE_UNMAPPED": ("#854d0e", "#fef9c3", "SEGMENT / SCOPE REVIEW"),
         "NOT_APPLICABLE_FOR_SECTOR": ("#475569", "#f1f5f9", "N/A FOR SECTOR"),
+        "PRELIMINARY_AWAITING_FILING": ("#1d4ed8", "#dbeafe", "PRELIMINARY (8-K / AWAITING 10-K)"),
         "UNVERIFIABLE": ("#6b7280", "#f3f4f6", "UNVERIFIABLE"),
     }
     fg, bg, label = palette.get(verdict, ("#334155", "#f1f5f9", verdict))
@@ -224,37 +225,63 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
             extra = " (includes " + " + ".join(parts) + ")"
         elif derived_ytd:
             extra = f" (includes {derived_ytd} YTD-differenced quarterly cash-flow derivation{'s' if derived_ytd != 1 else ''})"
-        bullets.append({
-            "kind": "green",
-            "title": "SEC XBRL Tie-Out",
-            "text": f"{gaap_ok} GAAP claim{'s' if gaap_ok != 1 else ''} tie cleanly to live SEC EDGAR XBRL with 0 discrepancies{extra}.",
-        })
-    else:
+        prelim_cnt = int(summ.get("preliminary", 0))
+        if gaap_ok == 0 and prelim_cnt > 0:
+            bullets.append({
+                "kind": "blue",
+                "title": "Awaiting SEC XBRL Filing",
+                "text": f"{prelim_cnt} extracted claim{'s' if prelim_cnt != 1 else ''} cover a fiscal period newer than the latest filed 10-Q/10-K (preliminary 8-K release; no XBRL tie-out available yet).",
+            })
+        else:
+            bullets.append({
+                "kind": "green",
+                "title": "SEC XBRL Tie-Out",
+                "text": f"{gaap_ok} GAAP claim{'s' if gaap_ok != 1 else ''} tie cleanly to live SEC EDGAR XBRL with 0 discrepancies{extra}.",
+            })
+    elif str(report.get("entity", {}).get("ticker", "")).upper() == "STRESS":
         bullets.append({
             "kind": "neutral",
             "title": "Synthetic Calibration Benchmark",
             "text": "Standalone chart-scale calibration test verifying truncated-axis detection (not an SEC filer).",
         })
+    else:
+        ext = report.get("extraction") or {}
+        bullets.append({
+            "kind": "red",
+            "title": "INCOMPLETE / NOT AUDITED — 0 Claims Extracted",
+            "text": (
+                f"No verifiable financial claims were extracted ({ext.get('pages_with_text', '?')}/{ext.get('pages_total', ext.get('pages', '?'))} "
+                f"pages with text, {ext.get('candidate_metrics_found', 0)} candidate metric labels found). "
+                "Do not interpret 0 discrepancies as clean verification."
+            ),
+        })
 
-    # 3. Non-GAAP Reg G reconciliation bullet
+    # 3. Non-GAAP reconciliation / Preliminary 8-K bullet
     ng_ok = int(summ.get("verified_non_gaap_reconciled", 0))
+    prelim = int(summ.get("preliminary", 0))
     ng_claims = [c for c in claims if c.get("basis", "").lower() == "non-gaap"]
-    if ng_ok > 0:
+    if prelim > 0:
+        bullets.append({
+            "kind": "blue",
+            "title": "Preliminary 8-K / Awaiting 10-K",
+            "text": f"{prelim} claim{'s' if prelim != 1 else ''} cover a fiscal period newer than the latest filed 10-Q/10-K XBRL and are tagged PRELIMINARY pending SEC filing.",
+        })
+    elif ng_ok > 0:
         ng_names = sorted({humanize_metric(c["metric"]) for c in ng_claims})
         prom_ok = all(c.get("reg_g_gaap_prominent", True) for c in ng_claims)
-        prom_txt = "GAAP presented with equal or greater prominence (Reg G compliant)." if prom_ok else "Reg G prominence warning flagged on one or more slides."
+        prom_txt = "Reconciliation tied out; GAAP anchor verified with equal or greater prominence." if prom_ok else "Prominence warning flagged on one or more slides."
         bullets.append({
             "kind": "blue" if prom_ok else "amber",
-            "title": "Reg G Non-GAAP Bridges",
+            "title": "Non-GAAP Reconciliations",
             "text": f"{ng_ok} Non-GAAP claim{'s' if ng_ok != 1 else ''} ({', '.join(ng_names[:3])}) reconciled to appendix GAAP bridges. {prom_txt}",
         })
     elif total_claims > 0:
         bullets.append({
             "kind": "neutral",
             "title": "Reporting Basis",
-            "text": "All audited claims in this deck are reported on a GAAP basis; no Non-GAAP Reg G adjustments required.",
+            "text": "All audited claims in this deck are reported on a GAAP basis; no Non-GAAP bridge adjustments required.",
         })
-    else:
+    elif str(report.get("entity", {}).get("ticker", "")).upper() == "STRESS":
         bullets.append({
             "kind": "amber",
             "title": "Calibration Reference",
@@ -341,6 +368,7 @@ def build_json_evidence_report(
         "verified_gaap": sum(1 for c in claims if c.verdict in {"VERIFIED_GAAP", "VERIFIED_GAAP_ROUNDED"}),
         "verified_non_gaap_reconciled": sum(1 for c in claims if c.verdict == "VERIFIED_NON_GAAP_RECONCILED"),
         "discrepancies": sum(1 for c in claims if c.verdict in {"DISCREPANCY", "NON_GAAP_UNRECONCILED_GAP"}),
+        "preliminary": sum(1 for c in claims if c.verdict == "PRELIMINARY_AWAITING_FILING"),
         "not_applicable_for_sector": sum(1 for c in claims if c.verdict == "NOT_APPLICABLE_FOR_SECTOR"),
         "charts_audited": len(chart_audits),
         "chart_honest": sum(1 for a in chart_audits if a.status == "HONEST_SCALE"),
@@ -698,7 +726,7 @@ def render_html_report(
       </div>
       <div class="kpi">
         <div class="kpi-label">Discrepancies</div>
-        <div class="kpi-num {'kpi-red' if summ['discrepancies'] else 'kpi-green'}">{summ['discrepancies']}</div>
+        <div class="kpi-num {'kpi-amber' if (summ.get('total_claims', 0) == 0 and str(ent.get('ticker', '')).upper() != 'STRESS') else ('kpi-red' if summ['discrepancies'] else 'kpi-green')}">{'N/A' if (summ.get('total_claims', 0) == 0 and str(ent.get('ticker', '')).upper() != 'STRESS') else summ['discrepancies']}</div>
       </div>
     </div>
 
@@ -730,7 +758,7 @@ def render_html_report(
               </tr>
             </thead>
             <tbody>
-              {''.join(claim_rows_html) if claim_rows_html else '<tr><td colspan="8" class="muted">No issuer claims in this standalone chart-scale calibration report.</td></tr>'}
+              {''.join(claim_rows_html) if claim_rows_html else ('<tr><td colspan="8" class="muted">No issuer claims in this standalone chart-scale calibration report.</td></tr>' if str(ent.get('ticker', '')).upper() == 'STRESS' else '<tr><td colspan="8" style="color:#991b1b;font-weight:600;background:#fef2f2;padding:14px;">INCOMPLETE / NOT AUDITED — 0 Claims Extracted. No verifiable financial claims could be extracted from this PDF; do not treat 0 discrepancies as clean verification.</td></tr>')}
             </tbody>
           </table></div>
         </div>

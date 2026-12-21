@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "aba4257a3db0d50b9aded6ea50ad4ff30c84762a1ea7ab4a8c1376d845e52389",
+  "evidence_sha256": "b178671ad33ed5774a0608812460bf168840aeea438a2fb764165ceaed60af83",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "AAPL",
@@ -30,6 +30,7 @@
     "verified_gaap": 17,
     "verified_non_gaap_reconciled": 0,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 0,
     "chart_honest": 0,

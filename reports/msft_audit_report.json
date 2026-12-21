@@ -1,5 +1,5 @@
 {
-  "evidence_sha256": "3e8ae9e01735fc0b334f18c772f8e28d48a6ceffb8ebe7876961656a93922eff",
+  "evidence_sha256": "6b5b2222e7b4d78bf195184e24c9ce1462c0954e7b45358fc51471510e735509",
   "schema_version": "filinglens.v1",
   "entity": {
     "ticker": "MSFT",
@@ -31,6 +31,7 @@
     "verified_gaap": 13,
     "verified_non_gaap_reconciled": 3,
     "discrepancies": 0,
+    "preliminary": 0,
     "not_applicable_for_sector": 0,
     "charts_audited": 2,
     "chart_honest": 2,
@@ -419,7 +420,7 @@
         }
       ],
       "source_quote": "Slide 6 - Free cash flow was $18.6 billion (cash flow from operations $58.0 billion shown alongside)",
-      "explanation": "Reconciled to Slide 6 bridge: GAAP Operating Cash Flow $58,000.0M \u2212 Additions to property and equipment (Capex) $39,367.0M = $18,600.0M (GAAP Operating Cash Flow verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 6 bridge: GAAP Operating Cash Flow $58,000.0M \u2212 Additions to property and equipment (Capex) $39,367.0M = $18,600.0M (GAAP Operating Cash Flow verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "MSFT-Q1-16",
@@ -452,7 +453,7 @@
         }
       ],
       "source_quote": "Earnings release - Net income ... was $36.4 billion ... on a non-GAAP basis (excludes impact from investments in OpenAI)",
-      "explanation": "Reconciled to Slide 4 bridge: GAAP $36,629.0M \u2212 Impact from investments in OpenAI (net gains excluded) $207.0M = $36,422.0M (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 4 bridge: GAAP $36,629.0M \u2212 Impact from investments in OpenAI (net gains excluded) $207.0M = $36,422.0M (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     },
     {
       "claim_id": "MSFT-Q1-17",
@@ -485,7 +486,7 @@
         }
       ],
       "source_quote": "Earnings release - Diluted earnings per share ... was $4.89 ... on a non-GAAP basis",
-      "explanation": "Reconciled to Slide 4 bridge: GAAP $4.92 \u2212 Impact from investments in OpenAI (net gains excluded) $0.03 = $4.89 (GAAP verified vs SEC XBRL). GAAP presented with equal/greater prominence (Reg G compliant)."
+      "explanation": "Reconciled to Slide 4 bridge: GAAP $4.92 \u2212 Impact from investments in OpenAI (net gains excluded) $0.03 = $4.89 (GAAP verified vs SEC XBRL). Reconciliation tied out; GAAP anchor verified with equal/greater prominence."
     }
   ],
   "chart_audits": [
