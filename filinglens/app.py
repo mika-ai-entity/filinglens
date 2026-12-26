@@ -504,7 +504,7 @@ def live_edgar_snapshot(ticker: str, period: str = "latest") -> Dict[str, Any]:
     try:
         info = eng.resolve_ticker(t)
     except KeyError:
-        raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR company_tickers.json")
+        raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR — try a US-listed ticker (e.g., AAPL, NVDA, COST) or search by company name.")
     try:
         available_periods = eng.get_available_latest_periods(t)
         fy, fp = eng.get_latest_reported_period(t, prefer=prefer)
@@ -667,6 +667,11 @@ def build_edgar_csv(snap: Dict[str, Any]) -> str:
     return buf.getvalue()
 
 
+@app.get("/api/tickers/search")
+def search_tickers_api(q: str = Query("", min_length=1, max_length=60), limit: int = Query(8, ge=1, le=20)) -> JSONResponse:
+    return JSONResponse({"query": q, "results": engine().search_tickers(q, limit=limit)})
+
+
 @app.get("/api/edgar/{ticker}")
 def edgar_snapshot(ticker: str, period: str = Query("latest")) -> JSONResponse:
     """Live any-ticker SEC EDGAR XBRL snapshot (latest 10-Q/10-K or annual 10-K, sector-native GAAP metrics)."""
@@ -785,7 +790,7 @@ async def audit(
     try:
         info = engine().resolve_ticker(t)
     except KeyError:
-        raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR company_tickers.json")
+        raise HTTPException(status_code=404, detail=f"Ticker {t} not found in SEC EDGAR — try a US-listed ticker (e.g., AAPL, NVDA, COST) or search by company name.")
 
     if file is None or not file.filename:
         if t in PRELOADED:
@@ -851,9 +856,9 @@ async def audit(
         if extraction_mode != "nemotron_vl":
             claims, bridges = ext["claims"], ext["bridges"]
             if not ext["has_text_layer"]:
-                notes.append("PDF has no text layer (image-only slides). Deterministic text extraction found no claims; enable Nemotron-3.5-Super-VL mode to extract claims from slide images.")
+                notes.append(f"No selectable text layer found (0/{ext.get('pages_total', n_pages)} pages). This appears to be an image-only or scanned PDF — upload a text-based earnings release/deck or run OCR first.")
             elif not claims:
-                notes.append("Text layer present but no consolidated financial table rows with period column headers (e.g., 'Q3 2026') were detected.")
+                notes.append(f"Text layer detected ({ext.get('pages_with_text', 0)}/{ext.get('pages_total', n_pages)} pages), but no verifiable financial claims were found (for example, a cover page, agenda, or narrative-only excerpt). Upload the complete earnings deck or release.")
 
         results = RegGDeckAuditor(engine()).audit_deck(claims, bridges) if claims else []
         claim_dicts = _scope_filter(results)
@@ -885,6 +890,9 @@ async def audit(
             "pages": n_pages,
             "pages_total": ext.get("pages_total", n_pages),
             "pages_with_text": ext.get("pages_with_text", 0),
+            "pages_with_claims": ext.get("pages_with_claims", []),
+            "pages_with_claims_count": ext.get("pages_with_claims_count", 0),
+            "pages_unexamined_count": ext.get("pages_unexamined_count", 0),
             "candidate_metrics_found": ext.get("candidate_metrics_found", 0),
             "claims_verified": claims_verified,
             "claims_needs_review": claims_needs_review,

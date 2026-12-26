@@ -168,17 +168,11 @@
       <div class="logo">FL</div>
       <div>
         <h1>FilingLens</h1>
-        <div class="tagline">Cross-check earnings deck claims against live SEC EDGAR XBRL · Reg G Non-GAAP bridges · Chart Scale Audit</div>
+        <div class="tagline">Check earnings slides against live SEC filings — see what matches, what doesn't, and what's unverified</div>
       </div>
     </div>
     <div class="health" id="health"><span class="chip"><span class="dot on"></span>SEC EDGAR Live</span></div>
   </header>
-
-  <h2 class="sec">
-    <span>Pre-audited S&amp;P 500 earnings decks (8 filers)</span>
-    <span class="score-link"><a href="/scorecard">Open 8-filer benchmark scorecard &#8599;</a></span>
-  </h2>
-  <div class="decks" id="decks" aria-busy="true"><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div></div>
 
   <h2 class="sec">Live SEC ticker lookup &amp; earnings PDF auditor</h2>
   <div class="panel">
@@ -186,15 +180,16 @@
       <div class="runner-split">
         <div class="runner-box active-mode" id="lookupBox">
           <div class="runner-box-title">1. Live SEC Ticker Lookup</div>
-          <label for="ticker">US Public Ticker</label>
-          <input type="text" id="ticker" name="ticker" placeholder="e.g. COST, ADBE, GS, AMD" value="COST" />
+          <label for="ticker">US Public Ticker or Company Name</label>
+          <input type="text" id="ticker" name="ticker" list="tickerSuggestions" autocomplete="off" placeholder="e.g. COST, Costco, ADBE, NVIDIA" value="COST" />
+          <datalist id="tickerSuggestions"></datalist>
         </div>
         <div class="runner-box" id="uploadBox">
           <div class="runner-box-title">2. Upload &amp; Audit PDF Deck (Optional)</div>
           <label for="pdf">Attach issuer earnings PDF (auto-clears when ticker changes)</label>
           <input type="file" id="pdf" name="file" accept="application/pdf" />
           <div class="file-chip" id="pdfChip"><span id="pdfChipLabel"></span><button type="button" id="pdfRemoveBtn" title="Remove selected PDF" aria-label="Remove selected PDF">&times;</button></div>
-          <div class="privacy-note">Chart screenshot tool runs 100% locally in your browser. Uploaded PDFs are processed ephemerally on the server for this report; do not upload confidential material.</div>
+          <div class="privacy-note">Uploaded PDFs are processed ephemerally on the server; generated report HTML/JSON and slide previews are saved under an unguessable report URL — do not upload confidential or non-public material. Chart tool runs 100% locally in your browser.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch">
           <div id="modeWrap" style="display:none">
@@ -233,6 +228,12 @@
       <iframe id="viewer" title="FilingLens audit report"></iframe>
     </div>
   </div>
+
+  <h2 class="sec">
+    <span>Pre-audited S&amp;P 500 earnings decks (8 filers)</span>
+    <span class="score-link"><a href="/scorecard">Open 8-filer benchmark scorecard &#8599;</a></span>
+  </h2>
+  <div class="decks" id="decks" aria-busy="true"><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel skel-line w40"></div><div class="skel skel-line w80"></div><div class="skel skel-line w65"></div><div class="skel-pills"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div></div></div>
 
   <h2 class="sec">Chart Scale Audit — Measure any chart screenshot (Canvas Tool)</h2>
   <div class="panel">
@@ -273,6 +274,7 @@
             <div><div class="lf-bars" id="inspBars"></div><div class="lf-barlbl" id="inspBarLbl"></div></div>
           </div>
           <div class="muted" id="inspNote" style="font-size:12px"></div>
+          <div><button type="button" class="btn-sm" id="inspCopyBtn">Copy Measurement</button></div>
         </div>
       </div>
     </div>
@@ -305,6 +307,7 @@ const METRIC_LABELS = {
   operating_cash_flow: "Operating Cash Flow",
   capex: "Capital Expenditures",
   free_cash_flow: "Free Cash Flow",
+  adjusted_free_cash_flow: "Adjusted Free Cash Flow",
   share_repurchases: "Share Repurchases",
   dividends_paid: "Dividends Paid",
 };
@@ -421,7 +424,8 @@ function selectDeck(key) {
 
 function renderLive(res) {
   const r = res.report, s = r.summary, ext = r.extraction || {};
-  const rows = r.claims.map(c => '<tr>' +
+  const isException = (v) => v === "DISCREPANCY" || v === "NON_GAAP_UNRECONCILED_GAP" || v === "SCOPE_REVIEW" || v === "UNVERIFIABLE";
+  const rows = r.claims.map(c => '<tr data-verdict-group="' + (isException(c.verdict) ? 'exc' : 'ok') + '">' +
       '<td><strong>' + esc(c.claim_id) + '</strong><br/><span class="muted">Page ' + esc(c.slide_number) + '</span></td>' +
       '<td><strong>' + esc(humanMetric(c.metric)) + '</strong><br/><span class="muted">FY' + String(c.fiscal_year).slice(-2) + ' ' + esc(c.fiscal_period) + ' · ' + esc(c.basis) + '</span></td>' +
       '<td class="num">' + esc(c.claimed_raw) + '</td>' +
@@ -470,17 +474,24 @@ function renderLive(res) {
       thirdKpi +
       '<div class="kpi"><div class="l">Discrepancies</div><div class="v" style="color:' + discColor + '">' + discVal + '</div></div>' +
       '<div class="kpi"><div class="l">Scope Review</div><div class="v" style="color:var(--amber)">' + (s.scope_review ?? 0) + '</div></div>' +
+      '<div class="kpi"><div class="l">Charts Checked</div><div class="v" style="color:var(--muted);font-size:18px">' + ((s.charts_audited || 0) > 0 ? (s.chart_honest + '/' + s.charts_audited) : 'Not checked') + '</div></div>' +
     '</div>' +
+    (ext.pages_total ? '<div class="cov-chips" style="margin-bottom:12px">' +
+      '<span class="cov-chip">Document coverage: ' + esc(ext.pages_with_claims_count ?? 0) + '/' + esc(ext.pages_total) + ' pages with extracted claims</span>' +
+      '<span class="cov-chip">Pages with text: ' + esc(ext.pages_with_text ?? 0) + '/' + esc(ext.pages_total) + '</span>' +
+      '<span class="cov-chip">Bridges detected: ' + esc(ext.bridges_detected ?? 0) + '</span>' +
+    '</div>' : '') +
     '<div class="panel">' +
       '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center">' +
         '<div><strong>' + esc(r.entity.entity_name) + ' (' + esc(r.entity.ticker) + ')</strong> · <span class="muted">' + esc(r.document.title) + '</span><br/>' +
         '<span class="muted" style="font-size:12px">CIK ' + esc(r.entity.cik) + (res.elapsed_sec !== undefined ? ' · ' + esc(res.elapsed_sec) + 's' : '') + '</span></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn-sm" id="copyLiveBriefBtn">Copy Executive Brief</button>' +
           '<a class="btn-sm" href="' + esc(csvUrl) + '" download>Export CSV &#8595;</a>' +
           '<a class="btn-sm" href="' + esc(jsonUrl) + '" target="_blank" rel="noopener">JSON &#8599;</a>' +
         '</div>' +
       '</div>' +
-      (r.claims.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted — see coverage banner above.</div>') +
+      (r.claims.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn-sm active" data-cl-filter="all">All (' + r.claims.length + ')</button><button type="button" class="btn-sm" data-cl-filter="exc">Exceptions &amp; Review (' + r.claims.filter(c => isException(c.verdict)).length + ')</button><button type="button" class="btn-sm" data-cl-filter="ok">Verified / Preliminary</button></div><div style="overflow-x:auto"><table id="liveClaimsTbl"><thead><tr><th>Claim</th><th>Metric / Period</th><th style="text-align:right">Claimed</th><th style="text-align:right">SEC XBRL</th><th style="text-align:right">Delta</th><th>Verdict</th><th>SEC Filing</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No claims extracted — see coverage banner above.</div>') +
       (prev ? '<div class="previews">' + prev + '</div>' : '') +
     '</div>';
   $("viewerSection").style.display = "block";
@@ -488,6 +499,30 @@ function renderLive(res) {
   $("openHtml").href = res.html_url;
   $("openJson").href = jsonUrl;
   $("viewer").src = res.html_url;
+  const briefBtn = $("copyLiveBriefBtn");
+  if (briefBtn) {
+    briefBtn.addEventListener("click", () => {
+      const brief = [
+        r.entity.entity_name + " (" + r.entity.ticker + ") — " + r.document.title,
+        "Claims extracted: " + s.total_claims + " (Verified GAAP: " + s.verified_gaap + ", Non-GAAP Reconciled: " + s.verified_non_gaap_reconciled + ", Scope Review: " + (s.scope_review ?? 0) + ", Discrepancies: " + (s.total_claims === 0 ? "N/A" : s.discrepancies) + ", Preliminary: " + (s.preliminary ?? 0) + ")",
+        "Document coverage: " + (ext.pages_with_claims_count ?? 0) + "/" + (ext.pages_total ?? "?") + " pages had extracted claims; Charts: " + ((s.charts_audited || 0) > 0 ? (s.chart_honest + "/" + s.charts_audited + " honest") : "Not checked"),
+        "Report: " + window.location.origin + res.html_url
+      ].join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(brief).then(() => { briefBtn.textContent = "Copied!"; setTimeout(() => { briefBtn.textContent = "Copy Executive Brief"; }, 1800); });
+      }
+    });
+  }
+  document.querySelectorAll("[data-cl-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-cl-filter");
+      document.querySelectorAll("[data-cl-filter]").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#liveClaimsTbl tbody tr").forEach(tr => {
+        const grp = tr.getAttribute("data-verdict-group");
+        tr.style.display = (mode === "all" || mode === grp) ? "" : "none";
+      });
+    });
+  });
 }
 
 function fmtEdgar(m) {
@@ -648,9 +683,22 @@ function clearSelectedPdf() {
 }
 $("pdf").addEventListener("change", () => { clearRunnerError(); syncPdfUi(); });
 $("pdfRemoveBtn").addEventListener("click", () => { clearSelectedPdf(); clearRunnerError(); });
+let _tSearchTimer = null;
 $("ticker").addEventListener("input", () => {
   if ($("pdf").files && $("pdf").files.length) clearSelectedPdf();
   clearRunnerError();
+  const q = $("ticker").value.trim();
+  clearTimeout(_tSearchTimer);
+  if (q.length < 2) return;
+  _tSearchTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/tickers/search?q=" + encodeURIComponent(q) + "&limit=8");
+      if (!r.ok) return;
+      const d = await r.json();
+      const dl = $("tickerSuggestions");
+      if (dl) dl.innerHTML = (d.results || []).map(x => '<option value="' + esc(x.ticker) + '">' + esc(x.ticker + " — " + x.title) + '</option>').join("");
+    } catch (_) {}
+  }, 180);
 });
 
 async function runAuditSubmit(confirmMismatch) {
@@ -791,7 +839,22 @@ function inspCompute() {
       $("inspLF").textContent = "∞";
       verdict.textContent = "VISUAL DISCREPANCY (Equal Values, Unequal Bars)";
       verdict.style.color = "#991b1b"; verdict.style.background = "#fee2e2";
-      $("inspFormula").textContent = "data change = 0.0% (" + a.v + " vs " + b.v + ")   ·   bar height diff = " + (relDiff * 100).toFixed(1) + "% (" + a.px.toFixed(0) + "px vs " + b.px.toFixed(0) + "px)";
+      const copyBtn = $("inspCopyBtn");
+  if (copyBtn && !copyBtn.dataset.wired) {
+    copyBtn.dataset.wired = "1";
+    copyBtn.addEventListener("click", () => {
+      const txt = [
+        "FilingLens Chart Scale Audit — " + ($("inspSource").textContent || "Uploaded chart"),
+        "Result: " + $("inspLF").textContent + " (" + $("inspVerdict").textContent + ")",
+        $("inspFormula").textContent,
+        $("inspNote").textContent
+      ].filter(Boolean).join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => { copyBtn.textContent = "Copied!"; setTimeout(() => { copyBtn.textContent = "Copy Measurement"; }, 1800); });
+      }
+    });
+  }
+  $("inspFormula").textContent = "data change = 0.0% (" + a.v + " vs " + b.v + ")   ·   bar height diff = " + (relDiff * 100).toFixed(1) + "% (" + a.px.toFixed(0) + "px vs " + b.px.toFixed(0) + "px)";
       $("inspNote").textContent = "Stated values are equal (" + a.v + "), yet measured bar heights differ by " + (relDiff * 100).toFixed(1) + "% (> 5% threshold).";
     } else {
       $("inspLF").textContent = "1.00x";

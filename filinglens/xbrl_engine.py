@@ -129,10 +129,11 @@ DERIVED_RATIO_METRICS = {
 # disclosed on the deck; e.g., Tesla Q3 2026 Update footnote 2).
 DERIVED_DIFFERENCE_METRICS = {
     "free_cash_flow": ("operating_cash_flow", "capex"),
+    "adjusted_free_cash_flow": ("operating_cash_flow", "capex"),
 }
 # Non-GAAP measures whose Reg G bridge starts from GAAP net income: resolve the GAAP anchor.
 METRIC_ALIASES = {"adjusted_ebitda": "net_income"}
-CASH_FLOW_METRICS = {"operating_cash_flow", "capex", "free_cash_flow", "dividends_paid", "share_repurchases"}
+CASH_FLOW_METRICS = {"operating_cash_flow", "capex", "free_cash_flow", "adjusted_free_cash_flow", "dividends_paid", "share_repurchases"}
 BANK_NON_APPLICABLE_METRICS = {
     "gross_profit",
     "gross_margin_pct",
@@ -400,8 +401,32 @@ class SECEdgarXBRLEngine:
             alt = t.replace(".", "-") if "." in t else t.replace("-", ".")
             if alt in tmap:
                 return tmap[alt]
-            raise KeyError(f"Ticker {ticker!r} not found in SEC company_tickers.json")
+            raise KeyError(f"Ticker {ticker!r} not found in SEC EDGAR registry")
         return tmap[t]
+
+    def search_tickers(self, query: str, limit: int = 8) -> List[Dict[str, str]]:
+        """Search SEC EDGAR issuers by ticker prefix or company name substring."""
+        q = (query or "").strip().lower()
+        if not q:
+            return []
+        tmap = self._load_ticker_map()
+        exact: List[Dict[str, str]] = []
+        prefix: List[Dict[str, str]] = []
+        substr: List[Dict[str, str]] = []
+        for tkr, info in tmap.items():
+            tl = tkr.lower()
+            title = str(info.get("title", ""))
+            title_l = title.lower()
+            item = {"ticker": tkr, "title": title, "cik10": str(info.get("cik10", ""))}
+            if tl == q:
+                exact.append(item)
+            elif tl.startswith(q) or title_l.startswith(q):
+                prefix.append(item)
+            elif q in title_l:
+                substr.append(item)
+        prefix.sort(key=lambda x: (len(x["ticker"]), x["ticker"]))
+        substr.sort(key=lambda x: (len(x["title"]), x["ticker"]))
+        return (exact + prefix + substr)[:limit]
 
     def get_companyfacts(self, ticker: str, force_refresh: bool = False) -> Dict[str, Any]:
         info = self.resolve_ticker(ticker)

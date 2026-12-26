@@ -7,6 +7,8 @@ Never falsely flags compliant Non-GAAP slides as DISCREPANCY due to small footno
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -89,37 +91,71 @@ class RegGDeckAuditor:
         self.xbrl = xbrl_engine
 
     @staticmethod
+    def _displayed_half_ulp(
+        claimed_raw: Optional[str],
+        unit: str,
+        rounding_scale: Optional[str],
+    ) -> Optional[float]:
+        """Compute half of the last displayed unit (source precision) from claimed_raw."""
+        if not claimed_raw:
+            return None
+        s = str(claimed_raw).strip()
+        m = re.search(r"(\d[\d,]*)(?:\.(\d+))?\s*([BMK%]?)", s, re.I)
+        if not m:
+            return None
+        dec = len(m.group(2)) if m.group(2) else 0
+        suf = (m.group(3) or "").upper()
+        mult = 1.0
+        if unit not in {"pct", "USD/shares"}:
+            if suf == "B" or (not suf and rounding_scale == "billions"):
+                mult = 1e9
+            elif suf == "M" or (not suf and rounding_scale == "millions"):
+                mult = 1e6
+            elif suf == "K":
+                mult = 1e3
+        return 0.5 * (10.0 ** (-dec)) * mult
+
+    @staticmethod
     def _within_rounding(
         claimed: float,
         xbrl_val: float,
         unit: str,
         rounding_scale: Optional[str],
+        claimed_raw: Optional[str] = None,
     ) -> Tuple[bool, bool]:
+        diff = abs(claimed - xbrl_val)
+        half_ulp = RegGDeckAuditor._displayed_half_ulp(claimed_raw, unit, rounding_scale)
+
         if unit == "pct":
-            diff = abs(claimed - xbrl_val)
-            if diff <= 0.05:
+            if diff <= 0.055:
                 return True, True
-            if diff <= 0.15:
+            tol = max(half_ulp * 1.15, 0.06) if half_ulp is not None else 0.10
+            if diff <= tol:
                 return False, True
             return False, False
 
         if unit == "USD/shares":
-            diff = abs(claimed - xbrl_val)
-            if diff <= 0.015:
+            if diff <= 0.006:
                 return True, True
-            if diff <= 0.05:
+            tol = max(half_ulp * 1.25, 0.011) if half_ulp is not None else 0.015
+            if diff <= tol:
                 return False, True
             return False, False
 
         denom = max(abs(xbrl_val), 1.0)
-        rel = abs(claimed - xbrl_val) / denom
+        rel = diff / denom
         if rel <= 0.0005:
             return True, True
-        if rounding_scale == "billions" and abs(claimed - xbrl_val) <= 0.55e9:
+        if half_ulp is not None:
+            # Honor true displayed precision (half of last displayed digit + tiny float/rounding slack)
+            if diff <= half_ulp * 1.15 + 1e-6:
+                return False, True
+            return False, False
+        if rounding_scale == "billions" and diff <= 0.055e9:
             return False, True
-        if rounding_scale == "millions" and abs(claimed - xbrl_val) <= 1.5e6:
+        if rounding_scale == "millions" and diff <= 0.55e6:
             return False, True
-        if rel <= 0.01:
+        if rel <= 0.002:
             return False, True
         return False, False
 
@@ -128,15 +164,30 @@ class RegGDeckAuditor:
         claim: SlideClaim,
         bridges: List[ReconciliationBridge],
     ) -> Optional[ReconciliationBridge]:
-        for b in bridges:
+        matches = [
+            b for b in bridges
             if (
                 b.ticker.upper() == claim.ticker.upper()
                 and b.metric == claim.metric
                 and b.fiscal_year == claim.fiscal_year
                 and b.fiscal_period.upper() == claim.fiscal_period.upper()
-            ):
-                return b
-        return None
+            )
+        ]
+        if not matches:
+            return None
+        if len(matches) == 1:
+            return matches[0]
+        try:
+            c_val, _ = normalize_numeric_value(claim.claimed_raw, claim.unit_hint)
+            def _dist(b: ReconciliationBridge) -> float:
+                try:
+                    bv, _ = normalize_numeric_value(b.non_gaap_raw, b.unit_hint or claim.unit_hint)
+                    return abs(bv - c_val)
+                except Exception:
+                    return float("inf")
+            return min(matches, key=_dist)
+        except Exception:
+            return matches[0]
 
     def audit_deck(
         self,
@@ -248,7 +299,7 @@ class RegGDeckAuditor:
             delta_pct = round((delta_abs / abs(xbrl_val)) * 100.0, 4) if xbrl_val != 0 else 0.0
 
             is_exact, is_rounded = self._within_rounding(
-                claimed_val, xbrl_val, res.unit, c.rounding_display_scale
+                claimed_val, xbrl_val, res.unit, c.rounding_display_scale, c.claimed_raw
             )
 
             bridge = self._find_bridge(c, bridge_list)
@@ -282,8 +333,15 @@ class RegGDeckAuditor:
                             reg_g_gaap_prominent=c.gaap_prominent_on_slide,
                             source_quote=c.source_quote,
                             explanation=(
-                                f"Non-GAAP claim differs from SEC XBRL GAAP ({xbrl_val:g}) by {delta_pct:+.2f}%, "
-                                f"and no GAAP-to-Non-GAAP reconciliation bridge was found in the deck."
+                                (
+                                    f"Non-GAAP {c.metric.replace('_', ' ')} differs from Derived XBRL (OCF − CapEx = {xbrl_val:g}) by {delta_pct:+.2f}%, "
+                                    f"and no GAAP Operating Cash Flow reconciliation bridge was found in the deck."
+                                )
+                                if c.metric in {"free_cash_flow", "adjusted_free_cash_flow"} else
+                                (
+                                    f"Non-GAAP claim differs from SEC XBRL GAAP ({xbrl_val:g}) by {delta_pct:+.2f}%, "
+                                    f"and no GAAP-to-Non-GAAP reconciliation bridge was found in the deck."
+                                )
                             ),
                         )
                     )
@@ -311,7 +369,7 @@ class RegGDeckAuditor:
 
                 gaap_anchor_label = "GAAP"
                 gaap_ties_xbrl = False
-                if c.metric == "free_cash_flow":
+                if c.metric in {"free_cash_flow", "adjusted_free_cash_flow"}:
                     ocf_res = self.xbrl.resolve_metric(
                         ticker=c.ticker,
                         metric="operating_cash_flow",
@@ -320,21 +378,21 @@ class RegGDeckAuditor:
                     )
                     if ocf_res.value is not None:
                         _, ocf_ties = self._within_rounding(
-                            b_gaap, float(ocf_res.value), ocf_res.unit, c.rounding_display_scale
+                            b_gaap, float(ocf_res.value), ocf_res.unit, c.rounding_display_scale, bridge.gaap_raw
                         )
                         if ocf_ties:
                             gaap_ties_xbrl = True
                             gaap_anchor_label = "GAAP Operating Cash Flow"
-                    tag = "OCF - Capex (derived)"
+                    tag = "Derived XBRL (OCF − CapEx)"
                 if not gaap_ties_xbrl:
                     _, gaap_ties_xbrl = self._within_rounding(
-                        b_gaap, xbrl_val, res.unit, c.rounding_display_scale
+                        b_gaap, xbrl_val, res.unit, c.rounding_display_scale, bridge.gaap_raw
                     )
                 _, bridge_ties_nongaap = self._within_rounding(
-                    b_gaap + adj_sum, b_nongaap, res.unit, c.rounding_display_scale
+                    b_gaap + adj_sum, b_nongaap, res.unit, c.rounding_display_scale, bridge.non_gaap_raw
                 )
                 _, claim_ties_bridge = self._within_rounding(
-                    claimed_val, b_nongaap, res.unit, c.rounding_display_scale
+                    claimed_val, b_nongaap, res.unit, c.rounding_display_scale, c.claimed_raw
                 )
 
                 if gaap_ties_xbrl and bridge_ties_nongaap and claim_ties_bridge:

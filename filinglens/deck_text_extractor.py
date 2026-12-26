@@ -24,9 +24,10 @@ from filinglens.reg_g_auditor import ReconciliationBridge, SlideClaim
 ROW_RULES: List[Tuple[str, str, str]] = [
     (r"adjusted ebitda margin|ebitda margin", "", ""),
     (r"adjusted ebitda", "adjusted_ebitda", "Non-GAAP"),
+    (r"adjusted free cash flow", "adjusted_free_cash_flow", "Non-GAAP"),
     (r"free cash flow", "free_cash_flow", "Non-GAAP"),
     (r"capital expenditures|purchases of property", "capex", "GAAP"),
-    (r"net cash provided by operating activities|operating cash flow|cash flows? from operating|cash flow from operations", "operating_cash_flow", "GAAP"),
+    (r"(?:net )?cash provided by operating activities|operating cash flow|cash flows? from operating|cash flow from operations", "operating_cash_flow", "GAAP"),
     (r"(eps|earnings per share).*diluted|diluted.*(eps|earnings per share)", "eps_diluted", "GAAP"),
     (r"(eps|earnings per share).*basic|basic.*(eps|earnings per share)", "eps_basic", "GAAP"),
     (r"gross margin", "gross_margin_pct", "GAAP"),
@@ -364,9 +365,8 @@ def check_issuer_mismatch(
         return {
             "error": "ISSUER_MISMATCH_DETECTED",
             "detail": (
-                f"Issuer mismatch detected: uploaded PDF appears to be for "
-                f"{cues['detected_entity']} ({det_t}), not {requested_entity} ({req_t}). "
-                f"Evidence: {cues['evidence']}. Switch ticker to {det_t} or pass confirm_mismatch=true to override."
+                f"This appears to be {cues['detected_entity']} ({det_t}), not {requested_entity} ({req_t}). "
+                f"Switch ticker to {det_t}, or choose another file. (Evidence: {cues['evidence']}.)"
             ),
             "requested_ticker": req_t,
             "requested_entity": requested_entity,
@@ -595,6 +595,7 @@ def _extract_prose_claims(
     active_fy: int = doc_fy
 
     for pno, page in enumerate(pages, 1):
+        page_basis = _detect_page_basis(page)
         text = re.sub(r"[ \t]+", " ", page)
         text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
         sentences = re.split(r"(?<=[.!?])\s+|\n{2,}", text)
@@ -651,10 +652,8 @@ def _extract_prose_claims(
                             continue
                     candidates += 1
                     val_tok = m.group("val").strip()
-                    basis = default_basis or "GAAP"
-                    if "basis" in m.groupdict() and m.group("basis"):
-                        b = m.group("basis").lower()
-                        basis = "Non-GAAP" if ("non" in b or "adjust" in b) else "GAAP"
+                    explicit_b = m.group("basis") if "basis" in m.groupdict() else None
+                    basis = _infer_local_basis(s, m.start(), m.end(), explicit_b, default_basis, page_basis)
                     raw = _norm_tok(val_tok, None, metric)
                     per = sent_per or doc_period or "FY"
                     key = (metric, sent_fy, per, basis, raw)
@@ -681,6 +680,179 @@ def _extract_prose_claims(
     return candidates
 
 
+
+_RECON_HEADING_RE = re.compile(
+    r"reconciliation\s+of\s+(?:non[-\s]?gaap|gaap)|gaap\s+to\s+non[-\s]?gaap\s+reconciliation",
+    re.I,
+)
+_PAGE_NON_GAAP_HEADING_RE = re.compile(
+    r"^\s*(?:selected\s+|summary\s+)?non[-\s]?gaap\b",
+    re.I,
+)
+_PAGE_GAAP_HEADING_RE = re.compile(
+    r"^\s*(?:selected\s+|summary\s+)?gaap\b",
+    re.I,
+)
+
+
+def _detect_page_basis(page: str) -> Optional[str]:
+    """Detect if a slide's top heading explicitly declares the entire table/page as Non-GAAP or GAAP."""
+    top_lines = [ln.strip() for ln in page.splitlines() if ln.strip()][:5]
+    top_text = " ".join(top_lines)
+    if _RECON_HEADING_RE.search(top_text):
+        return None
+    for ln in top_lines[:3]:
+        if _PAGE_NON_GAAP_HEADING_RE.search(ln):
+            return "Non-GAAP"
+        if _PAGE_GAAP_HEADING_RE.search(ln):
+            return "GAAP"
+    # Also catch headings like "Q3 FY27 Non-GAAP Financial Measures" (without "GAAP to Non-GAAP")
+    for ln in top_lines[:2]:
+        low = ln.lower()
+        if "non-gaap" in low or "non gaap" in low:
+            if not re.search(r"\bgaap\b", re.sub(r"non[-\s]?gaap", "", low)):
+                return "Non-GAAP"
+    return None
+
+
+def _infer_local_basis(text: str, match_start: int, match_end: int, explicit_group: Optional[str], default_basis: Optional[str], page_basis: Optional[str]) -> str:
+    """Determine GAAP vs Non-GAAP basis from explicit capture, tight local context, or page heading."""
+    if explicit_group:
+        b = explicit_group.lower()
+        return "Non-GAAP" if ("non" in b or "adjust" in b) else "GAAP"
+    # Inspect narrow window immediately before and after match
+    pre = text[max(0, match_start - 70):match_start].lower()
+    post = text[match_end:min(len(text), match_end + 40)].lower()
+    # Check closest explicit basis mention in pre
+    last_ng = max(pre.rfind("non-gaap"), pre.rfind("non gaap"), pre.rfind("adjusted"))
+    # Find standalone "gaap" not preceded by "non-" or "non "
+    last_g = -1
+    for gm in re.finditer(r"(?<!non[-\s])\bgaap\b", pre):
+        last_g = gm.start()
+    if last_ng > last_g and last_ng >= 0:
+        return "Non-GAAP"
+    if last_g > last_ng and last_g >= 0:
+        return "GAAP"
+    # Check post for parenthetical "(non-GAAP)" or "on a non-GAAP basis"
+    if re.search(r"non[-\s]?gaap|\badjusted\b", post):
+        if not re.search(r"(?<!non[-\s])\bgaap\b", post):
+            return "Non-GAAP"
+    if page_basis:
+        return page_basis
+    return default_basis or "GAAP"
+
+
+def _extract_horizontal_reconciliation_bridges(
+    pages: List[str],
+    ticker: str,
+) -> List[ReconciliationBridge]:
+    """Extract GAAP <-> Non-GAAP bridges from horizontal reconciliation tables (e.g. NVDA p13/14, p16).
+
+    Handles tables with a single fiscal period on the page (e.g. 'Q3 FY2027') and columns ordered
+    'Non-GAAP | Adj 1 | Adj 2 | ... | GAAP' or 'GAAP | Adj 1 | ... | Non-GAAP'.
+    """
+    bridges: List[ReconciliationBridge] = []
+    seen_b: set = set()
+    for pno, page in enumerate(pages, 1):
+        if not _RECON_HEADING_RE.search(page):
+            continue
+        lines = page.splitlines()
+        # Find header line containing both Non-GAAP and GAAP columns
+        ng_pos: Optional[int] = None
+        gaap_pos: Optional[int] = None
+        hdr_idx = -1
+        page_per: Optional[str] = None
+        page_fy: Optional[int] = None
+
+        for idx, ln in enumerate(lines):
+            # Look for single-period marker like Q3 FY2027 or Q3FY2026
+            m_p = re.search(r"\bQ([1-4])\s*FY\s*(20\d{2}|\d{2})\b", ln, re.I)
+            if m_p and not page_per:
+                page_per = f"Q{m_p.group(1)}"
+                page_fy = _year(m_p.group(2))
+            m_ng = re.search(r"\bNon[-\s]?GAAP\b", ln, re.I)
+            # Standalone GAAP (not Non-GAAP)
+            m_g = None
+            for gm in re.finditer(r"(?<!Non[-\s])(?<!non[-\s])\bGAAP\b", ln):
+                m_g = gm
+            if m_ng and m_g and abs(m_ng.start() - m_g.start()) >= 15:
+                ng_pos = m_ng.start()
+                gaap_pos = m_g.start()
+                hdr_idx = idx
+                break
+
+        if hdr_idx < 0 or ng_pos is None or gaap_pos is None or not page_per or not page_fy:
+            continue
+
+        page_scale = _detect_scale(page)
+        ng_first = ng_pos < gaap_pos
+
+        for ln in lines[hdr_idx + 1:]:
+            if not ln.strip():
+                continue
+            label, nums = _row_label_and_numbers(ln)
+            if not label or len(nums) < 2:
+                continue
+            metric, _ = _classify(label)
+            if not metric or metric in {"revenue", "capex"}:
+                continue
+            # Detect row-level scale override like "($ in million)"
+            row_scale = page_scale
+            if re.search(r"in\s+million|millions", label, re.I):
+                row_scale = "millions"
+            elif re.search(r"in\s+billion|billions", label, re.I):
+                row_scale = "billions"
+            if metric in {"gross_margin_pct", "operating_margin_pct", "eps_diluted", "eps_basic"}:
+                row_scale = None
+
+            # First and last numeric tokens correspond to Non-GAAP and GAAP endpoints
+            first_tok = nums[0][2]
+            last_tok = nums[-1][2]
+            mid_toks = [n[2] for n in nums[1:-1]]
+            if ng_first:
+                ng_tok, g_tok = first_tok, last_tok
+            else:
+                g_tok, ng_tok = first_tok, last_tok
+
+            g_raw = _norm_tok(g_tok, row_scale, metric)
+            ng_raw = _norm_tok(ng_tok, row_scale, metric)
+
+            # Build adjustments so that GAAP + sum(adjustments) == Non-GAAP
+            adjs: List[Dict[str, str]] = []
+            for j, mt in enumerate(mid_toks, 1):
+                amt = _norm_tok(mt, row_scale, metric)
+                if ng_first:
+                    # Table direction is Non-GAAP + mid = GAAP => GAAP + (-mid) = Non-GAAP
+                    s_amt = amt.strip()
+                    if s_amt.startswith("-"):
+                        amt = s_amt[1:]
+                    elif "(" in s_amt and ")" in s_amt:
+                        amt = s_amt.replace("(", "").replace(")", "")
+                    elif s_amt and s_amt not in {"0", "0%", "$0", "$0M", "$0B"}:
+                        amt = "-" + s_amt
+                adjs.append({"label": f"Reconciling adjustment {j}", "amount_raw": amt})
+
+            bkey = (metric, page_fy, page_per, ng_raw)
+            if bkey in seen_b:
+                continue
+            seen_b.add(bkey)
+            bridges.append(
+                ReconciliationBridge(
+                    bridge_id=f"{ticker}-P{pno:02d}-BRIDGE-{metric}-{page_fy}{page_per}",
+                    appendix_slide_number=pno,
+                    ticker=ticker,
+                    metric=metric,
+                    fiscal_year=page_fy,
+                    fiscal_period=page_per,
+                    gaap_raw=g_raw,
+                    non_gaap_raw=ng_raw,
+                    adjustments=adjs,
+                    note=f"Horizontal Non-GAAP to GAAP reconciliation table on Page {pno}.",
+                )
+            )
+    return bridges
+
+
 def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int = 60) -> Dict[str, Any]:
     pages = pdf_pages_text(pdf_path)
     claims: List[SlideClaim] = []
@@ -694,6 +866,7 @@ def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int =
     for pno, page in enumerate(pages, 1):
         lines = page.splitlines()
         scale = _detect_scale(page)
+        page_basis = _detect_page_basis(page)
         cols: List[Tuple[int, int, str, int]] = []
         anchor: Optional[Dict[str, Any]] = None
         pending_adjs: List[Dict[str, Any]] = []
@@ -707,6 +880,7 @@ def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int =
             if not cols or not line.strip():
                 continue
             label, nums = _row_label_and_numbers(line)
+            label = re.sub(r"[\s\-—–]+$", "", label)
             if not label or not nums or len(label) > 110:
                 continue
             assigned = _assign_columns(nums, cols)
@@ -714,8 +888,15 @@ def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int =
                 continue
             metric, basis = _classify(label)
             low = label.lower()
+            # Propagate explicit page-level Non-GAAP heading (e.g. NVDA p10 "Non-GAAP P&L Financial Measures")
+            if metric and page_basis == "Non-GAAP" and metric != "revenue":
+                if not re.search(r"(?<!non[-\s])\bgaap\b", low):
+                    basis = "Non-GAAP"
 
-            if metric and basis == "GAAP" and "non-gaap" not in low:
+            if metric == "capex" and anchor is not None and anchor["metric"] == "operating_cash_flow":
+                # Inside an OCF -> FCF reconciliation table: CapEx is an adjustment row, do NOT overwrite OCF anchor!
+                pending_adjs.append({"label": label, "assigned": assigned})
+            elif metric and basis == "GAAP" and "non-gaap" not in low:
                 anchor = {"metric": metric, "label": label, "assigned": assigned}
                 pending_adjs = []
             elif not metric and anchor is not None and not SKIP_LABEL.search(low):
@@ -725,28 +906,15 @@ def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int =
                 compatible = (
                     metric == anchor_metric
                     or (metric == "adjusted_ebitda" and anchor_metric == "net_income")
-                    or (metric == "free_cash_flow" and anchor_metric == "operating_cash_flow")
+                    or (metric in {"free_cash_flow", "adjusted_free_cash_flow"} and anchor_metric == "operating_cash_flow")
                 )
                 if compatible:
                     for ci, (cs, ce, per, fy) in enumerate(cols):
                         if ci in anchor["assigned"] and ci in assigned:
                             adjs = [a for a in pending_adjs if ci in a["assigned"]]
-                            if metric == "free_cash_flow":
-                                bridges.append(
-                                    ReconciliationBridge(
-                                        bridge_id=f"{ticker}-P{pno}-BRIDGE-{metric}-{fy}{per}",
-                                        appendix_slide_number=pno, ticker=ticker, metric=metric,
-                                        fiscal_year=fy, fiscal_period=per,
-                                        gaap_raw=_norm_tok(assigned[ci], scale, metric),
-                                        non_gaap_raw=_norm_tok(assigned[ci], scale, metric),
-                                        adjustments=[],
-                                        note="Free cash flow anchored to XBRL-derived OCF - capex.",
-                                    )
-                                )
-                                continue
                             bridges.append(
                                 ReconciliationBridge(
-                                    bridge_id=f"{ticker}-P{pno}-BRIDGE-{metric}-{fy}{per}",
+                                    bridge_id=f"{ticker}-P{pno:02d}-BRIDGE-{metric}-{fy}{per}",
                                     appendix_slide_number=pno, ticker=ticker, metric=metric,
                                     fiscal_year=fy, fiscal_period=per,
                                     gaap_raw=_norm_tok(anchor["assigned"][ci], scale, anchor_metric),
@@ -755,9 +923,10 @@ def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int =
                                         {"label": a["label"], "amount_raw": _norm_tok(a["assigned"][ci], scale, metric)}
                                         for a in adjs
                                     ],
+                                    note=f"Reconciliation table on Page {pno} starting from {anchor['label'].strip()}.",
                                 )
                             )
-                if metric != "free_cash_flow":
+                if metric not in {"free_cash_flow", "adjusted_free_cash_flow"}:
                     anchor, pending_adjs = None, []
 
             if not metric:
@@ -810,15 +979,29 @@ def extract_claims_from_pdf(pdf_path: str | Path, ticker: str, max_claims: int =
             pages, ticker, doc_period, doc_fy, seen, claims, max_claims
         )
 
+    # Extract horizontal Non-GAAP <-> GAAP reconciliation bridges (e.g., NVDA p13-14)
+    horiz_bridges = _extract_horizontal_reconciliation_bridges(pages, ticker)
+    if horiz_bridges:
+        existing_bkeys = {(b.metric, b.fiscal_year, b.fiscal_period, b.non_gaap_raw) for b in bridges}
+        for hb in horiz_bridges:
+            bk = (hb.metric, hb.fiscal_year, hb.fiscal_period, hb.non_gaap_raw)
+            if bk not in existing_bkeys:
+                bridges.append(hb)
+                existing_bkeys.add(bk)
+
+    pages_with_claims = sorted({c.slide_number for c in claims})
     return {
         "claims": claims,
         "bridges": bridges,
         "pages": len(pages),
         "pages_total": len(pages),
         "pages_with_text": pages_with_text,
+        "pages_with_claims": pages_with_claims,
+        "pages_with_claims_count": len(pages_with_claims),
+        "pages_unexamined_count": max(0, len(pages) - len(pages_with_claims)),
         "candidate_metrics_found": candidate_metrics_found,
         "doc_period": doc_period,
         "doc_fy": doc_fy,
         "text_chars": text_chars,
-        "has_text_layer": text_chars > 200,
+        "has_text_layer": pages_with_text > 0,
     }

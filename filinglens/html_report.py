@@ -35,6 +35,7 @@ METRIC_LABELS: Dict[str, str] = {
     "operating_cash_flow": "Operating Cash Flow",
     "capex": "Capital Expenditures",
     "free_cash_flow": "Free Cash Flow",
+    "adjusted_free_cash_flow": "Adjusted Free Cash Flow",
     "share_repurchases": "Share Repurchases",
     "dividends_paid": "Dividends Paid",
     "assets": "Total Assets",
@@ -185,11 +186,20 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
             ),
         })
     else:
-        bullets.append({
-            "kind": "neutral",
-            "title": "Filing Scope",
-            "text": "Tabular financial disclosure audit — no bar charts present in this release.",
-        })
+        ext_meta = report.get("extraction") or {}
+        is_upload = bool(ext_meta) or "live upload" in str(report.get("engine", {}).get("mode", "")).lower()
+        if is_upload:
+            bullets.append({
+                "kind": "neutral",
+                "title": "Chart Audit Scope",
+                "text": "Bar charts were not analyzed in text-layer mode (not checked). Use the Chart Scale Audit tool to measure any chart screenshot.",
+            })
+        else:
+            bullets.append({
+                "kind": "neutral",
+                "title": "Filing Scope",
+                "text": "Tabular financial disclosure audit — no bar charts audited in this release.",
+            })
 
     # 2. Discrepancies & GAAP tie-out bullet
     gaap_ok = int(summ.get("verified_gaap", 0))
@@ -226,17 +236,23 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
         elif derived_ytd:
             extra = f" (includes {derived_ytd} YTD-differenced quarterly cash-flow derivation{'s' if derived_ytd != 1 else ''})"
         prelim_cnt = int(summ.get("preliminary", 0))
+        scope_cnt = int(summ.get("scope_review", 0))
+        ext_meta = report.get("extraction") or {}
+        cov_str = ""
+        if ext_meta.get("pages_total"):
+            cov_str = f" Coverage: {ext_meta.get('pages_with_claims_count', '?')} of {ext_meta.get('pages_total')} pages had extracted claims ({ext_meta.get('pages_with_text', '?')} pages with text)."
+        scope_str = f" {scope_cnt} additional claim{'s' if scope_cnt != 1 else ''} flagged for scope/definition review." if scope_cnt > 0 else ""
         if gaap_ok == 0 and prelim_cnt > 0:
             bullets.append({
                 "kind": "blue",
-                "title": "Awaiting SEC XBRL Filing",
-                "text": f"{prelim_cnt} extracted claim{'s' if prelim_cnt != 1 else ''} cover a fiscal period newer than the latest filed 10-Q/10-K (preliminary 8-K release; no XBRL tie-out available yet).",
+                "title": "Preliminary 8-K / Awaiting SEC XBRL Filing",
+                "text": f"{prelim_cnt} extracted claim{'s' if prelim_cnt != 1 else ''} cover a fiscal period newer than the latest filed 10-Q/10-K (preliminary 8-K release; no XBRL tie-out available yet).{scope_str}{cov_str}",
             })
         else:
             bullets.append({
-                "kind": "green",
-                "title": "SEC XBRL Tie-Out",
-                "text": f"{gaap_ok} GAAP claim{'s' if gaap_ok != 1 else ''} tie cleanly to live SEC EDGAR XBRL with 0 discrepancies{extra}.",
+                "kind": "amber" if scope_cnt > 0 else "green",
+                "title": "SEC XBRL Tie-Out" + (" (with Scope Review)" if scope_cnt > 0 else ""),
+                "text": f"{gaap_ok} of {total_claims} extracted GAAP claim{'s' if gaap_ok != 1 else ''} tie cleanly to live SEC EDGAR XBRL with 0 material discrepancies{extra}.{scope_str}{cov_str}",
             })
     elif str(report.get("entity", {}).get("ticker", "")).upper() == "STRESS":
         bullets.append({
@@ -260,7 +276,8 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
     ng_ok = int(summ.get("verified_non_gaap_reconciled", 0))
     prelim = int(summ.get("preliminary", 0))
     ng_claims = [c for c in claims if c.get("basis", "").lower() == "non-gaap"]
-    if prelim > 0:
+    already_prelim = any("Preliminary" in b.get("title", "") for b in bullets)
+    if prelim > 0 and not already_prelim:
         bullets.append({
             "kind": "blue",
             "title": "Preliminary 8-K / Awaiting 10-K",
@@ -279,7 +296,7 @@ def build_key_findings(report: Dict[str, Any]) -> List[Dict[str, str]]:
         bullets.append({
             "kind": "neutral",
             "title": "Reporting Basis",
-            "text": "All audited claims in this deck are reported on a GAAP basis; no Non-GAAP bridge adjustments required.",
+            "text": f"All {total_claims} extracted claims are reported on a GAAP basis (no Non-GAAP bridge required for these extracted rows; unexamined pages are not covered).",
         })
     elif str(report.get("entity", {}).get("ticker", "")).upper() == "STRESS":
         bullets.append({
@@ -696,6 +713,7 @@ def render_html_report(
         </div>
       </div>
       <div class="header-actions">
+        <button class="btn" id="copyBriefBtn" type="button" onclick="copyExecutiveBrief()">Copy Executive Brief</button>
         <button class="btn btn-primary export-csv-btn" type="button" onclick="exportCsv()">Export CSV</button>
       </div>
     </div>
@@ -716,13 +734,13 @@ def render_html_report(
       </div>
       <div class="kpi">
         <div class="kpi-label">Charts Honest Scale</div>
-        <div class="kpi-num {'kpi-green' if summ['chart_honest'] == summ['charts_audited'] else 'kpi-amber'}">
-          {summ['chart_honest']} / {summ['charts_audited']}
+        <div class="kpi-num {'kpi-amber' if summ['charts_audited'] == 0 else ('kpi-green' if summ['chart_honest'] == summ['charts_audited'] else 'kpi-amber')}">
+          {'Not checked' if summ['charts_audited'] == 0 else f"{summ['chart_honest']} / {summ['charts_audited']}"}
         </div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Chart Scale Alerts</div>
-        <div class="kpi-num {'kpi-red' if summ['chart_alerts'] else 'kpi-green'}">{summ['chart_alerts']}</div>
+        <div class="kpi-num {'kpi-amber' if summ['charts_audited'] == 0 else ('kpi-red' if summ['chart_alerts'] else 'kpi-green')}">{'N/A' if summ['charts_audited'] == 0 else summ['chart_alerts']}</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Discrepancies</div>
@@ -799,6 +817,17 @@ function openLightbox(imgEl, title) {{
 }}
 function closeLightbox() {{
   document.getElementById("lightbox").classList.remove("open");
+}}
+function copyExecutiveBrief() {{
+  var h1 = (document.querySelector("h1") || {{}}).textContent || "FilingLens Audit";
+  var items = Array.prototype.slice.call(document.querySelectorAll(".findings-list li")).map(function(li) {{ return "- " + li.textContent.trim(); }});
+  var text = [h1.trim()].concat(items).concat(["Report: " + window.location.href]).join(String.fromCharCode(10));
+  if (navigator.clipboard && navigator.clipboard.writeText) {{
+    navigator.clipboard.writeText(text).then(function() {{
+      var b = document.getElementById("copyBriefBtn");
+      if (b) {{ var orig = b.textContent; b.textContent = "Copied!"; setTimeout(function() {{ b.textContent = orig; }}, 1800); }}
+    }});
+  }}
 }}
 document.addEventListener("keydown", function(ev) {{
   if (ev.key === "Escape") closeLightbox();
